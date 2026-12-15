@@ -75,8 +75,8 @@ Check the project folder first. Use `--run` only with a test endpoint you have c
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\S7"
-dotnet run --project gateway/S7GatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/S7GatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --run
 ```
 
 Only simulated peers have been tested. Confirm addresses, types and polling load on a test PLC before deployment.

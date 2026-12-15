@@ -75,8 +75,8 @@ Prüfen Sie zuerst den Projektordner. Verbinden Sie das Testgerät mit `--run` u
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\S7"
-dotnet run --project gateway/S7GatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/S7GatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --run
 ```
 
 Bisher nur simuliert. Prüfen Sie vor der Inbetriebnahme Adressen, Datentypen und Abfragelast an einer Test-SPS.

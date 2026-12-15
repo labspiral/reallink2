@@ -542,7 +542,7 @@ SDK가 해당 프로세스의 시작 설정을 읽고 임시 환경 변수를 �
 ## 게시와 검증
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -o bin/publish/console
+dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 런처의 `default` 프로젝트에서 `bin/publish/console/CSharpConsoleApp.exe`를 ID `CSharpConsoleApp`으로 추가하세요. 외부 게시 폴더는 프로젝트 안으로 복사됩니다. ID마다 한 개의 인스턴스만 실행하세요.

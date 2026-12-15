@@ -19,7 +19,7 @@ En C basta con la cabecera pública y los archivos del SDK correspondientes.
 <details>
 <summary>Más información</summary>
 
-La tabla incluye las dependencias de la biblioteca, el servidor y los ejemplos. Cada ejemplo indica sus dependencias directas en su archivo `.csproj` o `.vbproj`. Tras la restauración, consulte las versiones resueltas en `obj/<DemoFramework>/project.assets.json` dentro del proyecto.
+La tabla incluye las dependencias de la biblioteca, el servidor y los ejemplos. Cada ejemplo indica sus dependencias directas en su archivo `.csproj` o `.vbproj`. Tras la restauración, consulte las versiones resueltas en `obj/project.assets.json` dentro del proyecto.
 
 </details>
 

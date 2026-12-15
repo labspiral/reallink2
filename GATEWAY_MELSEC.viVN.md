@@ -34,8 +34,8 @@ Kiểm tra thư mục dự án trước. Dùng `--run` để kết nối thiết
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Melsec"
-dotnet run --project gateway/MelsecGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/MelsecGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --run
 ```
 
 ## Chủ đề MQTT

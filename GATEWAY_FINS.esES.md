@@ -74,8 +74,8 @@ Compruebe primero la carpeta del proyecto. Conecte el equipo de prueba con `--ru
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Fins"
-dotnet run --project gateway/FinsGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/FinsGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project" --run
 ```
 
 Solo se ha probado con simuladores. Verifique direcciones, tipos y carga de sondeo en un PLC de prueba antes del despliegue.

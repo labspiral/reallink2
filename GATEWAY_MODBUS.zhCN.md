@@ -41,8 +41,8 @@ Modbus TCP → ModbusGatewayApp → MQTT
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Modbus"
-dotnet run --project gateway/ModbusGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/ModbusGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project" --run
 ```
 
 ## MQTT 主题

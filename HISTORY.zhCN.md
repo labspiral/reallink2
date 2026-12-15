@@ -7,6 +7,7 @@
 ## 待发布
 
 - 根据生成配置，在启动器中将示例项目根目录设为 `bin/Debug/projects` 或 `bin/Release/projects`。
+- 可在 Visual Studio 中或通过命令行的 `-f` 选项选择运行示例的 .NET 版本。
 
 ## v1.0.1 (2026.12.15)
 

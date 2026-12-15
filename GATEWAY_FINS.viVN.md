@@ -74,8 +74,8 @@ Kiểm tra thư mục dự án trước. Dùng `--run` để kết nối thiết
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Fins"
-dotnet run --project gateway/FinsGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/FinsGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project" --run
 ```
 
 Mới chỉ kiểm tra bằng mô phỏng. Hãy xác nhận địa chỉ, kiểu dữ liệu và tải truy vấn trên PLC thử nghiệm trước khi triển khai.

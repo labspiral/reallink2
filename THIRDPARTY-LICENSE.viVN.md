@@ -13,7 +13,7 @@ Dưới đây là các công cụ RealLink2 sử dụng. Tìm tên công cụ r�
 <details>
 <summary>Xem chi tiết</summary>
 
-Bảng này liệt kê các gói phụ thuộc của thư viện, máy chủ và ví dụ. Mỗi ví dụ khai báo các gói tham chiếu trực tiếp trong tệp `.csproj` hoặc `.vbproj`. Sau khi khôi phục, hãy xem phiên bản thực tế trong `obj/<DemoFramework>/project.assets.json` của dự án.
+Bảng này liệt kê các gói phụ thuộc của thư viện, máy chủ và ví dụ. Mỗi ví dụ khai báo các gói tham chiếu trực tiếp trong tệp `.csproj` hoặc `.vbproj`. Sau khi khôi phục, hãy xem phiên bản thực tế trong `obj/project.assets.json` của dự án.
 
 </details>
 

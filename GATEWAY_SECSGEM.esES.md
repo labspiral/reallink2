@@ -28,8 +28,8 @@ Compruebe primero la carpeta del proyecto. Conecte el equipo de prueba con `--ru
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\SecsGem"
-dotnet run --project gateway/SecsGemGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/SecsGemGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --run
 ```
 
 ## Temporizadores y monitor HSMS

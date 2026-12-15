@@ -78,8 +78,8 @@ Ads,MAIN.Lot,Ascii8,equipment/eq01/state/ads/lot,,,
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Ads"
-dotnet run --project gateway/AdsGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/AdsGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project" --run
 ```
 
 仅通过模拟设备验证。部署前请用测试 PLC 核对地址、类型和轮询负载。

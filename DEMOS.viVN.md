@@ -67,7 +67,9 @@ Kéo cột đầu tiên để sắp xếp mô-đun trong một danh sách. Launc
 
 Gói máy khách và gói cổng kết nối hỗ trợ cả bốn phiên bản. Các ví dụ mặc định dùng .NET 9. Để đổi phiên bản, hãy mở PowerShell tại thư mục chứa `reallink2.sln`.
 
-| Nền tảng | DemoFramework | Ví dụ |
+Trong Visual Studio, chọn phiên bản bên cạnh nút khởi chạy. Trên dòng lệnh, chọn phiên bản bằng `-f`. Với WinForms, WPF và dịch vụ Windows trên .NET 9, dùng `-f net9.0-windows`. SDK 10 trở lên còn cho phép chọn .NET 10.
+
+| Nền tảng | `-f` | Ví dụ |
 | --- | --- | --- |
 | .NET 8 / 9 / 10 | `net8.0` / `net9.0` / `net10.0` | Cả 14 ví dụ |
 | .NET Framework 4.8.1 | `net481` | 13 ví dụ trừ CSharpWebApp |
@@ -77,7 +79,7 @@ Gói máy khách và gói cổng kết nối hỗ trợ cả bốn phiên bản.
 Cài gói nhắm mục tiêu .NET Framework 4.8.1 trên Windows. `CSharpWebApp` dùng ASP.NET Core nên cần .NET 8, 9 hoặc 10.
 
 ```powershell
-dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
+dotnet build demos/CSharpConsoleApp -c Release -f net481
 .\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
 ```
 
@@ -86,7 +88,7 @@ Khởi động broker tại `127.0.0.1:1883` rồi chạy `CSharpConsoleApp`. D�
 ### Kiểm tra cấu hình khi chưa có PLC
 
 ```powershell
-dotnet build gateway/ModbusGatewayApp -c Release -p:DemoFramework=net8.0
+dotnet build gateway/ModbusGatewayApp -c Release -f net8.0
 $modules = './bin/Release/verify/net8.0/projects/default/modules'
 & "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
 ```
@@ -166,7 +168,7 @@ msbuild demos/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
 Chạy CppApp trước rồi chạy CSharpConsoleApp. C# gửi `b/test` khi bắt đầu. C++ trả nguyên yêu cầu trên `cppApp/request`, C# trả lời trên `consoleApp/request`.
 
 ```powershell
-dotnet run --project demos/CSharpConsoleApp
+dotnet run -f net9.0 --project demos/CSharpConsoleApp
 ```
 
 ### Thử Sampled với C, C++ và C#
@@ -219,8 +221,8 @@ Kết nối cả hai ứng dụng. Chọn **Write value** để ghi ở một c�
 | [CppBuilderApp](demos/CppBuilderApp) ↔ CSharpServiceApp | Mở `CppBuilderApp.cbproj` trong RAD Studio, ghi và đọc `a/test` rồi chọn **Request Service** để gửi yêu cầu đến dịch vụ. |
 
 ```powershell
-dotnet run --project demos/CSharpWebApp/CSharpWebApp.csproj --no-launch-profile
-dotnet run --project demos/CSharpServiceApp/CSharpServiceApp.csproj
+dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+dotnet run -f net9.0-windows --project demos/CSharpServiceApp
 ```
 
 ## C · Python · VB.NET · Delphi
@@ -240,7 +242,7 @@ dotnet run --project demos/CSharpServiceApp/CSharpServiceApp.csproj
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
-dotnet run --project demos/VbApp -- --once
+dotnet run -f net9.0 --project demos/VbApp -- --once
 ```
 
 - `/p:Platform=Win32` → `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`

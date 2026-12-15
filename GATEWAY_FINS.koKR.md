@@ -74,8 +74,8 @@ Fins,A40,UInt16,equipment/eq01/state/fins/status,,,
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Fins"
-dotnet run --project gateway/FinsGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/FinsGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project" --run
 ```
 
 모의 장치로 검증했습니다. 배포 전 시험용 PLC에서 주소와 자료형, 수집 주기에 따른 부하를 확인하세요.

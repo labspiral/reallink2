@@ -19,7 +19,7 @@ C 程序只需公共头文件和对应的 SDK 文件。
 <details>
 <summary>查看细节</summary>
 
-下表列出库、服务器和示例的依赖项。各示例的直接依赖项位于项目的 `.csproj` 或 `.vbproj` 文件中。还原后，可在项目目录下的 `obj/<DemoFramework>/project.assets.json` 中查看实际版本。
+下表列出库、服务器和示例的依赖项。各示例的直接依赖项位于项目的 `.csproj` 或 `.vbproj` 文件中。还原后，可在项目目录下的 `obj/project.assets.json` 中查看实际版本。
 
 </details>
 

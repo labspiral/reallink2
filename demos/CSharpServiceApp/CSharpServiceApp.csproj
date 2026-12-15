@@ -1,42 +1,20 @@
-<Project>
-  <!-- Set the restore folder before the SDK reads it. Keep each runtime independent.
-       SDK가 복원 경로를 읽기 전에 대상별로 폴더를 분리합니다. -->
-  <PropertyGroup>
-    <DemoFramework Condition="'$(DemoFramework)' == ''">net9.0</DemoFramework>
-    <BaseIntermediateOutputPath>obj\$(DemoFramework)\</BaseIntermediateOutputPath>
-  </PropertyGroup>
-  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>$(DemoFramework)-windows</TargetFramework>
-    <TargetFramework Condition="'$(DemoFramework)' == 'net481'">net481</TargetFramework>
-    <LangVersion Condition="'$(DemoFramework)' == 'net481'">10.0</LangVersion>
-    <Nullable>disable</Nullable>
+    <TargetFrameworks>net9.0-windows;net8.0-windows;net481</TargetFrameworks>
+    <TargetFrameworks Condition="'$(NETCoreAppMaximumVersion)' >= '10.0'">$(TargetFrameworks);net10.0-windows</TargetFrameworks>
   </PropertyGroup>
 
   <PropertyGroup>
-    <!-- Keep alternate builds separate from the default modules.
-         다른 .NET 버전의 빌드는 기본 모듈과 분리합니다. -->
-    <DemoSubdir Condition="'$(DemoFramework)' != 'net9.0'">verify\$(DemoFramework)\</DemoSubdir>
-    <OutputPath>..\..\bin\$(Configuration)\$(DemoSubdir)projects\default\modules\$(MSBuildProjectName)\</OutputPath>
+    <VerifyDir Condition="'$(TargetFramework)' != 'net9.0-windows'">verify\$(TargetFramework.Replace('-windows', ''))\</VerifyDir>
+    <OutputPath>..\..\bin\$(Configuration)\$(VerifyDir)projects\default\modules\$(MSBuildProjectName)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**</DefaultItemExcludes>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <ExtensionsVersion>10.0.16</ExtensionsVersion>
-    <ExtensionsVersion Condition="'$(DemoFramework)' == 'net481'">11.0.1</ExtensionsVersion>
+    <IntermediateOutputPath>obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="$(ExtensionsVersion)" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="$(ExtensionsVersion)" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="$(ExtensionsVersion)" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="$(ExtensionsVersion)" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="$(ExtensionsVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="11.0.1" Condition="'$(TargetFramework)' == 'net481'" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" Condition="'$(TargetFramework)' != 'net481'" />
   </ItemGroup>
-
-  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
 </Project>

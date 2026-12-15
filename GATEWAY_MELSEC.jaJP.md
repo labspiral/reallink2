@@ -39,8 +39,8 @@ RealLink2 ブローカーを起動します。ブローカーがアプリ間で�
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Melsec"
-dotnet run --project gateway/MelsecGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/MelsecGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --run
 ```
 
 ## MQTT トピック

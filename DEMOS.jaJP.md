@@ -69,7 +69,9 @@ bin/<Debug|Release>/projects/default/
 
 クライアントとゲートウェイのパッケージは次の 4 環境に対応します。デモの既定値は .NET 9 です。変更するには `reallink2.sln` があるフォルダーで PowerShell を開きます。
 
-| 対象 | DemoFramework | デモ |
+Visual Studio では開始ボタンの横で対象を選択します。コマンドラインでは `-f` で指定します。WinForms、WPF、Windows サービスを .NET 9 で実行する場合は `-f net9.0-windows` を使います。SDK 10 以降では .NET 10 も選択できます。
+
+| 対象 | `-f` | デモ |
 | --- | --- | --- |
 | .NET 8 / 9 / 10 | `net8.0` / `net9.0` / `net10.0` | 全 14 件 |
 | .NET Framework 4.8.1 | `net481` | CSharpWebApp を除く 13 件 |
@@ -79,7 +81,7 @@ bin/<Debug|Release>/projects/default/
 Windows に .NET Framework 4.8.1 ターゲットパックをインストールします。`CSharpWebApp` は ASP.NET Core を使うため .NET 8、9、10 で実行します。
 
 ```powershell
-dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
+dotnet build demos/CSharpConsoleApp -c Release -f net481
 .\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
 ```
 
@@ -88,7 +90,7 @@ dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
 ### PLC なしで設定を確認する
 
 ```powershell
-dotnet build gateway/ModbusGatewayApp -c Release -p:DemoFramework=net8.0
+dotnet build gateway/ModbusGatewayApp -c Release -f net8.0
 $modules = './bin/Release/verify/net8.0/projects/default/modules'
 & "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
 ```
@@ -182,7 +184,7 @@ C# は起動時に `b/test` を送信します。
 C++ は `cppApp/request` の内容を返し、C# は `consoleApp/request` に応答します。
 
 ```powershell
-dotnet run --project demos/CSharpConsoleApp
+dotnet run -f net9.0 --project demos/CSharpConsoleApp
 ```
 
 ### C、C++、C# で Sampled を試す
@@ -251,8 +253,8 @@ CApp、CppApp、CSharpConsoleApp の実行頻度を比べてみましょう。�
 | [CppBuilderApp](demos/CppBuilderApp) ↔ CSharpServiceApp | RAD Studio で `CppBuilderApp.cbproj` を開き、`a/test` を読み書きしてから **Request Service** でサービスに要求を送ります。 |
 
 ```powershell
-dotnet run --project demos/CSharpWebApp/CSharpWebApp.csproj --no-launch-profile
-dotnet run --project demos/CSharpServiceApp/CSharpServiceApp.csproj
+dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+dotnet run -f net9.0-windows --project demos/CSharpServiceApp
 ```
 
 ## C · Python · VB.NET · Delphi
@@ -276,7 +278,7 @@ dotnet run --project demos/CSharpServiceApp/CSharpServiceApp.csproj
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
-dotnet run --project demos/VbApp -- --once
+dotnet run -f net9.0 --project demos/VbApp -- --once
 ```
 
 - `/p:Platform=Win32` → `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`

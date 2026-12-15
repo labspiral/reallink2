@@ -28,8 +28,8 @@ SVID는 상태값 번호, CEID는 사건 번호입니다. RPTID는 사건과 함
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\SecsGem"
-dotnet run --project gateway/SecsGemGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/SecsGemGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --run
 ```
 
 ## HSMS 타이머와 모니터

@@ -19,7 +19,7 @@ C 앱은 공개 헤더와 플랫폼에 맞는 SDK 파일만 있으면 됩니다.
 <details>
 <summary>자세히 알아보기</summary>
 
-아래 표는 라이브러리, 서버, 데모의 의존성을 다룹니다. 데모에서 직접 참조하는 패키지는 각 `.csproj` 또는 `.vbproj`에 있습니다. 복원 후에는 프로젝트 폴더의 `obj/<DemoFramework>/project.assets.json`에서 실제 버전을 확인하세요.
+아래 표는 라이브러리, 서버, 데모의 의존성을 다룹니다. 데모에서 직접 참조하는 패키지는 각 `.csproj` 또는 `.vbproj`에 있습니다. 복원 후에는 프로젝트 폴더의 `obj/project.assets.json`에서 실제 버전을 확인하세요.
 
 </details>
 

@@ -74,8 +74,8 @@ Ads,MAIN.Lot,Ascii8,equipment/eq01/state/ads/lot,,,
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Ads"
-dotnet run --project gateway/AdsGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/AdsGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project" --run
 ```
 
 모의 장치로 검증했습니다. 배포 전 시험용 PLC에서 주소와 자료형, 수집 주기에 따른 부하를 확인하세요.

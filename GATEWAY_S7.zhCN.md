@@ -80,8 +80,8 @@ S7,QW2,UInt16,equipment/eq01/state/s7/output,,,
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\S7"
-dotnet run --project gateway/S7GatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/S7GatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --run
 ```
 
 仅通过模拟设备验证。部署前请用测试 PLC 核对地址、类型和轮询负载。

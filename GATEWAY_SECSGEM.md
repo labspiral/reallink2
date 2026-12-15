@@ -28,8 +28,8 @@ Check the project folder first. Use `--run` only with a test endpoint you have c
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\SecsGem"
-dotnet run --project gateway/SecsGemGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/SecsGemGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --run
 ```
 
 ## HSMS timers and monitor

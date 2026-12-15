@@ -67,7 +67,9 @@ Arrastra la primera columna para ordenar los módulos en una lista. Launcher ini
 
 Los paquetes de cliente y de puerta de enlace admiten las cuatro versiones. Los ejemplos usan .NET 9 de forma predeterminada. Para cambiar de versión, abra PowerShell en la carpeta de `reallink2.sln`.
 
-| Destino | DemoFramework | Ejemplos |
+En Visual Studio, elige la versión junto al botón de inicio. En la línea de comandos, usa `-f`. Para WinForms, WPF y el servicio de Windows con .NET 9, usa `-f net9.0-windows`. El SDK 10 o posterior también permite elegir .NET 10.
+
+| Destino | `-f` | Ejemplos |
 | --- | --- | --- |
 | .NET 8 / 9 / 10 | `net8.0` / `net9.0` / `net10.0` | Los 14 |
 | .NET Framework 4.8.1 | `net481` | 13 sin CSharpWebApp |
@@ -77,7 +79,7 @@ Los paquetes de cliente y de puerta de enlace admiten las cuatro versiones. Los 
 Instale el paquete de destino de .NET Framework 4.8.1 en Windows. `CSharpWebApp` usa ASP.NET Core y requiere .NET 8, 9 o 10.
 
 ```powershell
-dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
+dotnet build demos/CSharpConsoleApp -c Release -f net481
 .\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
 ```
 
@@ -86,7 +88,7 @@ Inicie el bróker en `127.0.0.1:1883` y ejecute `CSharpConsoleApp`. Con un clien
 ### Comprobar la configuración sin PLC
 
 ```powershell
-dotnet build gateway/ModbusGatewayApp -c Release -p:DemoFramework=net8.0
+dotnet build gateway/ModbusGatewayApp -c Release -f net8.0
 $modules = './bin/Release/verify/net8.0/projects/default/modules'
 & "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
 ```
@@ -172,7 +174,7 @@ msbuild demos/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
 Inicia CppApp y después CSharpConsoleApp. C# publica `b/test` al inicio. C++ devuelve las solicitudes de `cppApp/request` y C# responde en `consoleApp/request`.
 
 ```powershell
-dotnet run --project demos/CSharpConsoleApp
+dotnet run -f net9.0 --project demos/CSharpConsoleApp
 ```
 
 ### Probar Sampled en C, C++ y C#
@@ -231,8 +233,8 @@ Conecta ambas aplicaciones. Pulsa **Write value** para escribir en una ventana y
 | [CppBuilderApp](demos/CppBuilderApp) ↔ CSharpServiceApp | Abre `CppBuilderApp.cbproj` en RAD Studio, escribe y lee `a/test` y envía una solicitud al servicio con **Request Service**. |
 
 ```powershell
-dotnet run --project demos/CSharpWebApp/CSharpWebApp.csproj --no-launch-profile
-dotnet run --project demos/CSharpServiceApp/CSharpServiceApp.csproj
+dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+dotnet run -f net9.0-windows --project demos/CSharpServiceApp
 ```
 
 ## C · Python · VB.NET · Delphi
@@ -252,7 +254,7 @@ Suscríbete a `equipment/demo/+/speed` en el cliente de prueba. Cada ejemplo pub
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
-dotnet run --project demos/VbApp -- --once
+dotnet run -f net9.0 --project demos/VbApp -- --once
 ```
 
 - `/p:Platform=Win32` → `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`

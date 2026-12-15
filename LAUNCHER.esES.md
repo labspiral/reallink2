@@ -566,7 +566,7 @@ El operador debe revisar los procesos que no responden.
 ## Publicar y verificar
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -o bin/publish/console
+dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 En Launcher, agrega `bin/publish/console/CSharpConsoleApp.exe` al proyecto `default` con el ID `CSharpConsoleApp`. La carpeta de publicación externa se copia al proyecto. Ejecuta una sola instancia por ID.

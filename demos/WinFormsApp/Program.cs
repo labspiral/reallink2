@@ -10,8 +10,12 @@ namespace WinFormsApp
         [STAThread]
         private static void Main()
         {
+#if NETFRAMEWORK
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+#else
+            ApplicationConfiguration.Initialize();
+#endif
 
             // Connect is a UI action. The client restores these subscriptions after a reconnect.
             // 연결은 화면에서 요청합니다. 재연결되면 아래 구독도 자동으로 복원됩니다.

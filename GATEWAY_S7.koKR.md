@@ -75,8 +75,8 @@ S7,QW2,UInt16,equipment/eq01/state/s7/output,,,
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\S7"
-dotnet run --project gateway/S7GatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/S7GatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --run
 ```
 
 모의 장치로 검증했습니다. 배포 전 시험용 PLC에서 주소와 자료형, 수집 주기에 따른 부하를 확인하세요.

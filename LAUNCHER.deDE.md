@@ -576,7 +576,7 @@ Prüfen Sie nicht reagierende Prozesse manuell.
 ## Veröffentlichen und prüfen
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -o bin/publish/console
+dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 Fügen Sie in Launcher `bin/publish/console/CSharpConsoleApp.exe` mit der ID `CSharpConsoleApp` zu `default` hinzu. Der externe Ausgabeordner wird ins Projekt kopiert. Starten Sie nur eine Instanz pro ID.

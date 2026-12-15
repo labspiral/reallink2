@@ -67,7 +67,9 @@ Drag the first column to order modules in one list. Launcher starts enabled entr
 
 The client and gateway packages support all four targets. The demos use .NET 9 by default. To choose another version, run PowerShell from the folder containing `reallink2.sln`.
 
-| Target | DemoFramework | Demos |
+In Visual Studio, select the target next to the Start button. On the command line, use `-f` to select one target. For WinForms, WPF and the Windows service, use `-f net9.0-windows` for .NET 9. The .NET 10 target is available with SDK 10 or later.
+
+| Target | `-f` | Demos |
 | --- | --- | --- |
 | .NET 8 / 9 / 10 | `net8.0` / `net9.0` / `net10.0` | All 14 |
 | .NET Framework 4.8.1 | `net481` | 13 without CSharpWebApp |
@@ -77,7 +79,7 @@ The client and gateway packages support all four targets. The demos use .NET 9 b
 Install the .NET Framework 4.8.1 targeting pack on Windows. `CSharpWebApp` uses ASP.NET Core and requires .NET 8, 9 or 10.
 
 ```powershell
-dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
+dotnet build demos/CSharpConsoleApp -c Release -f net481
 .\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
 ```
 
@@ -86,7 +88,7 @@ Start the broker on `127.0.0.1:1883` and run `CSharpConsoleApp`. From a connecte
 ### Check a gateway without a PLC
 
 ```powershell
-dotnet build gateway/ModbusGatewayApp -c Release -p:DemoFramework=net8.0
+dotnet build gateway/ModbusGatewayApp -c Release -f net8.0
 $modules = './bin/Release/verify/net8.0/projects/default/modules'
 & "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
 ```
@@ -193,9 +195,9 @@ Start CppApp first, then CSharpConsoleApp. The console publishes `b/test` on sta
 | [CppBuilderApp](demos/CppBuilderApp) | Open `CppBuilderApp.cbproj` in RAD Studio and place the matching RealLink2 DLL next to the executable. Connect, write and read `a/test`, then select **Request Service** with CSharpServiceApp running. |
 
 ```powershell
-dotnet run --project demos/CSharpConsoleApp/CSharpConsoleApp.csproj
-dotnet run --project demos/CSharpWebApp/CSharpWebApp.csproj --no-launch-profile
-dotnet run --project demos/CSharpServiceApp/CSharpServiceApp.csproj
+dotnet run -f net9.0 --project demos/CSharpConsoleApp
+dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+dotnet run -f net9.0-windows --project demos/CSharpServiceApp
 ```
 
 ## One message in four languages
@@ -221,7 +223,7 @@ Run from the repository root in Developer PowerShell. For 32-bit processes build
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
-dotnet run --project demos/VbApp -- --once
+dotnet run -f net9.0 --project demos/VbApp -- --once
 ```
 
 ## Sampled in C, C++ and C#

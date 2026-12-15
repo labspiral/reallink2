@@ -13,7 +13,7 @@ RealLink2 uses the tools listed below. Find a tool by name and follow its link t
 <details>
 <summary>More details</summary>
 
-This inventory covers the library, server and demos. Each demo lists its direct dependencies in its `.csproj` or `.vbproj`. After restore, check `obj/<DemoFramework>/project.assets.json` in the project folder for the exact versions.
+This inventory covers the library, server and demos. Each demo lists its direct dependencies in its `.csproj` or `.vbproj`. After restore, check `obj/project.assets.json` in the project folder for the exact versions.
 
 </details>
 

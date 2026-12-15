@@ -560,7 +560,7 @@ A nonresponsive application requires operator intervention.
 ## Publish and verify
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -o bin/publish/console
+dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 In Launcher, add `bin/publish/console/CSharpConsoleApp.exe` to project `default` using ID `CSharpConsoleApp`. An external publish folder is copied into the project. Start one instance per ID.

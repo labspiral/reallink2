@@ -79,8 +79,8 @@ Fins,A40,UInt16,equipment/eq01/state/fins/status,,,
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Fins"
-dotnet run --project gateway/FinsGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/FinsGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project" --run
 ```
 
 仅通过模拟设备验证。部署前请用测试 PLC 核对地址、类型和轮询负载。

@@ -582,7 +582,7 @@ SDK がこのプロセスの起動設定を読み取り、一時環境変数を�
 ## 発行と検証
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -o bin/publish/console
+dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 Launcher の `default` に `bin/publish/console/CSharpConsoleApp.exe` を ID `CSharpConsoleApp` で追加します。

@@ -7,6 +7,7 @@
 ## Próxima versión
 
 - En Launcher, selecciona `bin/Debug/projects` o `bin/Release/projects` como carpeta de proyectos de los ejemplos según la configuración.
+- Elige la versión de .NET de cada ejemplo en Visual Studio o con la opción `-f`.
 
 ## v1.0.1 (2026.12.15)
 

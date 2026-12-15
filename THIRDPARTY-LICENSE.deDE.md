@@ -19,7 +19,7 @@ Für C reichen der öffentliche Header und die passenden SDK-Dateien.
 <details>
 <summary>Weitere Einzelheiten</summary>
 
-Diese Übersicht umfasst Bibliothek, Server und Beispiele. Die direkten Abhängigkeiten eines Beispiels stehen in seiner `.csproj`- oder `.vbproj`-Datei. Die aufgelösten Versionen finden Sie nach der Wiederherstellung im Projektordner unter `obj/<DemoFramework>/project.assets.json`.
+Diese Übersicht umfasst Bibliothek, Server und Beispiele. Die direkten Abhängigkeiten eines Beispiels stehen in seiner `.csproj`- oder `.vbproj`-Datei. Die aufgelösten Versionen finden Sie nach der Wiederherstellung im Projektordner unter `obj/project.assets.json`.
 
 </details>
 

@@ -550,7 +550,7 @@ Người vận hành cần kiểm tra tiến trình không phản hồi.
 ## Phát hành và kiểm tra
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -o bin/publish/console
+dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 Trong Launcher, thêm `bin/publish/console/CSharpConsoleApp.exe` với ID `CSharpConsoleApp` vào dự án `default`. Thư mục phát hành bên ngoài sẽ được sao chép vào dự án. Mỗi ID chỉ chạy một phiên bản.

@@ -550,7 +550,7 @@ SDK 会自动读取此进程的启动设置并清除临时环境变量。直接�
 ## 发布与验证
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -o bin/publish/console
+dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 在 Launcher 的 `default` 项目中添加 `bin/publish/console/CSharpConsoleApp.exe`，ID 为 `CSharpConsoleApp`。外部发布目录会复制到项目中。每个 ID 只运行一个实例。

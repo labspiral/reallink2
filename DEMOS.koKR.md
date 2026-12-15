@@ -65,7 +65,9 @@ bin/<Debug|Release>/projects/default/
 
 클라이언트와 게이트웨이 패키지는 네 환경을 모두 지원합니다. 데모의 기본값은 .NET 9입니다. 다른 버전을 사용하려면 `reallink2.sln`이 있는 폴더에서 PowerShell을 여세요.
 
-| 대상 | DemoFramework | 데모 |
+Visual Studio에서는 시작 버튼 옆에서 실행할 버전을 고르세요. 명령줄에서는 `-f`로 대상을 지정합니다. WinForms, WPF, Windows 서비스를 .NET 9로 실행할 때는 `-f net9.0-windows`를 사용하세요. SDK 10 이상에서는 .NET 10도 선택할 수 있습니다.
+
+| 대상 | `-f` | 데모 |
 | --- | --- | --- |
 | .NET 8 / 9 / 10 | `net8.0` / `net9.0` / `net10.0` | 전체 14개 |
 | .NET Framework 4.8.1 | `net481` | CSharpWebApp 제외 13개 |
@@ -75,7 +77,7 @@ bin/<Debug|Release>/projects/default/
 Windows에 .NET Framework 4.8.1 대상 지정 팩을 설치하세요. `CSharpWebApp`은 ASP.NET Core를 사용하므로 .NET 8, 9, 10에서 실행합니다.
 
 ```powershell
-dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
+dotnet build demos/CSharpConsoleApp -c Release -f net481
 .\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
 ```
 
@@ -84,7 +86,7 @@ dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
 ### PLC 없이 게이트웨이 설정 확인
 
 ```powershell
-dotnet build gateway/ModbusGatewayApp -c Release -p:DemoFramework=net8.0
+dotnet build gateway/ModbusGatewayApp -c Release -f net8.0
 $modules = './bin/Release/verify/net8.0/projects/default/modules'
 & "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
 ```
@@ -189,9 +191,9 @@ CppApp을 먼저 실행한 뒤 CSharpConsoleApp을 시작하세요. 시작할 �
 | [CppBuilderApp](demos/CppBuilderApp) | RAD Studio에서 `CppBuilderApp.cbproj`를 열고, 아키텍처가 맞는 RealLink2 DLL을 실행 파일 옆에 둡니다. 연결한 뒤 `a/test`를 쓰고 읽습니다. CSharpServiceApp을 실행한 상태에서 **Request Service**를 사용합니다. |
 
 ```powershell
-dotnet run --project demos/CSharpConsoleApp/CSharpConsoleApp.csproj
-dotnet run --project demos/CSharpWebApp/CSharpWebApp.csproj --no-launch-profile
-dotnet run --project demos/CSharpServiceApp/CSharpServiceApp.csproj
+dotnet run -f net9.0 --project demos/CSharpConsoleApp
+dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+dotnet run -f net9.0-windows --project demos/CSharpServiceApp
 ```
 
 ## 네 언어로 같은 메시지 주고받기
@@ -217,7 +219,7 @@ dotnet run --project demos/CSharpServiceApp/CSharpServiceApp.csproj
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
-dotnet run --project demos/VbApp -- --once
+dotnet run -f net9.0 --project demos/VbApp -- --once
 ```
 
 ## C, C++, C#으로 Sampled 실습하기

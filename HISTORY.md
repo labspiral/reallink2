@@ -7,6 +7,7 @@
 ## Unreleased
 
 - In Launcher, select `bin/Debug/projects` for Debug builds or `bin/Release/projects` for Release builds.
+- Select the .NET target for each demo in Visual Studio or with the `-f` option.
 
 ## v1.0.1 (2026.12.15)
 

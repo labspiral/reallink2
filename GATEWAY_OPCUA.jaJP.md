@@ -40,8 +40,8 @@ RealLink2 ブローカーを起動します。ブローカーがアプリ間で�
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\OpcUa"
-dotnet run --project gateway/OpcUaGatewayApp --no-launch-profile -- "$project" --check
-dotnet run --project gateway/OpcUaGatewayApp --no-launch-profile -- "$project" --run
+dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project" --check
+dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project" --run
 ```
 
 ## MQTT トピック
