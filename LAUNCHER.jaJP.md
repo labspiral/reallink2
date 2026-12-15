@@ -6,7 +6,7 @@
 
 RealLink2 ランチャー（`SpiralLab.RealLink2.Launcher`）は装置の各機能を担うモジュールを起動・停止し、状態やログを表示します。
 
-ブローカーとランチャーは、[GitHub Releases](https://github.com/labspiral/reallink2/releases) で公開予定の Windows x64 用 RealLink2 統合インストーラーでのみ配布します。
+[GitHub Releases](https://github.com/labspiral/reallink2/releases) から RealLink2 Broker と Launcher の Windows x64 用統合インストーラーをダウンロードします。
 
 初期状態では Server と Launcher の両方が選択されます。
 
@@ -100,8 +100,8 @@ projects/
       OpcUa/opcua.json      OpcUa/opcua.csv
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
-      ui/
-        WinFormsApp/WinFormsApp.exe
+    ui/
+      WinFormsApp/WinFormsApp.exe
     modules/
       CSharpConsoleApp/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
@@ -144,7 +144,9 @@ projects/
 
 キャンセルすると登録せず終了します。
 
-ランチャーは EXE を実行せずに .NET 参照とネイティブのインポートを確認します。CApp と CppApp は `rl2_module_host_run` を使います。動的ロードでは起動方法とエントリーポイントの一致を確認します。登録に失敗したら ID、起動方法、パスを確認します。
+使用できるコマンドは自動判定されます。両方のビルドがある場合は 1 行で x64 または x86 を選びます。既定は x64 で、全選択でも各モジュールは 1 件です。
+
+装置起動時に接続先が表示されたら、そのアドレスでブローカーが稼働していることを確認して再試行します。各モジュールに適用される接続設定を使用します。
 
 モジュールを 1 つ選び、下部の**モジュールのフォルダーを開く**を押すと、実行ファイルのあるフォルダーがエクスプローラーで開きます。
 

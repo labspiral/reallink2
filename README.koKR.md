@@ -15,13 +15,11 @@
 ## 주요 장점
 
 - **프로젝트별 배포와 운영** — 런처에서 장비별로 모듈 배포 폴더를 가져와 실행 순서를 정합니다. 모듈별 연결 상태를 확인하고 통합 로그에서 여러 모듈의 경고와 오류를 시간순으로 살펴볼 수 있습니다.
-- **외부 시스템 연동** — [SECS/GEM 게이트웨이](GATEWAY_SECSGEM.koKR.md)로 공장 호스트와 연결하고, PLC 게이트웨이로 장치 주소와 MQTT 토픽을 연결합니다.
+- **[게이트웨이](GATEWAY.koKR.md)** — 기본 게이트웨이를 사용하거나 직접 확장해 PLC와 공장 호스트를 연결합니다.
 - **토픽 기반 브로드캐스트** — 여러 클라이언트에 동시에 전달하고, 실행 중에도 구독할 토픽을 한꺼번에 추가하거나 해제합니다.
 - **동기·비동기 통신** — 응답을 비동기로 기다리거나 작업 스레드에서 제한 시간을 정해 동기로 요청합니다.
 - **Sampled** — 최신 숫자값을 로컬에서 읽고 씁니다. MQTT 송수신은 백그라운드 작업자가 맡습니다.
 - **전달 방식 선택** — 토픽별로 QoS 0·1·2를 선택합니다. 새 구독자에게 마지막 값을 바로 보내려면 Retain을 사용합니다.
-
-PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.koKR.md) · [Siemens S7](GATEWAY_S7.koKR.md) · [Omron FINS/TCP](GATEWAY_FINS.koKR.md)
 
 [MQTT 소개](#개발자를-위한-mqtt-소개) · [빠른 시작](#빠른-시작) · [통신 흐름](#mqtt-통신-흐름) · [Sampled](API.koKR.md#sampled-loop) · [플랫폼별 예제](#플랫폼별-예제)
 
@@ -46,12 +44,42 @@ flowchart LR
 | 모션 제어 | `motion/X/position` | X축의 현재 위치를 mm 단위로 보냅니다. |
 | 레이저 제어 | `laser/process/result` | 작업 `L01`을 마치는 데 125 ms가 걸렸다고 알립니다. |
 | 비전 검사 | `vision/inspection/result` | 사진 `F01`의 판정은 `PASS`, 결함 수는 0으로 보냅니다. |
-| [MELSEC](GATEWAY_MELSEC.koKR.md) · 게이트웨이 | `state/count` | PLC의 `D101`에서 읽은 생산 수량 112개를 보냅니다. |
+| 게이트웨이 | `state/count` | PLC의 `D101`에서 읽은 생산 수량 112개를 보냅니다. |
 | UI 모듈(HMI) | `motion/+/position` | `+` 하나로 여러 축의 위치를 구독해 X축과 Y축을 함께 표시합니다. |
 
-예를 들어 두 번째 작업자 화면을 추가할 때는 같은 토픽을 구독하면 됩니다. 모션이나 비전 모듈의 코드를 바꿀 필요가 없습니다. 공장 호스트에서도 생산 수량을 조회하려면 [SECS/GEM 게이트웨이](GATEWAY_SECSGEM.koKR.md)에서 `state/count`를 `SVID 102`에 연결합니다.
+화면을 한 대 더 붙일 때는 같은 토픽을 구독하세요. 데이터를 보내는 모듈의 코드는 그대로 쓸 수 있습니다.
 
 정밀한 모터 제어와 인터록은 현장 제어기에서 처리하세요. 캐시에 남은 위치가 과거 값일 수 있으므로 측정 시각과 유효 기간을 확인하세요.
+
+## 데모 솔루션으로 시작하기
+
+1. [GitHub Releases](https://github.com/labspiral/reallink2/releases)에서 RealLink2 브로커와 런처가 함께 들어 있는 Windows x64용 통합 설치 파일을 내려받으세요. .NET 10 Desktop Runtime과 ASP.NET Core 10 Runtime(x64)을 먼저 설치하세요. 통합 설치 화면에서 두 프로그램을 모두 선택합니다.
+2. .NET 9 SDK와 Visual Studio 2022 17.12 이상으로 `reallink2.sln`을 열고 Debug로 빌드하세요. 클라이언트 SDK는 NuGet.org에서 자동으로 받습니다.
+3. 브로커에서 **브로커 시작**을 누르세요. 기본 주소는 `127.0.0.1:1883`입니다. 격리된 시험망에서 시작하세요.
+4. 런처의 **설정 → 일반 → 프로젝트 모음 폴더**에서 데모 저장소의 `bin\Debug\net9.0-windows\projects`를 지정하세요. `default`와 `RealLink1` 같은 프로젝트를 담는 상위 폴더입니다.
+5. `default`를 선택하고 **모듈 탐색(Detect modules)**을 누르세요. 경로와 ID를 확인한 뒤 `CSharpConsoleApp`을 선택해 저장하고 **장비 시작**을 누르세요.
+6. 브로커에서 `equipment/console/sequence/cycleHz`를 검색하세요. 값이 갱신되면 콘솔 데모가 데이터를 보내고 있습니다.
+
+```text
+projects/
+├── default/
+│   ├── modules/
+│   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
+│   ├── ui/
+│   │   └── WinFormsApp/WinFormsApp.exe
+│   ├── modules.json
+│   ├── mqtt.json
+│   ├── gateways/
+│   └── logs/
+└── RealLink1/
+    └── modules/
+```
+
+모듈 목록과 실행 순서는 프로젝트마다 `modules.json`에 저장됩니다. 런처는 `modules/`와 `ui/`를 함께 탐색합니다. **연결** 버튼이 있는 앱은 실행 중에도 버튼을 누르기 전까지 MQTT 미연결로 표시될 수 있습니다.
+
+[MCP — AI로 장비 상태 확인하기](MCP.koKR.md)
+
+[EXE와 .NET DLL 모듈](LAUNCHER.koKR.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
 
 ## 검사 결과 한 건 보내기
 
@@ -125,22 +153,6 @@ rl2_mqtt_publish_json(client, "demo/result", "{\"station\":\"A\",\"ok\":true}", 
 연결 시점을 직접 정할 때는 `ConnectAsync`를 호출합니다. EXE에서 시작·중지·리셋 명령을 처리하려면 `ModuleHost.RunAsync`로 실행합니다.
 
 **클라이언트 예제** — [WinForms](demos/WinFormsApp/Program.cs) · [WPF](demos/WpfApp/Program.cs) · [C#](demos/CSharpConsoleApp/Program.cs) · [C++](demos/CppApp/CppApp.cpp) · [C](demos/CApp/main.c)
-
-## 데모 솔루션으로 시작하기
-
-.NET 9 SDK를 설치하고 Visual Studio 2022 17.12 이상에서 `reallink2.sln`을 엽니다. `reallink2.sln`의 .NET 예제는 NuGet.org에서 `SpiralLab.RealLink2`를 복원합니다. 게이트웨이는 [gateway](https://github.com/labspiral/reallink2/tree/main/gateway) 폴더에서 원하는 `.csproj`를 따로 여세요. `SpiralLab.RealLink2.Gateway`가 클라이언트 패키지도 함께 설치합니다. `Directory.Packages.props` · `1.*`
-
-[MCP — AI로 장비 상태 확인하기](MCP.koKR.md)
-
-[EXE와 .NET DLL 모듈](LAUNCHER.koKR.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
-
-브로커와 런처는 [GitHub Releases](https://github.com/labspiral/reallink2/releases)에 올릴 Windows x64용 RealLink2 통합 설치 파일로만 배포할 예정입니다.
-
-기본으로 브로커와 런처가 모두 선택됩니다.
-
-하나만 설치하려면 다른 항목의 선택을 해제하세요. .NET 10 Desktop Runtime과 ASP.NET Core 10 Runtime (x64)을 먼저 설치하세요.
-
-브로커는 익명 평문 TCP 연결을 허용하므로 격리된 시험망에서 사용하세요.
 
 ## 라이선스
 

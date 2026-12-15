@@ -6,7 +6,7 @@
 
 RealLink2 Launcher (`SpiralLab.RealLink2.Launcher`) khởi động và dừng các mô-đun của thiết bị, đồng thời hiển thị trạng thái và nhật ký của từng mô-đun.
 
-RealLink2 Broker và Launcher sẽ chỉ được phân phối qua một bộ cài chung cho Windows x64 trên [GitHub Releases](https://github.com/labspiral/reallink2/releases).
+Tải bộ cài chung cho RealLink2 Broker và Launcher trên Windows x64 từ [GitHub Releases](https://github.com/labspiral/reallink2/releases).
 
 Server và Launcher đều được chọn mặc định.
 
@@ -87,8 +87,8 @@ projects/
       OpcUa/opcua.json      OpcUa/opcua.csv
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
-      ui/
-        WinFormsApp/WinFormsApp.exe
+    ui/
+      WinFormsApp/WinFormsApp.exe
     modules/
       CSharpConsoleApp/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
@@ -127,7 +127,9 @@ Chọn hoặc bỏ chọn tất cả cũng áp dụng cho kết quả mới.
 
 Hủy sẽ dừng quét mà không đăng ký.
 
-Launcher kiểm tra tham chiếu .NET và hàm nhập native mà không chạy EXE. CApp và CppApp dùng `rl2_module_host_run`. Khi nạp DLL động, hãy đối chiếu cách chạy đề xuất với điểm vào. Nếu đăng ký lỗi, kiểm tra ID, cách chạy và đường dẫn.
+Launcher tự nhận diện các lệnh có thể dùng. Nếu có cả hai bản, hãy chọn x64 hoặc x86 trên cùng một dòng. Mặc định là x64. Chọn tất cả cũng chỉ đăng ký một bản cho mỗi mô-đun.
+
+Nếu khi khởi động thiết bị có thông báo về địa chỉ broker cục bộ, hãy kiểm tra broker tại đó rồi thử lại. Launcher kiểm tra cấu hình kết nối thực tế của từng mô-đun.
 
 Chọn một mô-đun rồi nhấn **Mở thư mục mô-đun** ở thanh công cụ bên dưới để mở thư mục chứa tệp thực thi trong Explorer. Với mô-đun chạy độc lập, thư mục này là nơi chứa tệp đang chạy.
 

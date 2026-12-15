@@ -10,7 +10,7 @@ La pestaña **Monitor de temas** está visible incluso antes de crear un cliente
 
 ## Instalar e iniciar el bróker
 
-RealLink2 Broker y Launcher se distribuirán únicamente mediante un instalador conjunto para Windows x64 en [GitHub Releases](https://github.com/labspiral/reallink2/releases).
+Descargue de [GitHub Releases](https://github.com/labspiral/reallink2/releases) el instalador conjunto de RealLink2 Broker y Launcher para Windows x64.
 
 Server y Launcher aparecen seleccionados por defecto.
 

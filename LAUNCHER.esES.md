@@ -6,7 +6,7 @@
 
 RealLink2 Launcher (`SpiralLab.RealLink2.Launcher`) inicia y detiene los módulos del equipo y muestra su estado y sus registros.
 
-RealLink2 Broker y Launcher se distribuirán únicamente mediante un instalador conjunto para Windows x64 en [GitHub Releases](https://github.com/labspiral/reallink2/releases).
+Descargue de [GitHub Releases](https://github.com/labspiral/reallink2/releases) el instalador conjunto de RealLink2 Broker y Launcher para Windows x64.
 
 Server y Launcher aparecen seleccionados por defecto.
 
@@ -85,8 +85,8 @@ projects/
       OpcUa/opcua.json      OpcUa/opcua.csv
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
-      ui/
-        WinFormsApp/WinFormsApp.exe
+    ui/
+      WinFormsApp/WinFormsApp.exe
     modules/
       CSharpConsoleApp/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
@@ -129,7 +129,9 @@ Seleccionar o desmarcar todo también afecta a los resultados posteriores.
 
 Cancelar termina sin registrar.
 
-Launcher revisa las referencias .NET e importaciones nativas sin ejecutar el EXE. CApp y CppApp usan `rl2_module_host_run`. Con carga dinámica, comprueba que el modo de inicio coincide con el punto de entrada. Si falla el registro, revisa el ID, el modo y la ruta.
+Launcher detecta los comandos disponibles. Si existen ambas versiones, elija x64 o x86 en una sola fila. La predeterminada es x64. Al seleccionar todo se registra una sola versión por módulo.
+
+Si al iniciar el equipo aparece la dirección de un bróker local, compruebe que esté activo y vuelva a intentarlo. Se usa la configuración efectiva de cada módulo.
 
 Selecciona un módulo y pulsa **Abrir carpeta del módulo** en la barra inferior para ver la carpeta del ejecutable en el Explorador.
 

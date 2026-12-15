@@ -10,7 +10,7 @@ Der Tab **Themenmonitor** ist schon vor dem Anlegen eines Testclients sichtbar.
 
 ## Broker installieren und starten
 
-RealLink2 Broker und Launcher werden ausschließlich über ein gemeinsames Installationsprogramm für Windows x64 auf [GitHub Releases](https://github.com/labspiral/reallink2/releases) erhältlich sein.
+Laden Sie das gemeinsame Installationsprogramm für RealLink2 Broker und Launcher für Windows x64 von [GitHub Releases](https://github.com/labspiral/reallink2/releases) herunter.
 
 Server und Launcher sind vorausgewählt.
 

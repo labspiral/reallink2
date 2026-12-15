@@ -10,7 +10,7 @@
 
 Visual Studio에서 시작 프로젝트를 선택하세요. C와 C++은 `SpiralLab.RealLink2.CApi/lib/x64` 또는 `SpiralLab.RealLink2.CApi/lib/Win32`의 DLL과 가져오기 라이브러리를 사용합니다. MFCApp은 v143용 MFC가 필요합니다.
 
-브로커와 런처는 [GitHub Releases](https://github.com/labspiral/reallink2/releases)에 올릴 Windows x64용 RealLink2 통합 설치 파일로만 배포할 예정입니다.
+[GitHub Releases](https://github.com/labspiral/reallink2/releases)에서 RealLink2 브로커와 런처가 함께 들어 있는 Windows x64용 통합 설치 파일을 내려받으세요.
 
 기본으로 브로커와 런처가 모두 선택됩니다.
 

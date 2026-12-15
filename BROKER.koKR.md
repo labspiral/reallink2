@@ -10,7 +10,7 @@ RealLink2 브로커(`SpiralLab.RealLink2.Broker`)는 MQTT 메시지를 전달하
 
 ## 브로커 설치와 시작
 
-브로커와 런처는 [GitHub Releases](https://github.com/labspiral/reallink2/releases)에 올릴 Windows x64용 RealLink2 통합 설치 파일로만 배포할 예정입니다.
+[GitHub Releases](https://github.com/labspiral/reallink2/releases)에서 RealLink2 브로커와 런처가 함께 들어 있는 Windows x64용 통합 설치 파일을 내려받으세요.
 
 기본으로 브로커와 런처가 모두 선택됩니다.
 

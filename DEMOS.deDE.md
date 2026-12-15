@@ -10,7 +10,7 @@ Ein Modul ist ein Programm mit einer Aufgabe. Der Broker verteilt Nachrichten. D
 
 Wählen Sie in Visual Studio das Startprojekt. C und C++ nutzen DLL und Importbibliothek aus `SpiralLab.RealLink2.CApi/lib/x64` oder `SpiralLab.RealLink2.CApi/lib/Win32`. MFCApp benötigt MFC für v143.
 
-RealLink2 Broker und Launcher werden ausschließlich über ein gemeinsames Installationsprogramm für Windows x64 auf [GitHub Releases](https://github.com/labspiral/reallink2/releases) erhältlich sein.
+Laden Sie das gemeinsame Installationsprogramm für RealLink2 Broker und Launcher für Windows x64 von [GitHub Releases](https://github.com/labspiral/reallink2/releases) herunter.
 
 Server und Launcher sind vorausgewählt.
 

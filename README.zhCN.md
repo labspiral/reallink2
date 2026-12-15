@@ -15,12 +15,10 @@
 ## 主要功能
 
 - **按项目部署和管理。** 在启动器中导入各模块的发布文件夹，设置启动顺序，查看连接状态，并在统一日志中按时间查看各模块的警告和错误。
-- **连接外部系统。** 通过 [SECS/GEM 网关](GATEWAY_SECSGEM.zhCN.md)连接工厂主机，通过 PLC 网关将设备地址映射到 MQTT 主题。
+- **[网关](GATEWAY.zhCN.md)** — 使用内置网关或自行扩展，连接 PLC 和工厂主机。
 - 按主题向多个客户端广播，运行时批量增删订阅。
 - 支持异步请求和带超时的同步等待。 **Sampled** — 在本地读写最新数值，后台任务负责 MQTT 收发。
 - QoS 0 / 1 / 2 · Retain · TCP_NODELAY
-
-PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.zhCN.md) · [Siemens S7](GATEWAY_S7.zhCN.md) · [Omron FINS/TCP](GATEWAY_FINS.zhCN.md)
 
 [MQTT](#mqtt) · [快速入门](#start) · [MQTT 通信流程](#flow) · [Sampled](API.zhCN.md#sampled-loop) · [各平台示例](#examples)
 
@@ -45,12 +43,42 @@ flowchart LR
 | 运动控制 | `motion/X/position` | 发布 X 轴的当前位置，单位为 mm。 |
 | 激光控制 | `laser/process/result` | 报告任务 `L01` 的加工用时为 125 ms。 |
 | 视觉检测 | `vision/inspection/result` | 发布图像 `F01` 的检测结果 `PASS` 和缺陷数 0。 |
-| [MELSEC](GATEWAY_MELSEC.zhCN.md) · 网关 | `state/count` | 从 PLC 的 `D101` 读取生产数量 112 片并发布。 |
+| 网关 | `state/count` | 从 PLC 的 `D101` 读取生产数量 112 片并发布。 |
 | 操作界面 (HMI) | `motion/+/position` | 一次订阅即可显示 X 轴和 Y 轴的位置。 |
 
-增加第二块操作屏时，只需订阅相同的主题，运动控制和视觉检测模块的代码保持不变。如果工厂主机也需要查询生产数量，可在 [SECS/GEM 网关](GATEWAY_SECSGEM.zhCN.md)中将 `state/count` 映射到 `SVID 102`。
+新界面订阅相同的主题即可，无需更改发送端。
 
 精密运动控制和联锁由本地控制器处理。缓存的位置可能已经过时，使用前请检查采样时间和有效期。
+
+## 从示例解决方案开始
+
+1. 从 [GitHub Releases](https://github.com/labspiral/reallink2/releases) 下载适用于 Windows x64 的 RealLink2 Broker 和 Launcher 一体化安装程序。 先安装 .NET 10 Desktop Runtime 和 ASP.NET Core 10 Runtime (x64)，然后在安装程序中选中两个应用。
+2. 使用 .NET 9 SDK 和 Visual Studio 2022 17.12 或更高版本以 Debug 配置生成 `reallink2.sln`。客户端 SDK 从 NuGet.org 自动还原。
+3. 在隔离的测试网络中打开 Broker，点击 **启动代理**。默认地址为 `127.0.0.1:1883`。
+4. 在 Launcher 的 **设置 → 常规 → 项目根文件夹** 中选择下方的父目录。它包含所有项目。请勿选择 `default` 或 `modules`。 `bin\Debug\net9.0-windows\projects`
+5. 选择 `default` → **检测模块**，检查路径和 ID。勾选 `CSharpConsoleApp`，保存后点击 **启动设备**。
+6. 在 Broker 中搜索 `equipment/console/sequence/cycleHz`。数值更新表示控制台正在发送数据。
+
+```text
+projects/
+├── default/
+│   ├── modules/
+│   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
+│   ├── ui/
+│   │   └── WinFormsApp/WinFormsApp.exe
+│   ├── modules.json
+│   ├── mqtt.json
+│   ├── gateways/
+│   └── logs/
+└── RealLink1/
+    └── modules/
+```
+
+每个项目的 `modules.json` 保存模块列表和启动顺序。Launcher 同时扫描两个目录。手动连接的应用启动后，点击 **连接** 才会连接 MQTT。
+
+[MCP — 使用 AI 检查设备状态](MCP.zhCN.md)
+
+[EXE 和 .NET DLL 模块](LAUNCHER.zhCN.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
 
 ## 发送一条检测结果
 
@@ -127,22 +155,6 @@ Retain 为新订阅者保存每个主题的最后一条保留消息。
 自行决定连接时机时调用 `ConnectAsync`。要在 EXE 中处理启动、停止和重置命令，请使用 `ModuleHost.RunAsync`。
 
 **客户端示例** — [WinForms](demos/WinFormsApp/Program.cs) · [WPF](demos/WpfApp/Program.cs) · [C#](demos/CSharpConsoleApp/Program.cs) · [C++](demos/CppApp/CppApp.cpp) · [C](demos/CApp/main.c)
-
-## 从示例解决方案开始
-
-安装 .NET 9 SDK 并使用 Visual Studio 2022 17.12 或更高版本打开 `reallink2.sln`。`reallink2.sln` 中的 .NET 示例从 NuGet.org 还原 `SpiralLab.RealLink2`。如需网关，请单独打开 [gateway 文件夹](https://github.com/labspiral/reallink2/tree/main/gateway)中对应的 `.csproj`。安装 `SpiralLab.RealLink2.Gateway` 时会自动安装客户端包。 `Directory.Packages.props` · `1.*`
-
-[MCP — 使用 AI 检查设备状态](MCP.zhCN.md)
-
-[EXE 和 .NET DLL 模块](LAUNCHER.zhCN.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
-
-RealLink2 代理和启动器将仅通过 [GitHub Releases](https://github.com/labspiral/reallink2/releases) 上的 Windows x64 统一安装包发布。
-
-默认同时选择 Server 和 Launcher，取消勾选其中一个即可单独安装另一个。
-
-请先安装 .NET 10 Desktop Runtime 和 ASP.NET Core 10 Runtime (x64)。
-
-代理允许匿名明文 TCP 连接，请使用隔离的测试网络。
 
 ## 许可证
 

@@ -4,6 +4,11 @@
 
 [README](README.viVN.md)
 
-## v1.0.0 (2026.12.16)
+## v1.0.1 (2026.12.15)
+
+- Đã sửa lỗi mô-đun thoát bất ngờ khi khởi động từ Launcher lúc Broker chưa chạy.
+- Khi tìm mô-đun, bạn có thể chọn đăng ký bản 32 bit hoặc 64 bit.
+
+## v1.0.0 (2026.12.15)
 
 - Phiên bản đầu tiên

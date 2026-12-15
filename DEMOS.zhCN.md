@@ -14,7 +14,7 @@ C 和 C++ 使用 `SpiralLab.RealLink2.CApi/lib/x64` 或 `SpiralLab.RealLink2.CAp
 
 MFCApp 需要 v143 的 MFC 组件。
 
-RealLink2 代理和启动器将仅通过 [GitHub Releases](https://github.com/labspiral/reallink2/releases) 上的 Windows x64 统一安装包发布。
+从 [GitHub Releases](https://github.com/labspiral/reallink2/releases) 下载适用于 Windows x64 的 RealLink2 Broker 和 Launcher 一体化安装程序。
 
 默认同时选择 Server 和 Launcher，取消勾选其中一个即可单独安装另一个。
 

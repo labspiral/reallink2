@@ -15,12 +15,10 @@ Ví dụ, một máy khắc mã nhận dạng lên từng tấm nền màn hình
 ## Điểm nổi bật
 
 - **Triển khai và vận hành theo dự án.** Nhập thư mục phát hành của từng mô-đun vào Launcher, đặt thứ tự khởi động và kiểm tra kết nối. Nhật ký chung hiển thị cảnh báo và lỗi của các mô-đun theo thời gian.
-- **Kết nối hệ thống bên ngoài.** Dùng [gateway SECS/GEM](GATEWAY_SECSGEM.viVN.md) để kết nối với máy chủ nhà máy và gateway PLC để ánh xạ địa chỉ thiết bị sang chủ đề MQTT.
+- **[Gateway](GATEWAY.viVN.md)** — Dùng gateway tích hợp hoặc tự mở rộng để kết nối PLC và máy chủ nhà máy.
 - Gửi đến nhiều máy khách cùng lúc, thêm hoặc xóa hàng loạt đăng ký khi đang chạy.
 - Yêu cầu bất đồng bộ hoặc chờ đồng bộ có thời hạn. **Sampled** — Đọc và ghi giá trị số mới nhất tại máy. Tác vụ nền xử lý MQTT.
 - QoS 0 / 1 / 2 · Retain · TCP_NODELAY
-
-PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.viVN.md) · [Siemens S7](GATEWAY_S7.viVN.md) · [Omron FINS/TCP](GATEWAY_FINS.viVN.md)
 
 [MQTT](#mqtt) · [Bắt đầu nhanh](#start) · [Luồng bản tin MQTT](#flow) · [Sampled](API.viVN.md#sampled-loop) · [Ví dụ theo nền tảng](#examples)
 
@@ -45,12 +43,42 @@ Các chủ đề trong bảng đều bắt đầu bằng `equipment/eq01/`.
 | Điều khiển chuyển động | `motion/X/position` | Gửi vị trí hiện tại của trục X theo mm. |
 | Điều khiển laser | `laser/process/result` | Báo thời gian thực hiện công việc `L01` là 125 ms. |
 | Kiểm tra thị giác | `vision/inspection/result` | Gửi kết quả `PASS` và số lỗi bằng 0 cho ảnh `F01`. |
-| [MELSEC](GATEWAY_MELSEC.viVN.md) · Gateway | `state/count` | Đọc số lượng 112 tấm từ thanh ghi `D101` của PLC rồi gửi lên broker. |
+| Gateway | `state/count` | Đọc số lượng 112 tấm từ thanh ghi `D101` của PLC rồi gửi lên broker. |
 | Giao diện vận hành (HMI) | `motion/+/position` | Hiển thị vị trí trục X và Y chỉ với một lần đăng ký. |
 
-Để thêm màn hình thứ hai, hãy đăng ký cùng các chủ đề. Bạn có thể giữ nguyên mã điều khiển chuyển động và kiểm tra thị giác. Để máy chủ nhà máy truy vấn cùng số lượng, hãy ánh xạ `state/count` tới `SVID 102` trong [gateway SECS/GEM](GATEWAY_SECSGEM.viVN.md).
+Màn hình mới chỉ cần đăng ký cùng chủ đề mà không cần thay đổi bên gửi.
 
 Bộ điều khiển tại chỗ xử lý chuyển động chính xác và liên động. Giá trị lưu trong bộ nhớ có thể đã cũ. Hãy kiểm tra tuổi của mẫu trước khi dùng.
+
+## Bắt đầu với dự án mẫu
+
+1. Tải bộ cài chung cho RealLink2 Broker và Launcher trên Windows x64 từ [GitHub Releases](https://github.com/labspiral/reallink2/releases). Cài .NET 10 Desktop Runtime và ASP.NET Core 10 Runtime (x64) trước. Giữ cả hai ứng dụng được chọn trong bộ cài.
+2. Dùng .NET 9 SDK và Visual Studio 2022 từ 17.12 để biên dịch `reallink2.sln` ở chế độ Debug. SDK máy khách được tải từ NuGet.org.
+3. Trong Broker, nhấn **Chạy broker**. Dùng mạng thử nghiệm riêng. Địa chỉ mặc định là `127.0.0.1:1883`.
+4. Trong Launcher, mở **Cài đặt → Chung → Thư mục dự án** và chọn thư mục cha bên dưới. Đây là nơi chứa các dự án. Đừng chọn `default` hay `modules`. `bin\Debug\net9.0-windows\projects`
+5. Chọn `default` rồi nhấn **Phát hiện mô-đun**. Kiểm tra đường dẫn và ID, chọn `CSharpConsoleApp`, lưu và nhấn **Khởi động thiết bị**.
+6. Tìm `equipment/console/sequence/cycleHz` trong Broker. Khi giá trị thay đổi, ứng dụng console đang gửi dữ liệu.
+
+```text
+projects/
+├── default/
+│   ├── modules/
+│   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
+│   ├── ui/
+│   │   └── WinFormsApp/WinFormsApp.exe
+│   ├── modules.json
+│   ├── mqtt.json
+│   ├── gateways/
+│   └── logs/
+└── RealLink1/
+    └── modules/
+```
+
+Mỗi dự án lưu danh sách mô-đun và thứ tự khởi động trong `modules.json`. Launcher quét cả hai thư mục. Với ứng dụng kết nối thủ công, nhấn **Kết nối** sau khi khởi động để kết nối MQTT.
+
+[MCP — Kiểm tra thiết bị bằng AI](MCP.viVN.md)
+
+[Mô-đun EXE và DLL .NET](LAUNCHER.viVN.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
 
 ## Gửi một kết quả kiểm tra
 
@@ -127,24 +155,6 @@ Chọn một cấu hình theo chức năng cần dùng. Mọi máy khách đều
 Gọi `ConnectAsync` khi muốn tự chọn thời điểm kết nối. Để EXE xử lý lệnh khởi động, dừng và đặt lại, hãy dùng `ModuleHost.RunAsync`.
 
 **Ví dụ máy khách** — [WinForms](demos/WinFormsApp/Program.cs) · [WPF](demos/WpfApp/Program.cs) · [C#](demos/CSharpConsoleApp/Program.cs) · [C++](demos/CppApp/CppApp.cpp) · [C](demos/CApp/main.c)
-
-## Bắt đầu với dự án mẫu
-
-Mở `reallink2.sln` bằng .NET 9 SDK và Visual Studio 2022 từ 17.12. Các ví dụ .NET trong `reallink2.sln` khôi phục `SpiralLab.RealLink2` từ NuGet.org. Để chạy cổng kết nối, hãy mở riêng tệp `.csproj` trong [thư mục gateway](https://github.com/labspiral/reallink2/tree/main/gateway). `SpiralLab.RealLink2.Gateway` cũng cài đặt gói máy khách. `Directory.Packages.props` · `1.*`
-
-[MCP — Kiểm tra thiết bị bằng AI](MCP.viVN.md)
-
-[Mô-đun EXE và DLL .NET](LAUNCHER.viVN.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
-
-RealLink2 Broker và Launcher sẽ chỉ được phân phối qua một bộ cài chung cho Windows x64 trên [GitHub Releases](https://github.com/labspiral/reallink2/releases).
-
-Server và Launcher đều được chọn mặc định.
-
-Bỏ chọn thành phần không cần cài.
-
-Cài .NET 10 Desktop Runtime và ASP.NET Core 10 Runtime (x64) trước.
-
-Dùng mạng thử nghiệm cách ly vì broker cho phép kết nối TCP ẩn danh không mã hóa.
 
 ## Giấy phép
 

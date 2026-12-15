@@ -10,7 +10,7 @@ The **Topic monitor** tab is visible even before you create a test client.
 
 ## Install and start the broker
 
-RealLink2 Broker and Launcher will be distributed only through a single Windows x64 installer on [GitHub Releases](https://github.com/labspiral/reallink2/releases).
+Download the Windows x64 installer for RealLink2 Broker and Launcher from [GitHub Releases](https://github.com/labspiral/reallink2/releases).
 
 Server and Launcher are both selected by default.
 

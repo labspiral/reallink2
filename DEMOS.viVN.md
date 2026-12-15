@@ -10,7 +10,7 @@ Mô-đun là chương trình phụ trách một việc. Broker chuyển tin. Lau
 
 Chọn dự án khởi động trong Visual Studio. C và C++ dùng DLL và thư viện nhập từ `SpiralLab.RealLink2.CApi/lib/x64` hoặc `SpiralLab.RealLink2.CApi/lib/Win32`. MFCApp cần MFC cho v143.
 
-RealLink2 Broker và Launcher sẽ chỉ được phân phối qua một bộ cài chung cho Windows x64 trên [GitHub Releases](https://github.com/labspiral/reallink2/releases).
+Tải bộ cài chung cho RealLink2 Broker và Launcher trên Windows x64 từ [GitHub Releases](https://github.com/labspiral/reallink2/releases).
 
 Server và Launcher đều được chọn mặc định.
 

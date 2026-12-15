@@ -10,7 +10,7 @@ Thẻ **Theo dõi chủ đề** luôn hiển thị ngay cả khi bạn chưa t�
 
 ## Cài đặt và khởi động broker
 
-RealLink2 Broker và Launcher sẽ chỉ được phân phối qua một bộ cài chung cho Windows x64 trên [GitHub Releases](https://github.com/labspiral/reallink2/releases).
+Tải bộ cài chung cho RealLink2 Broker và Launcher trên Windows x64 từ [GitHub Releases](https://github.com/labspiral/reallink2/releases).
 
 Server và Launcher đều được chọn mặc định.
 

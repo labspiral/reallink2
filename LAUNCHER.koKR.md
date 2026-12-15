@@ -6,7 +6,7 @@
 
 RealLink2 런처(`SpiralLab.RealLink2.Launcher`)는 장비의 각 기능을 맡은 프로그램인 모듈을 시작하고 중지합니다. 모듈별 상태와 로그도 한곳에서 볼 수 있습니다.
 
-브로커와 런처는 [GitHub Releases](https://github.com/labspiral/reallink2/releases)에 올릴 Windows x64용 RealLink2 통합 설치 파일로만 배포할 예정입니다.
+[GitHub Releases](https://github.com/labspiral/reallink2/releases)에서 RealLink2 브로커와 런처가 함께 들어 있는 Windows x64용 통합 설치 파일을 내려받으세요.
 
 기본으로 브로커와 런처가 모두 선택됩니다.
 
@@ -85,8 +85,8 @@ projects/
       OpcUa/opcua.json      OpcUa/opcua.csv
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
-      ui/
-        WinFormsApp/WinFormsApp.exe
+    ui/
+      WinFormsApp/WinFormsApp.exe
     modules/
       CSharpConsoleApp/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
@@ -123,7 +123,9 @@ projects/
 
 취소하면 등록 없이 탐색을 중단합니다.
 
-런처는 EXE를 실행하지 않고 .NET 참조와 네이티브 가져오기 함수를 확인합니다. CApp과 CppApp은 `rl2_module_host_run`을 사용합니다. 동적으로 DLL을 불러올 때는 제안된 실행 방식이 실제 진입점과 맞는지 확인하세요. 등록에 실패하면 ID와 실행 방식, 경로를 확인하세요.
+런처가 지원하는 명령을 자동으로 확인합니다. 같은 모듈의 32비트와 64비트 버전이 있으면 한 행에서 x86 또는 x64를 고릅니다. 기본값은 x64이며 전체 선택을 눌러도 모듈당 하나만 등록됩니다.
+
+장비 시작 시 모듈 ID와 로컬 브로커 주소가 표시되면 해당 주소에서 브로커가 실행 중인지 확인하고 다시 시작하세요. 모듈별로 실제 적용되는 접속 설정을 확인합니다.
 
 모듈 하나를 선택하고 하단의 **모듈 폴더 열기**를 누르면 탐색기에서 실행 파일이 있는 폴더가 열립니다. 독립 실행 중인 모듈은 현재 실행 중인 파일의 위치가 열립니다.
 

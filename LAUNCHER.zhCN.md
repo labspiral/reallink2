@@ -6,7 +6,7 @@
 
 RealLink2 启动器（`SpiralLab.RealLink2.Launcher`）负责启动和停止各个设备模块，并显示模块的状态和日志。
 
-RealLink2 代理和启动器将仅通过 [GitHub Releases](https://github.com/labspiral/reallink2/releases) 上的 Windows x64 统一安装包发布。
+从 [GitHub Releases](https://github.com/labspiral/reallink2/releases) 下载适用于 Windows x64 的 RealLink2 Broker 和 Launcher 一体化安装程序。
 
 默认同时选择 Server 和 Launcher，取消勾选其中一个即可单独安装另一个。
 
@@ -97,8 +97,8 @@ projects/
       OpcUa/opcua.json      OpcUa/opcua.csv
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
-      ui/
-        WinFormsApp/WinFormsApp.exe
+    ui/
+      WinFormsApp/WinFormsApp.exe
     modules/
       CSharpConsoleApp/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
@@ -137,7 +137,9 @@ projects/
 
 取消将停止扫描且不注册。
 
-启动器不运行 EXE，只检查 .NET 引用和原生导入函数。CApp 和 CppApp 使用 `rl2_module_host_run`。动态加载时请核对建议的启动方式与实际入口。注册失败时检查 ID、启动方式和路径。
+Launcher 自动识别支持的命令。同一模块有两个版本时，可在一行中选择 x64 或 x86。默认使用 x64，全选也只会注册其中一个。
+
+如果启动设备时显示本地代理地址，请确认代理正在该地址运行，然后重试。检查使用各模块实际生效的连接设置。
 
 选择一个模块，点击下方工具栏的**打开模块文件夹**，即可在资源管理器中打开可执行文件所在的文件夹。对于独立运行的模块，将打开当前进程的实际目录。
 

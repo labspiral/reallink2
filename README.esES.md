@@ -15,12 +15,10 @@ Imagina una máquina que graba un identificador en cada panel de pantalla. El op
 ## Características
 
 - **Despliegue y operación por proyecto.** Importa las carpetas de publicación en Launcher, define el orden de arranque y comprueba las conexiones. El registro unificado muestra los avisos y errores de todos los módulos en orden cronológico.
-- **Conexión con sistemas externos.** Usa la [pasarela SECS/GEM](GATEWAY_SECSGEM.esES.md) para conectar el equipo con el host de fábrica y las pasarelas PLC para asignar direcciones a temas MQTT.
+- **[Pasarelas](GATEWAY.esES.md)** — Conecte PLC y sistemas de fábrica mediante pasarelas integradas o personalizadas.
 - Difusión por tema a varios clientes y cambios de suscripción por lotes en ejecución.
 - Peticiones asíncronas o espera síncrona con tiempo límite. **Sampled** — Lee y actualiza el último valor numérico de forma local. Una tarea en segundo plano gestiona MQTT.
 - QoS 0 / 1 / 2 · Retain · TCP_NODELAY
-
-PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.esES.md) · [Siemens S7](GATEWAY_S7.esES.md) · [Omron FINS/TCP](GATEWAY_FINS.esES.md)
 
 [MQTT](#mqtt) · [Inicio rápido](#start) · [Flujo de mensajes MQTT](#flow) · [Sampled](API.esES.md#sampled-loop) · [Ejemplos por plataforma](#examples)
 
@@ -45,12 +43,42 @@ Todos los temas de la tabla empiezan por `equipment/eq01/`.
 | Control de movimiento | `motion/X/position` | Publica la posición actual del eje X en mm. |
 | Control láser | `laser/process/result` | Indica que el trabajo `L01` duró 125 ms. |
 | Inspección visual | `vision/inspection/result` | Publica `PASS` y cero defectos para la imagen `F01`. |
-| [MELSEC](GATEWAY_MELSEC.esES.md) · Pasarela | `state/count` | Lee el recuento de 112 paneles del registro `D101` del PLC y lo publica. |
+| Pasarela | `state/count` | Lee el recuento de 112 paneles del registro `D101` del PLC y lo publica. |
 | Interfaz de usuario (HMI) | `motion/+/position` | Muestra las posiciones de los ejes X e Y con una sola suscripción. |
 
-Para añadir una segunda pantalla, suscríbela a los mismos temas. El código de movimiento y visión se mantiene intacto. Para que el host de la fábrica consulte el mismo contador, asigna `state/count` a `SVID 102` en la [pasarela SECS/GEM](GATEWAY_SECSGEM.esES.md).
+Otra pantalla puede suscribirse a los mismos temas sin cambiar el emisor.
 
 El controlador local se ocupa del movimiento de precisión y los enclavamientos. Comprueba la antigüedad de la posición almacenada antes de usarla.
+
+## Primeros pasos con los ejemplos
+
+1. Descargue de [GitHub Releases](https://github.com/labspiral/reallink2/releases) el instalador conjunto de RealLink2 Broker y Launcher para Windows x64. Instale primero .NET 10 Desktop Runtime y ASP.NET Core 10 Runtime (x64). Mantenga seleccionadas ambas aplicaciones.
+2. Compile `reallink2.sln` en Debug con el SDK de .NET 9 y Visual Studio 2022 17.12 o posterior. NuGet.org proporciona el SDK del cliente.
+3. En Broker, pulse **Iniciar bróker**. Utilice una red de pruebas aislada. La dirección predeterminada es `127.0.0.1:1883`.
+4. En Launcher, vaya a **Configuración → General → Carpeta de proyectos** y seleccione la carpeta principal indicada abajo. Contiene todos los proyectos. No elija `default` ni `modules`. `bin\Debug\net9.0-windows\projects`
+5. Seleccione `default` y pulse **Detectar módulos**. Revise las rutas y los ID, marque `CSharpConsoleApp`, guarde y pulse **Iniciar equipo**.
+6. Busque `equipment/console/sequence/cycleHz` en Broker. Si el valor cambia, la consola está enviando datos.
+
+```text
+projects/
+├── default/
+│   ├── modules/
+│   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
+│   ├── ui/
+│   │   └── WinFormsApp/WinFormsApp.exe
+│   ├── modules.json
+│   ├── mqtt.json
+│   ├── gateways/
+│   └── logs/
+└── RealLink1/
+    └── modules/
+```
+
+Cada proyecto guarda sus módulos y el orden de inicio en `modules.json`. Launcher busca en ambas carpetas. En aplicaciones de conexión manual, pulse **Conectar** tras arrancar para conectar con MQTT.
+
+[MCP — Consultar el equipo con IA](MCP.esES.md)
+
+[Módulos EXE y DLL de .NET](LAUNCHER.esES.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
 
 ## Enviar un resultado de inspección
 
@@ -125,24 +153,6 @@ Elige una configuración según las funciones que necesites. Todos los clientes 
 Llama a `ConnectAsync` para decidir cuándo conectarte. Para procesar órdenes de inicio, parada y restablecimiento en un EXE, usa `ModuleHost.RunAsync`.
 
 **Ejemplos de clientes** — [WinForms](demos/WinFormsApp/Program.cs) · [WPF](demos/WpfApp/Program.cs) · [C#](demos/CSharpConsoleApp/Program.cs) · [C++](demos/CppApp/CppApp.cpp) · [C](demos/CApp/main.c)
-
-## Primeros pasos con los ejemplos
-
-Abra `reallink2.sln` con el SDK de .NET 9 y Visual Studio 2022 (17.12 o posterior). Los ejemplos de .NET de `reallink2.sln` restauran `SpiralLab.RealLink2` desde NuGet.org. Para una pasarela, abre su `.csproj` por separado en la [carpeta gateway](https://github.com/labspiral/reallink2/tree/main/gateway). `SpiralLab.RealLink2.Gateway` también instala el paquete cliente. `Directory.Packages.props` · `1.*`
-
-[MCP — Consultar el equipo con IA](MCP.esES.md)
-
-[Módulos EXE y DLL de .NET](LAUNCHER.esES.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
-
-RealLink2 Broker y Launcher se distribuirán únicamente mediante un instalador conjunto para Windows x64 en [GitHub Releases](https://github.com/labspiral/reallink2/releases).
-
-Server y Launcher aparecen seleccionados por defecto.
-
-Desmarque el componente que no necesite.
-
-Instale primero .NET 10 Desktop Runtime y ASP.NET Core 10 Runtime (x64).
-
-Use una red de pruebas aislada porque el bróker admite conexiones TCP anónimas sin cifrar.
 
 ## Licencia
 

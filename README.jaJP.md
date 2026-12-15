@@ -15,12 +15,10 @@
 ## 主な特長
 
 - **装置ごとの配布と運用。** ランチャーでプロジェクトに配布フォルダーを取り込み、起動順を設定します。接続状態を確認し、各モジュールの警告やエラーを統合ログで時系列に追えます。
-- **外部システムとの連携。** [SECS/GEM ゲートウェイ](GATEWAY_SECSGEM.jaJP.md)で工場のホストに接続し、PLC ゲートウェイでデバイスアドレスと MQTT トピックを対応付けます。
+- **[ゲートウェイ](GATEWAY.jaJP.md)** — 標準または独自のゲートウェイで PLC や工場ホストと接続できます。
 - 複数のクライアントに一括配信し、実行中に購読をまとめて追加・解除できます。
 - 非同期要求とタイムアウト付き同期呼び出しに対応します。 **Sampled** — 最新の数値をローカルで読み書きし、MQTT 通信はバックグラウンドで処理します。
 - QoS 0 / 1 / 2 · Retain · TCP_NODELAY
-
-PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.jaJP.md) · [Siemens S7](GATEWAY_S7.jaJP.md) · [Omron FINS/TCP](GATEWAY_FINS.jaJP.md)
 
 [MQTT](#mqtt) · [クイックスタート](#start) · [MQTT 通信の流れ](#flow) · [Sampled](API.jaJP.md#sampled-loop) · [環境別サンプル](#examples)
 
@@ -45,12 +43,42 @@ flowchart LR
 | モーション制御 | `motion/X/position` | X 軸の現在位置を mm 単位で送信します。 |
 | レーザー制御 | `laser/process/result` | ジョブ `L01` の加工時間が 125 ms だったことを通知します。 |
 | 画像検査 | `vision/inspection/result` | 画像 `F01` の判定 `PASS` と欠陥数 0 を送信します。 |
-| [MELSEC](GATEWAY_MELSEC.jaJP.md) · ゲートウェイ | `state/count` | PLC の `D101` から生産枚数 112 枚を読み取って送信します。 |
+| ゲートウェイ | `state/count` | PLC の `D101` から生産枚数 112 枚を読み取って送信します。 |
 | 操作画面 (HMI) | `motion/+/position` | 一つの購読で X 軸と Y 軸の位置を表示します。 |
 
-操作画面をもう一台増やすときは、同じトピックを購読します。モーション制御や画像検査のコードはそのまま使えます。工場ホストから同じ生産枚数を参照するには、[SECS/GEM ゲートウェイ](GATEWAY_SECSGEM.jaJP.md) で `state/count` を `SVID 102` に割り当てます。
+同じトピックを購読するだけで、送信側を変えずに画面を増やせます。
 
 精密な軸制御とインターロックは現場の制御器で処理します。保存された位置が古い場合があるため、使用前に測定時刻と有効期間を確認してください。
+
+## サンプルから始める
+
+1. [GitHub Releases](https://github.com/labspiral/reallink2/releases) から RealLink2 Broker と Launcher の Windows x64 用統合インストーラーをダウンロードします。 先に .NET 10 Desktop Runtime と ASP.NET Core 10 Runtime (x64) をインストールし、セットアップで両方のアプリを選択します。
+2. .NET 9 SDK と Visual Studio 2022 17.12 以降で `reallink2.sln` を Debug ビルドします。クライアント SDK は NuGet.org から復元されます。
+3. 隔離したテスト環境で Broker の **ブローカー開始** を押します。既定のアドレスは `127.0.0.1:1883` です。
+4. Launcher の **設定 → 一般 → プロジェクトの親フォルダー** で下記の親フォルダーを選びます。複数のプロジェクトを格納する場所です。`default` や `modules` は選択しません。 `bin\Debug\net9.0-windows\projects`
+5. `default` → **モジュール検出** の順に選び、パスと ID を確認します。`CSharpConsoleApp` を選んで保存し、**装置起動** を押します。
+6. Broker で `equipment/console/sequence/cycleHz` を検索します。値が更新されればコンソールからデータが届いています。
+
+```text
+projects/
+├── default/
+│   ├── modules/
+│   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
+│   ├── ui/
+│   │   └── WinFormsApp/WinFormsApp.exe
+│   ├── modules.json
+│   ├── mqtt.json
+│   ├── gateways/
+│   └── logs/
+└── RealLink1/
+    └── modules/
+```
+
+一覧と起動順はプロジェクトごとの `modules.json` に保存されます。両フォルダーが検索対象です。手動接続のアプリは起動後に **接続** を押すと MQTT に接続します。
+
+[MCP — AI で装置の状態を確認する](MCP.jaJP.md)
+
+[EXE と .NET DLL のモジュール](LAUNCHER.jaJP.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
 
 ## 検査結果を 1 件送る
 
@@ -125,22 +153,6 @@ Retain は新規購読者のためにトピックごとの最後の保持値を�
 接続のタイミングを自分で決める場合は `ConnectAsync` を呼びます。EXE で起動・停止・リセットを処理する場合は `ModuleHost.RunAsync` で実行します。
 
 **クライアントの例** — [WinForms](demos/WinFormsApp/Program.cs) · [WPF](demos/WpfApp/Program.cs) · [C#](demos/CSharpConsoleApp/Program.cs) · [C++](demos/CppApp/CppApp.cpp) · [C](demos/CApp/main.c)
-
-## サンプルから始める
-
-.NET 9 SDK と Visual Studio 2022 17.12 以降で `reallink2.sln` を開きます。`reallink2.sln` の .NET サンプルは NuGet.org から `SpiralLab.RealLink2` を復元します。ゲートウェイを使う場合は [gateway フォルダー](https://github.com/labspiral/reallink2/tree/main/gateway)で対象の `.csproj` を個別に開きます。`SpiralLab.RealLink2.Gateway` と一緒にクライアントもインストールされます。 `Directory.Packages.props` · `1.*`
-
-[MCP — AI で装置の状態を確認する](MCP.jaJP.md)
-
-[EXE と .NET DLL のモジュール](LAUNCHER.jaJP.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
-
-ブローカーとランチャーは、[GitHub Releases](https://github.com/labspiral/reallink2/releases) で公開予定の Windows x64 用 RealLink2 統合インストーラーでのみ配布します。
-
-初期状態では Server と Launcher の両方が選択されます。
-
-片方だけを導入する場合は不要な項目をオフにします。
-
-先に .NET 10 Desktop Runtime と ASP.NET Core 10 Runtime (x64) を導入し、匿名の平文 TCP は隔離した試験ネットワークで使用してください。
 
 ## ライセンス
 

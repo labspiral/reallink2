@@ -15,13 +15,11 @@ Consider a machine that marks each display panel with an ID. One screen shows th
 ## Highlights
 
 - **Deploy and operate by project.** Import a module’s publish folder into Launcher, set the startup order and track connections, warnings and errors across modules in one log view.
-- **Connect factory systems.** Map MQTT topics to a host through the [SECS/GEM gateway](GATEWAY_SECSGEM.md) or to a PLC through an industrial gateway.
+- **[Gateways](GATEWAY.md)** — Extend RealLink2 with built-in or custom gateways for PLCs and factory hosts.
 - **Broadcast by topic.** Connect multiple clients, subscribe in batches and add or remove filters at runtime.
 - **Request and reply.** Await a response asynchronously or block a worker thread with a timeout.
 - **Sampled** — Read and update the latest numeric value locally while a worker handles MQTT.
 - **Delivery control.** Choose QoS 0, 1 or 2. Retain a value when new subscribers need it immediately.
-
-PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.md) · [Siemens S7](GATEWAY_S7.md) · [Omron FINS/TCP](GATEWAY_FINS.md)
 
 [MQTT basics](#mqtt-for-developers) · [Quick start](#quick-start) · [Message flow](#mqtt-message-flow) · [Sampled](API.md#sampled-loop) · [Platform examples](#platform-examples)
 
@@ -46,12 +44,42 @@ All topics below start with `equipment/eq01/`.
 | Motion control | `motion/X/position` | Publishes the current X position in mm. |
 | Laser control | `laser/process/result` | Reports that job `L01` took 125 ms. |
 | Vision inspection | `vision/inspection/result` | Reports `PASS` and zero defects for image `F01`. |
-| [MELSEC](GATEWAY_MELSEC.md) · Gateway | `state/count` | Reads the count of 112 panels from PLC register `D101` and publishes it. |
+| Gateway | `state/count` | Reads the count of 112 panels from PLC register `D101` and publishes it. |
 | Operator UI (HMI) | `motion/+/position` | Shows X and Y positions with one subscription. |
 
-To add a second operator screen, subscribe it to the same topics. The motion and vision code stays unchanged. To let the factory host read the same production count, map `state/count` to `SVID 102` in the [SECS/GEM gateway](GATEWAY_SECSGEM.md).
+Another display can subscribe to the same topics without changes to the publisher.
 
 Keep time-critical motion and interlocks in the local controller. Before using a sampled position, check its age. A cached value may be old.
+
+## Start with the demo solution
+
+1. Download the Windows x64 installer for RealLink2 Broker and Launcher from [GitHub Releases](https://github.com/labspiral/reallink2/releases). Install .NET 10 Desktop Runtime and ASP.NET Core 10 Runtime (x64) first. Keep both components selected in the installer.
+2. Build `reallink2.sln` in Debug with the .NET 9 SDK and Visual Studio 2022 17.12 or later. NuGet.org supplies the client SDK.
+3. In Broker, click **Start broker**. Use an isolated test network. The default address is `127.0.0.1:1883`.
+4. In Launcher, open **Settings → General → Projects folder** and choose the parent directory below. It contains all projects. Do not select `default` or `modules`. `bin\Debug\net9.0-windows\projects`
+5. Select `default` → **Detect modules**. Check the paths and IDs, select `CSharpConsoleApp` and save. Start it with **Equipment Start**.
+6. In Broker, search for `equipment/console/sequence/cycleHz`. A changing value shows that the console is publishing.
+
+```text
+projects/
+├── default/
+│   ├── modules/
+│   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
+│   ├── ui/
+│   │   └── WinFormsApp/WinFormsApp.exe
+│   ├── modules.json
+│   ├── mqtt.json
+│   ├── gateways/
+│   └── logs/
+└── RealLink1/
+    └── modules/
+```
+
+Each project keeps its own list and start order in `modules.json`. Launcher scans both folders. A program with a **Connect** button can be running before it connects to MQTT.
+
+[MCP — Check equipment with an AI assistant](MCP.md)
+
+[EXE and .NET DLL modules](LAUNCHER.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
 
 ## Send a test result
 
@@ -123,24 +151,6 @@ Choose one configuration for the features you need. Every client can publish, su
 To manage the connection yourself, call `ConnectAsync`. To handle start, stop and reset commands in an EXE, run it with `ModuleHost.RunAsync`.
 
 **Client examples** — [WinForms](demos/WinFormsApp/Program.cs) · [WPF](demos/WpfApp/Program.cs) · [C#](demos/CSharpConsoleApp/Program.cs) · [C++](demos/CppApp/CppApp.cpp) · [C](demos/CApp/main.c)
-
-## Start with the demo solution
-
-Open `reallink2.sln` with the .NET 9 SDK and Visual Studio 2022 (17.12 or later). The .NET demos in `reallink2.sln` restore `SpiralLab.RealLink2` from NuGet.org. For a gateway, open its `.csproj` separately in the [gateway folder](https://github.com/labspiral/reallink2/tree/main/gateway). `SpiralLab.RealLink2.Gateway` also installs the client package. `Directory.Packages.props` · `1.*`
-
-[MCP — Check equipment with an AI assistant](MCP.md)
-
-[EXE and .NET DLL modules](LAUNCHER.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
-
-RealLink2 Broker and Launcher will be distributed only through a single Windows x64 installer on [GitHub Releases](https://github.com/labspiral/reallink2/releases).
-
-Server and Launcher are both selected by default.
-
-Clear either box to install only the other component.
-
-Install the .NET 10 Desktop Runtime and ASP.NET Core 10 Runtime (x64) first.
-
-Use an isolated test network because the broker allows anonymous, unencrypted TCP connections.
 
 ## License
 
