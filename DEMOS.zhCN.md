@@ -22,7 +22,7 @@ MFCApp 需要 v143 的 MFC 组件。
 
 代理允许匿名明文 TCP 连接，请使用隔离的测试网络。
 
-生成示例后，在启动器设置中将项目根目录设为 `bin/<Debug|Release>/net9.0-windows/projects`，选择 `default` 并点击**检测模块**。
+生成示例后，在启动器设置中将项目根目录设为 `bin/<Debug|Release>/projects`，选择 `default` 并点击**检测模块**。
 
 勾选需要的模块并点击**保存**。要查看可执行文件的位置，请在列表中选中模块，然后点击**打开模块文件夹**。
 
@@ -32,7 +32,7 @@ MFCApp 需要 v143 的 MFC 组件。
 <summary>程序在哪里？</summary>
 
 ```text
-bin/<Debug|Release>/net9.0-windows/projects/default/
+bin/<Debug|Release>/projects/default/
   modules/MelsecGatewayApp/MelsecGatewayApp.exe
   modules/ModbusGatewayApp/ModbusGatewayApp.exe
   modules/AdsGatewayApp/AdsGatewayApp.exe
@@ -80,7 +80,7 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
 
 ```powershell
 dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
-.\bin\Release\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
+.\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
 ```
 
 在 `127.0.0.1:1883` 启动代理，再运行 `CSharpConsoleApp`。用已连接的测试客户端向 `equipment/console/sequence/input` 发送数字 `12.5`。查看 `equipment/console/sequence/output`，值应为 `25`。
@@ -89,7 +89,7 @@ dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
 
 ```powershell
 dotnet build gateway/ModbusGatewayApp -c Release -p:DemoFramework=net8.0
-$modules = './bin/Release/net8.0-windows/projects/default/modules'
+$modules = './bin/Release/verify/net8.0/projects/default/modules'
 & "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
 ```
 
@@ -97,10 +97,12 @@ $modules = './bin/Release/net8.0-windows/projects/default/modules'
 
 在 Launcher 中选择目标版本输出目录下的 `projects` 文件夹。下文路径以默认的 .NET 9 为例。
 
-- `net8.0` → `bin/Release/net8.0-windows/projects`
-- `net9.0` → `bin/Release/net9.0-windows/projects`
-- `net10.0` → `bin/Release/net10.0-windows/projects`
-- `net481` → `bin/Release/net481/projects`
+默认的 .NET 9 示例与原生示例使用同一项目。其他 .NET 版本的生成结果单独保存在 `verify` 下。
+
+- `net8.0` → `bin/Release/verify/net8.0/projects`
+- `net9.0` → `bin/Release/projects`
+- `net10.0` → `bin/Release/verify/net10.0/projects`
+- `net481` → `bin/Release/verify/net481/projects`
 
 ## RealLink2 代理服务器 · `127.0.0.1:1883`
 
@@ -164,7 +166,7 @@ cppApp/check -> {"ready":true}
 
 ```powershell
 msbuild demos/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/net9.0-windows/projects/default/modules/CppApp/x64/CppApp.exe
+./bin/Release/projects/default/modules/CppApp/x64/CppApp.exe
 ```
 
 先启动 CppApp，再启动 CSharpConsoleApp。C# 启动时发布 `b/test`。C++ 原样回复 `cppApp/request` 的请求，C# 响应 `consoleApp/request`。
@@ -252,7 +254,7 @@ dotnet run --project demos/CSharpServiceApp/CSharpServiceApp.csproj
 
 ```powershell
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/net9.0-windows/projects/default/modules/CApp/x64/CApp.exe --once
+./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
 dotnet run --project demos/VbApp -- --once
 ```

@@ -4,6 +4,10 @@
 
 [README](README.esES.md)
 
+## Próxima versión
+
+- En Launcher, selecciona `bin/Debug/projects` o `bin/Release/projects` como carpeta de proyectos de los ejemplos según la configuración.
+
 ## v1.0.1 (2026.12.15)
 
 - Se corrigió el cierre inesperado de módulos al iniciarlos desde Launcher con el bróker detenido.

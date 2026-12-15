@@ -56,7 +56,7 @@ flowchart LR
 1. [GitHub Releases](https://github.com/labspiral/reallink2/releases)에서 RealLink2 브로커와 런처가 함께 들어 있는 Windows x64용 통합 설치 파일을 내려받으세요. .NET 10 Desktop Runtime과 ASP.NET Core 10 Runtime(x64)을 먼저 설치하세요. 통합 설치 화면에서 두 프로그램을 모두 선택합니다.
 2. .NET 9 SDK와 Visual Studio 2022 17.12 이상으로 `reallink2.sln`을 열고 Debug로 빌드하세요. 클라이언트 SDK는 NuGet.org에서 자동으로 받습니다.
 3. 브로커에서 **브로커 시작**을 누르세요. 기본 주소는 `127.0.0.1:1883`입니다. 격리된 시험망에서 시작하세요.
-4. 런처의 **설정 → 일반 → 프로젝트 모음 폴더**에서 데모 저장소의 `bin\Debug\net9.0-windows\projects`를 지정하세요. `default`와 `RealLink1` 같은 프로젝트를 담는 상위 폴더입니다.
+4. 런처의 **설정 → 일반 → 프로젝트 모음 폴더**에서 데모 저장소의 `bin\Debug\projects`를 지정하세요. `default`와 `RealLink1` 같은 프로젝트를 담는 상위 폴더입니다.
 5. `default`를 선택하고 **모듈 탐색(Detect modules)**을 누르세요. 경로와 ID를 확인한 뒤 `CSharpConsoleApp`을 선택해 저장하고 **장비 시작**을 누르세요.
 6. 브로커에서 `equipment/console/sequence/cycleHz`를 검색하세요. 값이 갱신되면 콘솔 데모가 데이터를 보내고 있습니다.
 

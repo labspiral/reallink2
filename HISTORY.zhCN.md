@@ -4,6 +4,10 @@
 
 [README](README.zhCN.md)
 
+## 待发布
+
+- 根据生成配置，在启动器中将示例项目根目录设为 `bin/Debug/projects` 或 `bin/Release/projects`。
+
 ## v1.0.1 (2026.12.15)
 
 - 修复了代理未运行时从启动器启动模块可能导致模块崩溃的问题。

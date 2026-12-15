@@ -18,7 +18,10 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <OutputPath>..\..\bin\$(Configuration)\$(TargetFramework)\projects\default\modules\$(MSBuildProjectName)\</OutputPath>
+    <!-- Keep alternate builds separate from the default modules.
+         다른 .NET 버전의 빌드는 기본 모듈과 분리합니다. -->
+    <DemoSubdir Condition="'$(DemoFramework)' != 'net9.0'">verify\$(DemoFramework)\</DemoSubdir>
+    <OutputPath>..\..\bin\$(Configuration)\$(DemoSubdir)projects\default\modules\$(MSBuildProjectName)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <DefaultItemExcludes>$(DefaultItemExcludes);obj\**</DefaultItemExcludes>
   </PropertyGroup>

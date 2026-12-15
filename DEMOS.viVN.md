@@ -20,7 +20,7 @@ Cài .NET 10 Desktop Runtime và ASP.NET Core 10 Runtime (x64) trước.
 
 Dùng mạng thử nghiệm cách ly vì broker cho phép kết nối TCP ẩn danh không mã hóa.
 
-Biên dịch các ví dụ, rồi chọn `bin/<Debug|Release>/net9.0-windows/projects` làm thư mục gốc của các dự án trong phần cài đặt Launcher. Chọn `default` và tìm mô-đun.
+Biên dịch các ví dụ, rồi chọn `bin/<Debug|Release>/projects` làm thư mục gốc của các dự án trong phần cài đặt Launcher. Chọn `default` và tìm mô-đun.
 
 Chọn các mô-đun cần đăng ký rồi nhấn **Lưu**. Để tìm tệp thực thi, chọn mô-đun trong danh sách rồi nhấn **Mở thư mục mô-đun**.
 
@@ -30,7 +30,7 @@ Xem cột MQTT để kiểm tra kết nối. Một chương trình đang chạy 
 <summary>Các chương trình nằm ở đâu?</summary>
 
 ```text
-bin/<Debug|Release>/net9.0-windows/projects/default/
+bin/<Debug|Release>/projects/default/
   modules/MelsecGatewayApp/MelsecGatewayApp.exe
   modules/ModbusGatewayApp/ModbusGatewayApp.exe
   modules/AdsGatewayApp/AdsGatewayApp.exe
@@ -78,7 +78,7 @@ Cài gói nhắm mục tiêu .NET Framework 4.8.1 trên Windows. `CSharpWebApp` 
 
 ```powershell
 dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
-.\bin\Release\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
+.\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
 ```
 
 Khởi động broker tại `127.0.0.1:1883` rồi chạy `CSharpConsoleApp`. Dùng máy khách thử nghiệm đã kết nối để gửi số `12.5` đến `equipment/console/sequence/input`. Bạn sẽ thấy giá trị `25` trên `equipment/console/sequence/output`.
@@ -87,7 +87,7 @@ Khởi động broker tại `127.0.0.1:1883` rồi chạy `CSharpConsoleApp`. D�
 
 ```powershell
 dotnet build gateway/ModbusGatewayApp -c Release -p:DemoFramework=net8.0
-$modules = './bin/Release/net8.0-windows/projects/default/modules'
+$modules = './bin/Release/verify/net8.0/projects/default/modules'
 & "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
 ```
 
@@ -95,10 +95,12 @@ $modules = './bin/Release/net8.0-windows/projects/default/modules'
 
 Trong Launcher, chọn thư mục `projects` trong thư mục đầu ra của phiên bản đã chọn. Các đường dẫn bên dưới dùng .NET 9 mặc định.
 
-- `net8.0` → `bin/Release/net8.0-windows/projects`
-- `net9.0` → `bin/Release/net9.0-windows/projects`
-- `net10.0` → `bin/Release/net10.0-windows/projects`
-- `net481` → `bin/Release/net481/projects`
+Các ví dụ .NET 9 mặc định và các ví dụ gốc dùng chung một dự án. Các bản dựng cho phiên bản .NET khác được lưu riêng trong `verify`.
+
+- `net8.0` → `bin/Release/verify/net8.0/projects`
+- `net9.0` → `bin/Release/projects`
+- `net10.0` → `bin/Release/verify/net10.0/projects`
+- `net481` → `bin/Release/verify/net481/projects`
 
 ## RealLink2 Broker · `127.0.0.1:1883`
 
@@ -158,7 +160,7 @@ Với Sampled, đăng ký topic JSON như `cApp/ready` trong `directPublishTopic
 
 ```powershell
 msbuild demos/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/net9.0-windows/projects/default/modules/CppApp/x64/CppApp.exe
+./bin/Release/projects/default/modules/CppApp/x64/CppApp.exe
 ```
 
 Chạy CppApp trước rồi chạy CSharpConsoleApp. C# gửi `b/test` khi bắt đầu. C++ trả nguyên yêu cầu trên `cppApp/request`, C# trả lời trên `consoleApp/request`.
@@ -236,7 +238,7 @@ dotnet run --project demos/CSharpServiceApp/CSharpServiceApp.csproj
 
 ```powershell
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/net9.0-windows/projects/default/modules/CApp/x64/CApp.exe --once
+./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
 dotnet run --project demos/VbApp -- --once
 ```

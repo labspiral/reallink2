@@ -80,7 +80,7 @@
         <DynamicRTL>true</DynamicRTL>
         <UsePackages>true</UsePackages>
         <IntermediateOutputDir>.\$(Platform)\$(Config)</IntermediateOutputDir>
-        <FinalOutputDir>..\..\bin\$(Config)\net9.0-windows\projects\default\modules\CppBuilderApp\$(Platform)</FinalOutputDir>
+        <FinalOutputDir>..\..\bin\$(Config)\projects\default\modules\CppBuilderApp\$(Platform)</FinalOutputDir>
         <BCC_wpar>false</BCC_wpar>
         <BCC_OptimizeForSpeed>true</BCC_OptimizeForSpeed>
         <BCC_ExtendedErrorInfo>true</BCC_ExtendedErrorInfo>
@@ -155,7 +155,7 @@
         <LinkPackageStatics>rtl.lib;vcl.lib</LinkPackageStatics>
         <DynamicRTL>false</DynamicRTL>
         <UsePackages>false</UsePackages>
-        <FinalOutputDir>..\..\bin\$(Config)\net9.0-windows\projects\default\modules\CppBuilderApp\$(Platform)</FinalOutputDir>
+        <FinalOutputDir>..\..\bin\$(Config)\projects\default\modules\CppBuilderApp\$(Platform)</FinalOutputDir>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
         <VerInfo_Locale>1033</VerInfo_Locale>
         <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>

@@ -20,7 +20,7 @@ Instala primero .NET 10 Desktop Runtime y ASP.NET Core 10 Runtime (x64).
 
 Usa una red de pruebas aislada porque el bróker admite conexiones TCP anónimas sin cifrar.
 
-Compila los ejemplos y elige `bin/<Debug|Release>/net9.0-windows/projects` como raíz de proyectos en los ajustes de Launcher. Selecciona `default` y pulsa **Detectar módulos**.
+Compila los ejemplos y elige `bin/<Debug|Release>/projects` como raíz de proyectos en los ajustes de Launcher. Selecciona `default` y pulsa **Detectar módulos**.
 
 Selecciona los módulos que necesites y pulsa **Guardar**. Para localizar un ejecutable, selecciona el módulo en la lista y pulsa **Abrir carpeta del módulo**.
 
@@ -30,7 +30,7 @@ Comprueba la conexión en la columna MQTT. Un programa en ejecución puede segui
 <summary>¿Dónde están los programas?</summary>
 
 ```text
-bin/<Debug|Release>/net9.0-windows/projects/default/
+bin/<Debug|Release>/projects/default/
   modules/MelsecGatewayApp/MelsecGatewayApp.exe
   modules/ModbusGatewayApp/ModbusGatewayApp.exe
   modules/AdsGatewayApp/AdsGatewayApp.exe
@@ -78,7 +78,7 @@ Instale el paquete de destino de .NET Framework 4.8.1 en Windows. `CSharpWebApp`
 
 ```powershell
 dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
-.\bin\Release\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
+.\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
 ```
 
 Inicie el bróker en `127.0.0.1:1883` y ejecute `CSharpConsoleApp`. Con un cliente de prueba conectado, envíe el número `12.5` a `equipment/console/sequence/input`. Verá `25` en `equipment/console/sequence/output`.
@@ -87,7 +87,7 @@ Inicie el bróker en `127.0.0.1:1883` y ejecute `CSharpConsoleApp`. Con un clien
 
 ```powershell
 dotnet build gateway/ModbusGatewayApp -c Release -p:DemoFramework=net8.0
-$modules = './bin/Release/net8.0-windows/projects/default/modules'
+$modules = './bin/Release/verify/net8.0/projects/default/modules'
 & "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
 ```
 
@@ -95,10 +95,12 @@ $modules = './bin/Release/net8.0-windows/projects/default/modules'
 
 En Launcher, elija la carpeta `projects` del directorio de salida de la versión elegida. Las rutas siguientes corresponden a .NET 9.
 
-- `net8.0` → `bin/Release/net8.0-windows/projects`
-- `net9.0` → `bin/Release/net9.0-windows/projects`
-- `net10.0` → `bin/Release/net10.0-windows/projects`
-- `net481` → `bin/Release/net481/projects`
+Los ejemplos de .NET 9 y los nativos comparten el proyecto predeterminado. Las compilaciones para otras versiones de .NET se guardan por separado en `verify`.
+
+- `net8.0` → `bin/Release/verify/net8.0/projects`
+- `net9.0` → `bin/Release/projects`
+- `net10.0` → `bin/Release/verify/net10.0/projects`
+- `net481` → `bin/Release/verify/net481/projects`
 
 ## RealLink2 Broker · `127.0.0.1:1883`
 
@@ -164,7 +166,7 @@ Con Sampled, registra los temas JSON como `cApp/ready` en `directPublishTopics` 
 
 ```powershell
 msbuild demos/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/net9.0-windows/projects/default/modules/CppApp/x64/CppApp.exe
+./bin/Release/projects/default/modules/CppApp/x64/CppApp.exe
 ```
 
 Inicia CppApp y después CSharpConsoleApp. C# publica `b/test` al inicio. C++ devuelve las solicitudes de `cppApp/request` y C# responde en `consoleApp/request`.
@@ -248,7 +250,7 @@ Suscríbete a `equipment/demo/+/speed` en el cliente de prueba. Cada ejemplo pub
 
 ```powershell
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/net9.0-windows/projects/default/modules/CApp/x64/CApp.exe --once
+./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
 dotnet run --project demos/VbApp -- --once
 ```

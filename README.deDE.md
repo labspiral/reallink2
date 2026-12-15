@@ -55,7 +55,7 @@ Zeitkritische Achsbewegungen und Verriegelungen gehören in die lokale Steuerung
 1. Laden Sie das gemeinsame Installationsprogramm für RealLink2 Broker und Launcher für Windows x64 von [GitHub Releases](https://github.com/labspiral/reallink2/releases) herunter. Installieren Sie zuerst .NET 10 Desktop Runtime und ASP.NET Core 10 Runtime (x64). Lassen Sie beide Anwendungen ausgewählt.
 2. Erstellen Sie `reallink2.sln` im Debug-Modus mit dem .NET 9 SDK und Visual Studio 2022 ab 17.12. Das Client-SDK kommt von NuGet.org.
 3. Klicken Sie im Broker auf **Broker starten**. Verwenden Sie ein getrenntes Testnetz. Die Standardadresse ist `127.0.0.1:1883`.
-4. Wählen Sie im Launcher unter **Einstellungen → Allgemein → Projektverzeichnis** den unten angegebenen übergeordneten Ordner aller Projekte. Wählen Sie weder `default` noch `modules`. `bin\Debug\net9.0-windows\projects`
+4. Wählen Sie im Launcher unter **Einstellungen → Allgemein → Projektverzeichnis** den unten angegebenen übergeordneten Ordner aller Projekte. Wählen Sie weder `default` noch `modules`. `bin\Debug\projects`
 5. Wählen Sie `default` und **Module erkennen**. Prüfen Sie Pfade und IDs, markieren Sie `CSharpConsoleApp`, speichern Sie und klicken Sie auf **Anlage starten**.
 6. Suchen Sie im Broker nach `equipment/console/sequence/cycleHz`. Wird der Wert aktualisiert, sendet die Konsole Daten.
 

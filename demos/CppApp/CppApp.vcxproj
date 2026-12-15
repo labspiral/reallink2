@@ -75,7 +75,7 @@
     <NativeLibraryDir>$(ProjectDir)..\..\SpiralLab.RealLink2.CApi\lib\$(Platform)\</NativeLibraryDir>
     <NativeClient>SpiralLab.RealLink2.CApi</NativeClient>
     <NativeClient Condition="'$(Platform)' == 'Win32'">SpiralLab.RealLink2.CApi32</NativeClient>
-    <OutDir>$(ProjectDir)..\..\bin\$(Configuration)\net9.0-windows\projects\default\modules\$(MSBuildProjectName)\$(Platform)\</OutDir>
+    <OutDir>$(ProjectDir)..\..\bin\$(Configuration)\projects\default\modules\$(MSBuildProjectName)\$(Platform)\</OutDir>
     <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup>

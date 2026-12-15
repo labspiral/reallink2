@@ -22,7 +22,7 @@ MFCApp には v143 用 MFC が必要です。
 
 先に .NET 10 Desktop Runtime と ASP.NET Core 10 Runtime (x64) を導入し、匿名の平文 TCP は隔離した試験ネットワークで使用してください。
 
-デモをビルドし、ランチャーの設定でプロジェクトのルートを `bin/<Debug|Release>/net9.0-windows/projects` に指定します。`default` を選んで**モジュール検出**します。
+デモをビルドし、ランチャーの設定でプロジェクトのルートを `bin/<Debug|Release>/projects` に指定します。`default` を選んで**モジュール検出**します。
 
 必要なモジュールを選んで **保存** を押します。実行ファイルの場所は、一覧でモジュールを選び、**モジュールのフォルダーを開く** を押すと確認できます。
 
@@ -32,7 +32,7 @@ MFCApp には v143 用 MFC が必要です。
 <summary>実行ファイルはどこですか？</summary>
 
 ```text
-bin/<Debug|Release>/net9.0-windows/projects/default/
+bin/<Debug|Release>/projects/default/
   modules/MelsecGatewayApp/MelsecGatewayApp.exe
   modules/ModbusGatewayApp/ModbusGatewayApp.exe
   modules/AdsGatewayApp/AdsGatewayApp.exe
@@ -80,7 +80,7 @@ Windows に .NET Framework 4.8.1 ターゲットパックをインストール�
 
 ```powershell
 dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
-.\bin\Release\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
+.\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
 ```
 
 `127.0.0.1:1883` でブローカーを起動し、`CSharpConsoleApp` を実行します。接続したテストクライアントで `equipment/console/sequence/input` に数値 `12.5` を送ります。`equipment/console/sequence/output` に `25` が表示されます。
@@ -89,7 +89,7 @@ dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
 
 ```powershell
 dotnet build gateway/ModbusGatewayApp -c Release -p:DemoFramework=net8.0
-$modules = './bin/Release/net8.0-windows/projects/default/modules'
+$modules = './bin/Release/verify/net8.0/projects/default/modules'
 & "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
 ```
 
@@ -97,10 +97,12 @@ $modules = './bin/Release/net8.0-windows/projects/default/modules'
 
 Launcher で対象バージョンの出力先にある `projects` フォルダーを選びます。以降のパスは既定の .NET 9 の例です。
 
-- `net8.0` → `bin/Release/net8.0-windows/projects`
-- `net9.0` → `bin/Release/net9.0-windows/projects`
-- `net10.0` → `bin/Release/net10.0-windows/projects`
-- `net481` → `bin/Release/net481/projects`
+既定の .NET 9 デモとネイティブデモは同じプロジェクトに出力されます。他の .NET バージョンのビルドは `verify` の下に分けて保存されます。
+
+- `net8.0` → `bin/Release/verify/net8.0/projects`
+- `net9.0` → `bin/Release/projects`
+- `net10.0` → `bin/Release/verify/net10.0/projects`
+- `net481` → `bin/Release/verify/net481/projects`
 
 ## RealLink2 ブローカー · `127.0.0.1:1883`
 
@@ -170,7 +172,7 @@ Sampled で `cApp/ready` などの JSON トピックは `directPublishTopics` �
 
 ```powershell
 msbuild demos/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/net9.0-windows/projects/default/modules/CppApp/x64/CppApp.exe
+./bin/Release/projects/default/modules/CppApp/x64/CppApp.exe
 ```
 
 CppApp、CSharpConsoleApp の順に起動します。
@@ -272,7 +274,7 @@ dotnet run --project demos/CSharpServiceApp/CSharpServiceApp.csproj
 
 ```powershell
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/net9.0-windows/projects/default/modules/CApp/x64/CApp.exe --once
+./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
 dotnet run --project demos/VbApp -- --once
 ```

@@ -18,7 +18,7 @@ Visual Studio에서 시작 프로젝트를 선택하세요. C와 C++은 `SpiralL
 
 브로커는 익명 평문 TCP 연결을 허용하므로 격리된 시험망에서 사용하세요.
 
-데모를 빌드하고 런처의 설정에서 프로젝트 모음 경로를 `bin/<Debug|Release>/net9.0-windows/projects`로 지정하세요. `default` 프로젝트를 선택하고 **모듈 탐색**을 누릅니다.
+데모를 빌드하고 런처의 설정에서 프로젝트 모음 경로를 `bin/<Debug|Release>/projects`로 지정하세요. `default` 프로젝트를 선택하고 **모듈 탐색**을 누릅니다.
 
 필요한 모듈을 선택하고 **저장**을 눌러 등록하세요. 실행 파일 위치는 목록에서 모듈을 선택한 뒤 **모듈 폴더 열기**로 확인할 수 있습니다.
 
@@ -28,7 +28,7 @@ Visual Studio에서 시작 프로젝트를 선택하세요. C와 C++은 `SpiralL
 <summary>실행 파일은 어디에 있나요?</summary>
 
 ```text
-bin/<Debug|Release>/net9.0-windows/projects/default/
+bin/<Debug|Release>/projects/default/
   modules/MelsecGatewayApp/MelsecGatewayApp.exe
   modules/ModbusGatewayApp/ModbusGatewayApp.exe
   modules/AdsGatewayApp/AdsGatewayApp.exe
@@ -76,7 +76,7 @@ Windows에 .NET Framework 4.8.1 대상 지정 팩을 설치하세요. `CSharpWeb
 
 ```powershell
 dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
-.\bin\Release\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
+.\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
 ```
 
 `127.0.0.1:1883`에서 브로커를 시작하고 `CSharpConsoleApp`을 실행하세요. 연결된 테스트 클라이언트에서 `equipment/console/sequence/input에` 숫자 `12.5`를 보내면 `equipment/console/sequence/output에` `25`가 표시됩니다.
@@ -85,7 +85,7 @@ dotnet build demos/CSharpConsoleApp -c Release -p:DemoFramework=net481
 
 ```powershell
 dotnet build gateway/ModbusGatewayApp -c Release -p:DemoFramework=net8.0
-$modules = './bin/Release/net8.0-windows/projects/default/modules'
+$modules = './bin/Release/verify/net8.0/projects/default/modules'
 & "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
 ```
 
@@ -93,10 +93,12 @@ $modules = './bin/Release/net8.0-windows/projects/default/modules'
 
 런처에서 선택한 버전의 출력 폴더 아래에 있는 `projects` 폴더를 지정하세요. 이후 예시 경로는 기본값인 .NET 9를 기준으로 합니다.
 
-- `net8.0` → `bin/Release/net8.0-windows/projects`
-- `net9.0` → `bin/Release/net9.0-windows/projects`
-- `net10.0` → `bin/Release/net10.0-windows/projects`
-- `net481` → `bin/Release/net481/projects`
+기본 .NET 9 데모와 네이티브 데모는 같은 프로젝트에 모입니다. 다른 .NET 버전의 빌드는 `verify` 아래에 따로 저장됩니다.
+
+- `net8.0` → `bin/Release/verify/net8.0/projects`
+- `net9.0` → `bin/Release/projects`
+- `net10.0` → `bin/Release/verify/net10.0/projects`
+- `net481` → `bin/Release/verify/net481/projects`
 
 ## 브로커 시작
 
@@ -171,7 +173,7 @@ Sampled에서 `cApp/ready`처럼 JSON을 보낼 토픽은 `directPublishTopics` 
 
 ```powershell
 msbuild demos/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/net9.0-windows/projects/default/modules/CppApp/x64/CppApp.exe
+./bin/Release/projects/default/modules/CppApp/x64/CppApp.exe
 ```
 
 CppApp을 먼저 실행한 뒤 CSharpConsoleApp을 시작하세요. 시작할 때 C#이 `b/test`를 발행합니다. `cppApp/request`에는 C++이 요청 내용을 그대로 회신하고 `consoleApp/request`에는 C#이 응답합니다.
@@ -213,7 +215,7 @@ dotnet run --project demos/CSharpServiceApp/CSharpServiceApp.csproj
 
 ```powershell
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/net9.0-windows/projects/default/modules/CApp/x64/CApp.exe --once
+./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
 dotnet run --project demos/VbApp -- --once
 ```

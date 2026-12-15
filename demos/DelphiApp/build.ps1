@@ -6,7 +6,7 @@ $compiler = if ($Platform -eq 'x64') { 'dcc64.exe' } else { 'dcc32.exe' }
 $library = if ($Platform -eq 'x64') { 'SpiralLab.RealLink2.CApi.dll' } else { 'SpiralLab.RealLink2.CApi32.dll' }
 $bin = Join-Path $PSScriptRoot '..\..\bin'
 $dll = Get-Item -LiteralPath (Join-Path $PSScriptRoot "..\..\SpiralLab.RealLink2.CApi\lib\$Platform\$library")
-$output = Join-Path $bin "$Configuration\net9.0-windows\projects\default\modules\DelphiApp\$Platform"
+$output = Join-Path $bin "$Configuration\projects\default\modules\DelphiApp\$Platform"
 $units = Join-Path $PSScriptRoot "obj\$Configuration\$Platform"
 [void][IO.Directory]::CreateDirectory($output)
 [void][IO.Directory]::CreateDirectory($units)

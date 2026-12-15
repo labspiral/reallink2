@@ -55,7 +55,7 @@ flowchart LR
 1. [GitHub Releases](https://github.com/labspiral/reallink2/releases) から RealLink2 Broker と Launcher の Windows x64 用統合インストーラーをダウンロードします。 先に .NET 10 Desktop Runtime と ASP.NET Core 10 Runtime (x64) をインストールし、セットアップで両方のアプリを選択します。
 2. .NET 9 SDK と Visual Studio 2022 17.12 以降で `reallink2.sln` を Debug ビルドします。クライアント SDK は NuGet.org から復元されます。
 3. 隔離したテスト環境で Broker の **ブローカー開始** を押します。既定のアドレスは `127.0.0.1:1883` です。
-4. Launcher の **設定 → 一般 → プロジェクトの親フォルダー** で下記の親フォルダーを選びます。複数のプロジェクトを格納する場所です。`default` や `modules` は選択しません。 `bin\Debug\net9.0-windows\projects`
+4. Launcher の **設定 → 一般 → プロジェクトの親フォルダー** で下記の親フォルダーを選びます。複数のプロジェクトを格納する場所です。`default` や `modules` は選択しません。 `bin\Debug\projects`
 5. `default` → **モジュール検出** の順に選び、パスと ID を確認します。`CSharpConsoleApp` を選んで保存し、**装置起動** を押します。
 6. Broker で `equipment/console/sequence/cycleHz` を検索します。値が更新されればコンソールからデータが届いています。
 

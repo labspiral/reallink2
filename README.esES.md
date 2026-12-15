@@ -55,7 +55,7 @@ El controlador local se ocupa del movimiento de precisión y los enclavamientos.
 1. Descargue de [GitHub Releases](https://github.com/labspiral/reallink2/releases) el instalador conjunto de RealLink2 Broker y Launcher para Windows x64. Instale primero .NET 10 Desktop Runtime y ASP.NET Core 10 Runtime (x64). Mantenga seleccionadas ambas aplicaciones.
 2. Compile `reallink2.sln` en Debug con el SDK de .NET 9 y Visual Studio 2022 17.12 o posterior. NuGet.org proporciona el SDK del cliente.
 3. En Broker, pulse **Iniciar bróker**. Utilice una red de pruebas aislada. La dirección predeterminada es `127.0.0.1:1883`.
-4. En Launcher, vaya a **Configuración → General → Carpeta de proyectos** y seleccione la carpeta principal indicada abajo. Contiene todos los proyectos. No elija `default` ni `modules`. `bin\Debug\net9.0-windows\projects`
+4. En Launcher, vaya a **Configuración → General → Carpeta de proyectos** y seleccione la carpeta principal indicada abajo. Contiene todos los proyectos. No elija `default` ni `modules`. `bin\Debug\projects`
 5. Seleccione `default` y pulse **Detectar módulos**. Revise las rutas y los ID, marque `CSharpConsoleApp`, guarde y pulse **Iniciar equipo**.
 6. Busque `equipment/console/sequence/cycleHz` en Broker. Si el valor cambia, la consola está enviando datos.
 

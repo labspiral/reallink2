@@ -56,7 +56,7 @@ Keep time-critical motion and interlocks in the local controller. Before using a
 1. Download the Windows x64 installer for RealLink2 Broker and Launcher from [GitHub Releases](https://github.com/labspiral/reallink2/releases). Install .NET 10 Desktop Runtime and ASP.NET Core 10 Runtime (x64) first. Keep both components selected in the installer.
 2. Build `reallink2.sln` in Debug with the .NET 9 SDK and Visual Studio 2022 17.12 or later. NuGet.org supplies the client SDK.
 3. In Broker, click **Start broker**. Use an isolated test network. The default address is `127.0.0.1:1883`.
-4. In Launcher, open **Settings → General → Projects folder** and choose the parent directory below. It contains all projects. Do not select `default` or `modules`. `bin\Debug\net9.0-windows\projects`
+4. In Launcher, open **Settings → General → Projects folder** and choose the parent directory below. It contains all projects. Do not select `default` or `modules`. `bin\Debug\projects`
 5. Select `default` → **Detect modules**. Check the paths and IDs, select `CSharpConsoleApp` and save. Start it with **Equipment Start**.
 6. In Broker, search for `equipment/console/sequence/cycleHz`. A changing value shows that the console is publishing.
 

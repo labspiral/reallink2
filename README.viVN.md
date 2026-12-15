@@ -55,7 +55,7 @@ Bộ điều khiển tại chỗ xử lý chuyển động chính xác và liên
 1. Tải bộ cài chung cho RealLink2 Broker và Launcher trên Windows x64 từ [GitHub Releases](https://github.com/labspiral/reallink2/releases). Cài .NET 10 Desktop Runtime và ASP.NET Core 10 Runtime (x64) trước. Giữ cả hai ứng dụng được chọn trong bộ cài.
 2. Dùng .NET 9 SDK và Visual Studio 2022 từ 17.12 để biên dịch `reallink2.sln` ở chế độ Debug. SDK máy khách được tải từ NuGet.org.
 3. Trong Broker, nhấn **Chạy broker**. Dùng mạng thử nghiệm riêng. Địa chỉ mặc định là `127.0.0.1:1883`.
-4. Trong Launcher, mở **Cài đặt → Chung → Thư mục dự án** và chọn thư mục cha bên dưới. Đây là nơi chứa các dự án. Đừng chọn `default` hay `modules`. `bin\Debug\net9.0-windows\projects`
+4. Trong Launcher, mở **Cài đặt → Chung → Thư mục dự án** và chọn thư mục cha bên dưới. Đây là nơi chứa các dự án. Đừng chọn `default` hay `modules`. `bin\Debug\projects`
 5. Chọn `default` rồi nhấn **Phát hiện mô-đun**. Kiểm tra đường dẫn và ID, chọn `CSharpConsoleApp`, lưu và nhấn **Khởi động thiết bị**.
 6. Tìm `equipment/console/sequence/cycleHz` trong Broker. Khi giá trị thay đổi, ứng dụng console đang gửi dữ liệu.
 
