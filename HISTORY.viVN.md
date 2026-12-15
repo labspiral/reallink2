@@ -4,11 +4,6 @@
 
 [README](README.viVN.md)
 
-## Sắp phát hành
-
-- Trong Launcher, chọn `bin/Debug/projects` hoặc `bin/Release/projects` làm thư mục dự án mẫu theo cấu hình bản dựng.
-- Có thể chọn phiên bản .NET cho từng ví dụ trong Visual Studio hoặc bằng tùy chọn `-f`.
-
 ## v1.0.1 (2026.12.15)
 
 - Đã sửa lỗi mô-đun thoát bất ngờ khi khởi động từ Launcher lúc Broker chưa chạy.

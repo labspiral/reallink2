@@ -4,11 +4,6 @@
 
 [README](README.deDE.md)
 
-## Noch nicht veröffentlicht
-
-- Wählen Sie im Launcher je nach Build `bin/Debug/projects` oder `bin/Release/projects` als Projektordner für die Demos.
-- Die .NET-Zielversion der Beispiele lässt sich in Visual Studio oder mit der Option `-f` auswählen.
-
 ## v1.0.1 (2026.12.15)
 
 - Ein Modul stürzt beim Start über den Launcher nicht mehr ab, wenn der Broker offline ist.
