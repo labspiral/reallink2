@@ -1,0 +1,5 @@
+Adapter,Address,Type,Topic,Scale,Offset,Unit
+OpcValue,Chamber.Temperature,Double,equipment/eq01/state/temperature,,,degC
+OpcValue,Line.Ready,Bool,equipment/eq01/state/ready,,,
+OpcValue,Lot.Identifier,String,equipment/eq01/state/lotId,,,
+#OpcCommand,Recipe.Request,String,equipment/eq01/request/recipe,,,

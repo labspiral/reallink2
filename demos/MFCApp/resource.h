@@ -1,0 +1,15 @@
+#pragma once
+
+#ifndef IDC_STATIC
+#define IDC_STATIC -1
+#endif
+
+#define IDD_MFCAPP 101
+#define IDC_CONNECT 1001
+#define IDC_DISCONNECT 1002
+#define IDC_WRITE_VALUE 1003
+#define IDC_READ_VALUE 1004
+#define IDC_REQUEST_WINFORMS 1005
+#define IDC_LOG 1006
+#define IDC_PAYLOAD 1007
+#define IDC_CONNECTION 1008

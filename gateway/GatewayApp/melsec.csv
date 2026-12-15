@@ -1,0 +1,11 @@
+Adapter,Address,Type,Topic,Scale,Offset,Unit
+Melsec,D100,Int16,equipment/eq01/state/temperature,0.1,0,°C
+Melsec,D101,UInt16,equipment/eq01/state/count,1,0,pcs
+Melsec,D102,UInt32,equipment/eq01/state/totalCount,,,pcs
+Melsec,D104,Float,equipment/eq01/state/axisPosition,,,mm
+Melsec,M100,Bit,equipment/eq01/state/ready,,,
+Melsec,M101,Bit,equipment/eq01/state/busy,,,
+#Melsec,X1A:8,Bit,equipment/eq01/state/inputs,,,
+#Melsec,D100.3,Bit,equipment/eq01/state/flag,,,
+#Melsec,W20:4,Int16,equipment/eq01/state/positions,0.01,0,mm
+#Melsec,TN1,UInt16,equipment/eq01/state/timer,,,

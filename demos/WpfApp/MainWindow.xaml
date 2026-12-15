@@ -1,0 +1,52 @@
+<Window x:Class="WpfApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RealLink2 WPF Demo" Width="856" Height="589"
+        MinWidth="570" MinHeight="360" FontFamily="Segoe UI" FontSize="12">
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="136" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0">
+            <StackPanel.Resources>
+                <Style TargetType="Button">
+                    <Setter Property="Height" Value="32" />
+                    <Setter Property="Margin" Value="0,0,0,6" />
+                </Style>
+            </StackPanel.Resources>
+            <Button Content="Connect" Command="{Binding ConnectCommand}" />
+            <Button Content="Disconnect" Command="{Binding DisconnectCommand}" />
+            <Button Content="Write value" Command="{Binding PublishCommand}" />
+            <Button Content="Read value" Command="{Binding ReadValueCommand}" />
+            <Button Content="Request WinForms" Command="{Binding RequestWinFormsCommand}" />
+        </StackPanel>
+
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="3*" MinHeight="100" />
+                <RowDefinition Height="5" />
+                <RowDefinition Height="2*" MinHeight="92" />
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0">
+                <Label DockPanel.Dock="Top" Content="Message log" Height="24" Padding="0"
+                       VerticalContentAlignment="Center" />
+                <ListBox ItemsSource="{Binding MessageLog}" DisplayMemberPath="Summary"
+                         SelectedItem="{Binding SelectedEntry}" AutomationProperties.Name="Message log"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" />
+            </DockPanel>
+            <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" AutomationProperties.Name="Resize log and details" />
+            <DockPanel Grid.Row="2">
+                <Label DockPanel.Dock="Top" Content="Selected message" Height="24" Padding="0"
+                       VerticalContentAlignment="Center" />
+                <TextBox Text="{Binding SelectedMessage, Mode=OneWay}" IsReadOnly="True"
+                         AutomationProperties.Name="Selected message" TextWrapping="Wrap"
+                         FontFamily="Consolas" FontSize="13.33" VerticalScrollBarVisibility="Auto" />
+            </DockPanel>
+        </Grid>
+    </Grid>
+</Window>

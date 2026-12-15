@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Adapter>secsgem</Adapter></PropertyGroup>
+  <Import Project="../GatewayApp/GatewayDemo.props" />
+</Project>

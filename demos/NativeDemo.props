@@ -1,0 +1,26 @@
+<Project>
+  <PropertyGroup>
+    <NativeLibraryDir>$(MSBuildThisFileDirectory)..\SpiralLab.RealLink2.CApi\lib\$(Platform)\</NativeLibraryDir>
+    <DemoFolder>modules</DemoFolder>
+    <DemoFolder Condition="'$(MSBuildProjectName)' == 'MFCApp'">ui</DemoFolder>
+    <OutDir>$(MSBuildThisFileDirectory)..\bin\$(Configuration)\net9.0-windows\projects\default\$(DemoFolder)\$(MSBuildProjectName)\$(Platform)\</OutDir>
+    <_DemoSuffix Condition="'$(Platform)' == 'Win32'">32</_DemoSuffix>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\SpiralLab.RealLink2.CApi\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>_WIN32_WINNT=0x0A00;WINVER=0x0A00;REALLINK2_RELEASE_DLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>SpiralLab.RealLink2.CApi$(_DemoSuffix).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(NativeLibraryDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <Target Name="CopyNativeClient" AfterTargets="Build">
+    <Copy SourceFiles="$(NativeLibraryDir)SpiralLab.RealLink2.CApi$(_DemoSuffix).dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy Condition="'$(MSBuildProjectName)' == 'CApp'"
+          SourceFiles="$(MSBuildThisFileDirectory)PythonApp\main.py;$(MSBuildThisFileDirectory)PythonApp\reallink.py;$(NativeLibraryDir)SpiralLab.RealLink2.CApi$(_DemoSuffix).dll"
+          DestinationFolder="$(MSBuildThisFileDirectory)..\bin\$(Configuration)\net9.0-windows\projects\default\modules\PythonApp\$(Platform)\" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

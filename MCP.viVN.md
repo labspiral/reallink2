@@ -1,0 +1,46 @@
+# RealLink2 MCP — Kiểm tra thiết bị bằng AI
+
+[English](MCP.md) · [한국어](MCP.koKR.md) · [简体中文](MCP.zhCN.md) · [日本語](MCP.jaJP.md) · [Deutsch](MCP.deDE.md) · [Español](MCP.esES.md)
+
+[README](README.viVN.md) · [Broker](BROKER.viVN.md) · [Launcher](LAUNCHER.viVN.md)
+
+Model Context Protocol (MCP) cho phép công cụ AI trên máy này đối chiếu chủ đề của broker với nhật ký của launcher. Hãy bắt đầu với quyền chỉ đọc.
+
+> Vision báo khung F01 chậm. Hãy đối chiếu thời gian nhận với lỗi của Vision và nêu những điều chưa thể xác minh. Giữ nguyên trạng thái các mô-đun.
+
+## Ứng dụng và địa chỉ mặc định
+
+| RealLink2 | Streamable HTTP |
+| --- | --- |
+| Broker | `http://127.0.0.1:18772/mcp` |
+| Launcher | `http://127.0.0.1:18771/mcp` |
+
+Trong **Cài đặt → MCP** của dự án, bật dịch vụ, tạo token, sao chép ngay rồi lưu. Đặt tiêu đề `Authorization: Bearer <token>` trong máy khách Streamable HTTP. Mỗi ứng dụng có token riêng trong 30 ngày. Tạo lại khi đổi quyền. Lưu khi thu hồi. Dịch vụ AI có thể nhận kết quả. Thẻ MCP có thể tách cửa sổ và hiển thị 250 lượt truy cập gần nhất.
+
+## 1. Broker
+
+Nhập `equipment/eq01/` để xem `equipment/eq01/motion/X` và loại `equipment/eq02/motion/X`. Để trống để xem mọi chủ đề. Kết thúc tiền tố bằng `/` và không dùng `+` hoặc `#`. **Xem một phần nội dung** cho phép xem số, giá trị đúng/sai và các trường JSON như `frame` và `value` trong tin nhắn tối đa 4.096 byte. Thêm chủ đề vào danh sách theo dõi không làm thay đổi giá trị.
+
+“Vision đã gửi khung F01 chưa?” Kiểm tra `broker_status`, `broker_clients`, `broker_topics`, `broker_traffic` và `broker_retained`. Tiền tố chủ đề ẩn danh sách máy khách và tổng số chung. Cho phép trường JSON để xem `frame`. Phê duyệt tại máy khi thêm theo dõi. Chỉ thử gửi hoặc yêu cầu JSON từng lần trong dự án `test-` cô lập dùng địa chỉ vòng lặp và tiền tố `test/`. Không tự gửi lại khi chưa rõ kết quả.
+
+`broker_traffic`
+
+```json
+{"search":"equipment/eq01/vision/#","limit":10}
+```
+
+## 2. Launcher
+
+Tìm chủ đề rồi kiểm tra nhật ký gần thời điểm nhận. Chỉ biết ID máy khách thì chưa thể xác nhận đã nhận tin. Cần cho phép đọc nội dung nhật ký để tìm tin nhắn.
+
+`launcher_logs`
+
+```json
+{"ids":["Vision"],"level":"Error","search":"F01","limit":10}
+```
+
+“Vì sao F01 chậm?” Xem `launcher_modules`, `launcher_metrics` và `launcher_logs`. Bật chi tiết để đọc nội dung và ngăn xếp. `launcher_topics` và `launcher_gateway_check` đối chiếu quy tắc khi không kết nối thiết bị. Cho phép các ID, kiểm tra thứ tự trong `launcher_plan`, sau đó dùng mã một lần với `launcher_execute` trong 60 giây và duyệt tại máy.
+
+## Kiểm tra kết nối
+
+Nếu gặp lỗi 401, hãy kiểm tra ứng dụng, dự án và thời hạn của mã truy cập. Nếu thiếu công cụ, kiểm tra quyền và tiền tố rồi kết nối lại. Không ghi mã thật trong câu hỏi hoặc mã nguồn.

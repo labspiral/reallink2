@@ -1,0 +1,585 @@
+# Gestionar módulos en RealLink2 Launcher
+
+[English](LAUNCHER.md) · [한국어](LAUNCHER.koKR.md) · [简体中文](LAUNCHER.zhCN.md) · [日本語](LAUNCHER.jaJP.md) · [Deutsch](LAUNCHER.deDE.md) · [Tiếng Việt](LAUNCHER.viVN.md)
+
+[README](README.esES.md) · [Bróker](BROKER.esES.md) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [Esquema de temas](#topic-schema) · [Configuración de pasarelas](#gateway-settings) · [.NET / Native C API](API.esES.md)
+
+RealLink2 Launcher (`SpiralLab.RealLink2.Launcher`) inicia y detiene los módulos del equipo y muestra su estado y sus registros.
+
+RealLink2 Broker y Launcher se distribuirán únicamente mediante un instalador conjunto para Windows x64 en [GitHub Releases](https://github.com/labspiral/reallink2/releases).
+
+Server y Launcher aparecen seleccionados por defecto.
+
+Desmarca el componente que no necesites.
+
+Instala primero .NET 10 Desktop Runtime y ASP.NET Core 10 Runtime (x64).
+
+Usa una red de pruebas aislada porque el bróker admite conexiones TCP anónimas sin cifrar.
+
+Abre **RealLink2 Launcher** desde el escritorio o el menú Inicio de Windows. Si usaste la ruta predeterminada, también puedes ejecutar el siguiente comando.
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\SpiralLab.RealLink2.Launcher.exe"
+```
+
+## Primeros pasos
+
+1. Inicie el bróker de RealLink2. Este se encarga de pasar los mensajes de una aplicación a otra.
+2. Elija `default`. Use la detección de módulos para añadir `CApp`. Si la lista está vacía, compile el ejemplo y revise la carpeta del proyecto.
+3. Seleccione la fila `CApp` e iníciela con el botón inferior. Compruebe ambas columnas. El programa debe estar en marcha y MQTT conectado.
+4. Busque `equipment/c/sequence/cycleHz` en RealLink2 Broker. Indica las vueltas del bucle por segundo. Al detener el módulo seleccionado, el valor deja de actualizarse.
+
+> Los botones del equipo afectan a todas las filas habilitadas. Arrastre la primera columna para fijar el orden de inicio. La parada sigue el orden inverso.
+
+<a href="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132"><img src="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132" width="96" alt="Icono del lanzador de RealLink2"></a>
+
+[![Cinco módulos en ejecución y conectados a MQTT](https://github.com/user-attachments/assets/c090f837-af3b-4550-8da9-6ce0b39e1c9f)](https://github.com/user-attachments/assets/c090f837-af3b-4550-8da9-6ce0b39e1c9f)
+
+<details>
+<summary>Tema claro después de restablecer y detener</summary>
+
+El estado del módulo y la conexión MQTT aparecen por separado. Tras **Restablecer**, QualityService queda listo con el mismo PID. Al detener Vision-B, el proceso finaliza y el campo PID queda vacío.
+
+[![Tema claro después de restablecer y detener](https://github.com/user-attachments/assets/556f7f0c-9a68-41be-96ae-387de9be5f3c)](https://github.com/user-attachments/assets/556f7f0c-9a68-41be-96ae-387de9be5f3c)
+
+</details>
+
+## Ejecutar un proyecto de equipo
+
+1. Inicia el bróker de RealLink2. Elige un proyecto en Launcher o crea uno con **Nuevo**. Al volver a abrir la aplicación se selecciona el último proyecto. Los módulos se inician manualmente. Los proyectos de ambas aplicaciones pueden tener nombres distintos.
+2. En **Pasarelas**, elige el protocolo y guarda las conexiones MQTT y del dispositivo. Revisa las filas de ejemplo en **Asignación de temas** antes de iniciar. Cada pasarela usa su propia conexión MQTT y un par de archivos JSON y CSV. Reinicia solo el módulo afectado por los cambios. Comprueba también la calidad y las marcas de tiempo de los datos para verificar la comunicación con el dispositivo.
+3. En **Añadir módulo**, indica un ID único y una ruta relativa a la raíz del proyecto seleccionado, por ejemplo `modules/CSharpConsoleApp/CSharpConsoleApp.exe`. El archivo del proyecto se ejecuta en su ubicación aunque la carpeta tenga otro nombre. Si eliges un archivo externo, se copia toda la carpeta de publicación en `modules/<ID>/`. Usa una carpeta exclusiva de confianza. Al quitar la entrada se conservan los archivos. Detén el módulo antes de sustituirlos.
+4. Arrastra la primera columna para ordenar los módulos en una lista. Launcher inicia los módulos habilitados de arriba abajo y los detiene en orden inverso, también al seleccionar varios. El restablecimiento y la depuración requieren `ModuleHost`.
+
+   Seleccione varias filas con Ctrl o Mayús. Los botones inferiores solo inician, detienen, restablecen o reinician los módulos seleccionados. El inicio sigue el orden del proyecto. La parada y el restablecimiento siguen el orden inverso. Si falla un módulo, se indica la causa y se continúa con los demás. Arrastre el número de fila para cambiar el orden.
+
+La flecha junto a **Detener** permite reiniciar. Revisa el proyecto, la cantidad y los ID antes de confirmar la parada o el reinicio. Cancelar mantiene el estado.
+
+
+   Solo se admite un lanzador por sesión de usuario de Windows. Una segunda instancia muestra un aviso y se cierra. Abra la existente desde la bandeja. El nombre de memoria compartida predeterminado es `reallink2`.
+
+   Los botones del equipo reflejan el progreso. El verde lima indica que todos los módulos habilitados funcionan, el naranja indica actividad parcial o incidencias y el gris indica parada. Seleccione varias filas y use el botón inferior de eliminación o la tecla `Supr`. Revise los ID antes de confirmar. Detenga primero los procesos seleccionados que inició el lanzador. Se conservan los archivos.
+
+5. Antes de cambiar de proyecto, detén los procesos iniciados por Launcher. Al cerrar la ventana, la aplicación permanece en la bandeja. Confirma **Salir** en la bandeja para cerrar los procesos gestionados en orden inverso. Las aplicaciones independientes permanecen abiertas.
+
+Detenga los módulos iniciados y elija la carpeta que contiene `RealLink1` y los demás proyectos en **Configuración → General → Carpeta de proyectos**.
+
+La ruta se guarda en `projects/launcher.json` dentro de la instalación.
+
+Los archivos quedan en su sitio.
+
+En **Detectar módulos** use **Seleccionar todo** o **Deseleccionar todo** antes de registrar.
+
+```text
+projects/
+  launcher.json
+  RealLink1/
+    modules.json
+    mqtt.json
+    logging.json
+    logs/
+    topics.csv
+    gateways/
+      PLC01/melsec.json     PLC01/melsec.csv
+      Modbus/modbus.json    Modbus/modbus.csv
+      OpcUa/opcua.json      OpcUa/opcua.csv
+      OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
+      SecsGem/secsgem.json  SecsGem/secsgem.csv
+      ui/
+        WinFormsApp/WinFormsApp.exe
+    modules/
+      CSharpConsoleApp/CSharpConsoleApp.exe
+      Sensor/EquipmentModule.dll
+      Modbus/GatewayApp.exe
+```
+
+Limita la escritura a operadores de confianza. RealLink2 Broker guarda SQLite y los registros por separado en `db/<proyecto>/`.
+
+## Conexión y supervisión
+
+La barra de título muestra la ruta completa del proyecto. La barra de estado del broker indica TCP y el nombre de la memoria compartida. QoS muestra el nivel y el modo de entrega.
+
+Al desplazarse hacia la derecha, el orden, el ID del módulo, el estado y la conexión MQTT permanecen visibles.
+
+Tras la configuración de conexión aparecen los recuentos de avisos y errores, el tiempo de actividad y el uso de recursos.
+
+A la derecha se encuentran los datos de compilación y las rutas.
+
+En RealLink2 Broker y Launcher, selecciona o crea un proyecto arriba a la izquierda.
+
+El engranaje de la derecha abre los ajustes.
+
+Cambia el tema allí o en la barra inferior, entre la versión y el estado.
+
+Cada aplicación guarda su propio tema.
+
+Pasa el puntero sobre la versión para ver el modelo de CPU, los núcleos físicos, los procesadores lógicos, la frecuencia nominal y las capacidades totales y disponibles de RAM y de la unidad del proyecto.
+
+Haz clic izquierdo en el icono de bandeja para abrir la ventana. El menú contextual muestra el estado, los ajustes, la carpeta del proyecto y la salida con confirmación.
+
+**Detectar módulos** muestra los EXE y DLL de módulos .NET sin registrar en `modules/` · `ui/`.
+
+Revisa las rutas, selecciona solo programas de confianza y asigna IDs únicos.
+
+Inícialos después de guardar. [Plantilla](DEMOS.esES.md#module-template)
+
+Los resultados aparecen durante la búsqueda.
+
+Seleccionar o desmarcar todo también afecta a los resultados posteriores.
+
+Cancelar termina sin registrar.
+
+Launcher revisa las referencias .NET e importaciones nativas sin ejecutar el EXE. CApp y CppApp usan `rl2_module_host_run`. Con carga dinámica, comprueba que el modo de inicio coincide con el punto de entrada. Si falla el registro, revisa el ID, el modo y la ruta.
+
+Selecciona un módulo y pulsa **Abrir carpeta del módulo** en la barra inferior para ver la carpeta del ejecutable en el Explorador.
+
+Si el módulo se inició por separado, se abre la ubicación del proceso en ejecución.
+
+El verde lima indica ejecución y el verde indica conexión MQTT.
+
+El rojo indica desconexión o un broker inaccesible.
+
+Una salida normal aparece en gris.
+
+El tiempo incluye la espera tras restablecer y se congela al salir.
+
+El detalle muestra la hora de inicio y fin.
+
+Confirme el inicio y la parada del equipo. Durante el inicio puede ver el progreso y el tiempo transcurrido, seleccionar filas y consultar registros.
+
+### Recuperar un módulo con errores
+
+Si un proceso iniciado por Launcher termina con error o falla su tarea, se selecciona su fila una sola vez.
+
+Solo se borra la búsqueda si oculta esa fila.
+
+Abajo puedes copiar el código de salida y, si están disponibles, la excepción y la pila de llamadas.
+
+Revisa los datos sensibles antes de compartirlos.
+
+La salida normal y el cierre forzado manual mantienen tu selección.
+
+Launcher conserva hasta 4096 caracteres de la salida de error estándar. Si el proceso no comunica una excepción, puede que solo se muestre el código de salida.
+
+[![Informe de fallo](https://github.com/user-attachments/assets/9aa393db-bba5-4fdb-b556-c7043ea3dc08)](https://github.com/user-attachments/assets/9aa393db-bba5-4fdb-b556-c7043ea3dc08)
+
+Copia primero el diagnóstico.
+
+Si falla la tarea y el proceso conserva su PID, corrige la causa y pulsa **Restablecer → Iniciar**.
+
+Si el proceso terminó, pulsa **Iniciar**.
+
+La reconexión automática solo funciona mientras el cliente está en ejecución.
+
+### Conexión al bróker y prioridad
+
+En **Configuración → Red → MQTT global del lanzador**, elige TCP/IP, memoria compartida o la configuración del programa.
+
+`projects/launcher.json` guarda la IP, el puerto y el nombre de la memoria compartida.
+
+Solo se usa el modo seleccionado.
+
+En el mismo equipo, el nombre debe coincidir con el de RealLink2 Broker.
+
+El predeterminado es `reallink2`.
+
+En **Origen MQTT**, **Programa** indica la configuración de la aplicación o del JSON de la pasarela.
+
+**Global**, **Proyecto** y **Módulo** identifican los ajustes que aplica el lanzador.
+
+Se muestra el origen activo o, si el módulo está detenido, el del próximo inicio.
+
+Pasa el cursor sobre la marca `*` para comparar ambos.
+
+Los proyectos nuevos heredan los valores globales.
+
+En proyectos existentes, selecciona **Broker → Predeterminado del lanzador**.
+
+El ajuste del módulo o de la pasarela tiene prioridad sobre `mqtt.json` del proyecto y este sobre la configuración global.
+
+El modo de programa usa directamente el código o el JSON de la pasarela.
+
+Reinicia los módulos afectados para aplicar los cambios.
+
+Selecciona módulos con Ctrl o Mayús y pulsa el engranaje inferior para configurar MQTT en grupo.
+
+Si los ajustes son distintos, elige un modo común antes de guardar.
+
+Los detalles muestran el origen, la conexión actual y los cambios pendientes de reinicio.
+
+La posición central del interruptor de reconexión automática conserva el ajuste del programa.
+
+El estado del bróker sigue al módulo seleccionado o al proyecto.
+
+Pasa el puntero para ver el destino.
+
+Los puertos TCP locales y la memoria compartida se comprueban sin crear clientes.
+
+Pulsa para probar TCP remoto.
+
+Solo el módulo confirma MQTT.
+
+Con los ajustes del programa, el puerto local 1883 es orientativo.
+
+Crea un proyecto vacío o copia la carpeta de otro proyecto con módulos, ajustes MQTT y archivos JSON y CSV de las pasarelas.
+
+Comprueba los ID de cliente y las direcciones antes de ejecutar la copia.
+
+Arrastra las filas para cambiar el orden de inicio.
+
+La parada sigue el orden inverso.
+
+El engranaje superior permite cambiar el idioma, el tema y el intervalo.
+
+Busca por ID de módulo, descripción o ruta.
+
+Selecciona una fila para ver CPU, memoria y tráfico MQTT de los últimos 60 segundos.
+
+TCP y SHM se miden por separado y se excluye el tráfico del dispositivo.
+
+Solo se pueden cerrar a la fuerza procesos del lanzador tras confirmar.
+
+Selecciona la fila con el aviso o error. El panel inferior conserva los saltos de línea y ajusta las líneas largas. Desplázate o arrastra el separador hacia arriba. **Copiar** copia todo el mensaje recibido.
+
+.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+
+<a id="topic-schema"></a>
+
+### Esquema de temas
+
+Abra **Esquema de temas** en el proyecto seleccionado.
+
+El lanzador crea `topics.csv` junto a `modules.json`.
+
+El archivo inicial de `default` contiene 58 ejemplos de ejes, E/S digitales, sensores, actuadores, visión, procesos láser, estado, errores, avisos, recetas y operaciones de HMI.
+
+Los demás proyectos nuevos empiezan vacíos.
+
+Las copias son independientes y se conservan los archivos existentes.
+
+La importación y exportación de CSV se abre en la carpeta del proyecto actual.
+
+1. Busque por tema, módulo, descripción o dirección con `Ctrl+F`. Añada o duplique una fila. Escriba el tema exacto respetando mayúsculas y separe los suscriptores con `;`.
+2. Describa la función y anote campos, tipos y límites en `PayloadSpec`. Use ejemplos en `JSON`, `Text`, `Number`, `Integer`, `Boolean` o `Hex`. Para Boolean use `true` o `false` y para Hex pares como `0A FF`. Defina la unidad, QoS y Retain.
+3. Guarde con `Ctrl+S`. Exporte la lista completa en CSV UTF-8. **Añadir CSV** incorpora filas nuevas al borrador. Conserve la cabecera y los nombres únicos. Si el archivo cambia externamente, exporte el borrador por separado y vuelva a abrir el editor.
+4. Busque `D100` en `default`. MELSEC publica `equipment/eq01/state/temperature` y SECS/GEM lo utiliza como SVID 101. **Abrir o añadir** reutiliza el tema. **Asignación de temas** permite elegir temas guardados. Cambiar un nombre no modifica la asignación del dispositivo.
+
+Al guardar se comprueban duplicados y la sintaxis de los ejemplos incluso en filas ocultas. `PayloadSpec` documenta el acuerdo. Guardar no envía mensajes ni impone reglas en el bróker.
+
+```csv
+Topic,Publisher,Subscribers,Format,PayloadSpec,Example,Unit,QoS,Retain,Description
+equipment/eq01/motion/X/position,Motion,Sequence;HMI,Number,mm,12.5,mm,0,false,X (mm)
+```
+
+En `topics.csv` y en los CSV de las pasarelas, inicie una fila con `;` o `#` para comentarla.
+
+Puede haber espacios delante.
+
+Los símbolos dentro de un campo o entre comillas se conservan.
+
+Al guardar el original se mantienen los comentarios.
+
+**Iniciar ▾ → Visual Studio**
+
+Seleccione un módulo.
+
+**Iniciar depuración** crea un proceso y lo detiene antes de inicializar en el `ModuleHost` actualizado.
+
+**Adjuntar Visual Studio al módulo en ejecución** conserva el proceso.
+
+Use los PDB correspondientes, coloque puntos de interrupción y pulse F5 para continuar.
+
+Si falla, consulte el PID, código de salida, ruta y salida de error en la fila y el registro.
+
+La barra suma CPU, memoria y tráfico TCP de los módulos.
+
+Pase el puntero sobre TCP para ver el tráfico de memoria compartida.
+
+<a id="module-logs"></a>
+
+### Registros
+
+`IMqtt.Logger` · `IMqtt.LogAsync` · `rl2_log`
+
+Use **Abrir en otra ventana** (↗) para consultar los registros junto a la lista de módulos. **Acoplar pestaña** o la × de la ventana devuelve la pestaña con sus filtros.
+
+Filtra los registros por ID de instancia.
+
+Las pasarelas registran inicio y parada (2002, 2003), conexión del dispositivo (2004), fallos de calidad (2005) y recuperación (2006).
+
+Un fallo persistente genera un solo aviso por asignación.
+
+La lista y los detalles muestran la hora local.
+
+Los archivos conservan la hora UTC.
+
+En **Configuración → Registros** elija el nivel mínimo del proyecto y las excepciones por módulo.
+
+Active la vista y los archivos por separado.
+
+Los valores iniciales de `logging.json` son Information, 10.000 filas, 100 MB por archivo y 90 días.
+
+Con el proyecto abierto, Launcher recibe los registros de módulos locales registrados por una canalización con nombre aunque falle MQTT.
+
+Se guardan en `logs/<módulo>/*.jsonl`.
+
+Una cola llena puede perder entradas.
+
+En **Registros → Todos los módulos → Deseleccionar todo**, marque varios módulos y combine el nivel y los términos de búsqueda.
+
+La pausa congela la vista.
+
+Un doble clic abre el módulo.
+
+Exporte los resultados a CSV o JSON.
+
+Filtrar o borrar el historial deja intactos los archivos.
+
+#### Investigar una excepción del módulo
+
+La cámara A agotó el tiempo de espera en el fotograma 42. En .NET, importe `Microsoft.Extensions.Logging` y pase la excepción junto con los valores.
+
+```csharp
+try { await ReadFrameAsync("A", 42); }
+catch (TimeoutException error)
+{
+    client.Logger.LogError(error, "Tiempo agotado en el fotograma {Frame} de la cámara {CameraId}", 42, "A");
+}
+```
+
+Busque `CameraId` o `Frame`. Los detalles y el JSON incluyen el tipo `ExceptionType`, la pila `StackTrace`, la plantilla `MessageTemplate` y los valores `Properties`.
+
+**Configuración → Registros → Guardar minivolcados al fallar** (`EnableDumps`) · La opción está activa por defecto en cada proyecto. El cierre normal, la orden Kill y las excepciones controladas que permiten continuar no generan volcados.
+
+1. Busque `AbnormalExit`. Compruebe el PID, el código de salida y `DumpPath` o `DumpError`.
+2. Seleccione un módulo. **Iniciar ▾ → Abrir minivolcado en Visual Studio…**
+3. Elija el archivo por hora local, PID y tamaño. El más reciente aparece primero. **Visual Studio** abre el volcado sin reiniciar el módulo. Para localizar el código use el ejecutable y el PDB de la misma compilación.
+
+> `logs/<ID>/crash-*.dmp` · Solo se guarda si el módulo iniciado por Launcher puede avisar antes de salir. Si falla antes de inicializar el SDK o se fuerza el cierre, puede quedar solo el código de salida. Los volcados se conservan tanto tiempo como los registros y pueden contener información confidencial. Restrinja el acceso.
+
+<a id="gateway-settings"></a>
+
+### Configuración de pasarelas
+
+**Pasarelas → Asignación de temas**
+
+En **Pasarelas → Añadir pasarela**, seleccione el tipo, un ID de módulo único e **Integrada** o **EXE propio**.
+
+Elija el ejecutable publicado para ese tipo.
+
+Launcher pasa la carpeta de la instancia como primer argumento.
+
+Revise ambas pestañas y guarde la configuración y los temas.
+
+Cada instancia utiliza `projects/RealLink1/gateways/<ID>/`.
+
+Los archivos JSON y CSV de la raíz son plantillas.
+
+Use un ID MQTT, temas de salida y puertos de escucha distintos.
+
+Reinicie solo la instancia modificada.
+
+Verifique por separado PID, MQTT, registros y calidad de los datos.
+
+Configure los temporizadores HSMS, Linktest y el registro de SECS/GEM. Seleccione el módulo en ejecución y pulse **HSMS** para consultar variables, informes, alarmas y tráfico.
+
+**Visual Studio · F5** — [MELSEC](GATEWAY_MELSEC.esES.md) · [Modbus TCP](GATEWAY_MODBUS.esES.md) · [OPC UA Client](GATEWAY_OPCUA.esES.md) · [OPC UA Server](GATEWAY_OPCUASERVER.esES.md) · [SECS/GEM](GATEWAY_SECSGEM.esES.md)
+
+PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.esES.md) · [Siemens S7](GATEWAY_S7.esES.md) · [Omron FINS/TCP](GATEWAY_FINS.esES.md)
+
+<a id="native-modules"></a>
+
+### Ciclo de vida del módulo
+
+Launcher busca en `modules/` y `ui/` del proyecto de ejemplo. La lista determina el orden de inicio. Comprueba también la columna MQTT, ya que un proceso en marcha puede estar desconectado.
+
+En aplicaciones .NET sin ventana, pase `client.ShutdownRequested` al host web. Launcher solicita el cierre de la ventana en las aplicaciones de escritorio.
+
+El ID del módulo aparece antes de conectar. Consulta la columna MQTT para comprobar la conexión.
+
+Cada conexión simultánea necesita un ID único.
+
+Los ejemplos de WPF, WinForms, web y MFC usan el ID de registro al iniciarse desde Launcher.
+
+| Funciones | .NET · `RealLinkFactory.Create(config)` | C / C++ · `rl2_config` |
+| --- | --- | --- |
+| MQTT y registros | `RealLinkMqttConfig` → `RealLinkMqttClient` | `rl2_mqtt_create` |
+| MQTT + inicio, parada y reinicio de estado | `RealLinkModuleConfig` → `RealLinkClient` | `rl2_module_create` |
+| Sampled · añade la última muestra numérica local | `RealLinkSampledModuleConfig` → `RealLinkSampledClient` | `rl2_module_sampled_create` |
+
+Un solo cliente gestiona MQTT y las órdenes del módulo.
+
+C y C++ comparten la API de C en UTF-8 de `reallink2_c.h`.
+
+MSVC enlaza la biblioteca de importación correspondiente.
+
+C++Builder carga las funciones con `GetProcAddress`.
+
+Usa `rl2_module_host_run` para procesar el inicio y la parada o `rl2_mqtt_connect` para conectarte directamente. Al terminar todas las operaciones, libera el identificador con `rl2_mqtt_destroy`.
+
+El módulo sigue funcionando en `Warning`.
+
+Selecciónelo para leer o copiar el aviso.
+
+En .NET, asigne el mensaje a `WarningMessage` y bórrelo con `null`.
+
+En `Error`, revise `ErrorMessage` y los detalles de la excepción antes de restablecer el módulo y volver a iniciarlo.
+
+En C++ y C, las funciones de la tabla devuelven mensajes en UTF-8.
+
+| [.NET](demos/CSharpConsoleApp/Program.cs) | [C](demos/CApp/main.c) / [C++](demos/CppApp/CppApp.cpp) |
+| --- | --- |
+| `RealLinkModuleConfig` | `rl2_config` |
+| `RealLinkClient` | [`rl2_module`](SpiralLab.RealLink2.CApi/include/reallink2_c.h) |
+| `RealLinkFactory.Create` | `rl2_module_create` / `rl2_module_sampled_create` |
+| `ConnectAsync` | `rl2_mqtt_connect` |
+| `SubscribeAsync` | `rl2_mqtt_subscribe` |
+| `PublishAsync` | `rl2_mqtt_publish` |
+| `ModuleHost.LauncherModuleId` | `rl2_module_get_launcher_id` |
+| `WarningMessage` | `warning_message` |
+| `ErrorMessage` | `error_message` |
+| `ModuleHost.RunAsync` | `rl2_module_host_run` |
+| `OnInitializeAsync` | `on_initialize` |
+| `OnStartingAsync` | `on_starting` |
+| `OnStoppingAsync` | `on_stopping` |
+| `OnResetAsync` | `on_reset` |
+| `IsConnected` | `is_connected` |
+| `Dispose` | `on_release` |
+
+El módulo se inicializa antes del primer inicio.
+
+Al restablecerlo, se detiene, borra su estado, vuelve a inicializarse y espera en `Ready` hasta el siguiente inicio.
+
+Las funciones nativas son síncronas.
+
+Ejecute el host fuera del hilo de la interfaz y mantenga el módulo activo hasta que el host termine.
+
+<a id="module-library"></a>
+
+## Módulos EXE y DLL de .NET
+
+Un EXE llama a `ModuleHost.RunAsync` desde `Main`. Una DLL de .NET no necesita `Main`. Launcher inicia un proceso `ModuleHost.exe` por cada instancia de la DLL.
+
+[CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
+
+Compila una biblioteca de clases de .NET 10 para AnyCPU o x64.
+
+Expón una única clase pública concreta derivada de `RealLinkClient` con un constructor público que reciba `RealLinkModuleConfig`.
+
+El proceso anfitrión proporciona el ID registrado y activa la reconexión automática de forma predeterminada.
+
+```csharp
+using SpiralLab.RealLink2;
+
+public sealed class EquipmentModule : RealLinkClient
+{
+    public EquipmentModule(RealLinkModuleConfig config) : base(config) { }
+}
+```
+
+También puedes crear la configuración en un constructor público sin parámetros.
+
+Para `RealLinkSampledClient`, usa esta opción para pasar los temas y `ClientId` en `RealLinkSampledModuleConfig`.
+
+Distribuye toda la carpeta de publicación.
+
+Con el PDB correspondiente puedes detener la ejecución antes de inicializar o conectar el depurador al proceso en marcha.
+
+Los módulos nativos usan EXE.
+
+## Conectar un módulo
+
+En Windows con .NET 8–10, usa el mismo punto de entrada para F5, la consola y Launcher.
+
+Registra el mismo proyecto e ID.
+
+Para gestionar solo un proceso independiente, deja vacía la ruta del EXE.
+
+La entrada queda excluida inicialmente del inicio colectivo.
+
+Una conexión MQTT por sí sola no permite controlar el ciclo de vida.
+
+```csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using SpiralLab.RealLink2;
+
+internal static class Program
+{
+    private static async Task Main(string[] args)
+    {
+        // Para el inicio directo, registra el mismo proyecto e ID de módulo en el lanzador.
+        var config = new RealLinkModuleConfig { ClientId = "vision", IsAutoReconnect = true };
+        using var module = new VisionModule(config);
+        using var stop = new CancellationTokenSource();
+        Console.CancelKeyPress += (sender, e) =>
+        {
+            e.Cancel = true;
+            stop.Cancel();
+        };
+        await ModuleHost.RunAsync(module, "RealLink1", stop.Token);
+    }
+}
+
+internal sealed class VisionModule : RealLinkClient
+{
+    public VisionModule(RealLinkModuleConfig config) : base(config) { }
+
+    protected override async Task OnStartingAsync(CancellationToken token)
+    {
+        await base.OnStartingAsync(token);
+        await SubscribeAsync("vision/input", cancellationToken: token);
+    }
+}
+```
+
+La ejecución directa usa los valores del código.
+
+El lanzador da prioridad al módulo, luego al proyecto y por último a la configuración global.
+
+El modo de programa conserva los valores del código.
+
+TCP y la memoria compartida permiten elegir la reconexión automática.
+
+El nombre del módulo, el cliente MQTT y los registros comparten un ID. Para la ejecución directa, configura `ClientId` en .NET o `client_id` en C. Si registras el programa como `Camera` y lo inicias desde Launcher, el bróker y los registros también mostrarán `Camera`. Cada conexión simultánea necesita un ID único.
+
+El SDK lee la configuración de inicio del proceso y elimina la variable de entorno temporal. Usa el mismo `Main` que en la ejecución directa. Si indicas solo `--check-json` para CApp, recibirá esa única opción. No tienes que configurar variables de sistema ni añadir argumentos del SDK.
+
+Inicia el broker y ejecuta [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) con F5. Consulta las iteraciones reales por segundo en `equipment/console/sequence/cycleHz`.
+
+Prepara el inicio en `OnInitializeAsync` y `OnStartingAsync` y espera la conexión de la clase base.
+
+Gestiona la cancelación en `ExecuteAsync` y libera los recursos del dispositivo en `finally`.
+
+`IRealLinkModule` ofrece `InitializeAsync`, `StartAsync`, `StopAsync`, `ResetAsync`, `State` y `ErrorMessage`.
+
+Las órdenes usan una canalización local con nombre para el mismo usuario.
+
+Solo el lanzador que creó el proceso puede solicitar su cierre.
+
+Para módulos independientes, el reinicio restablece la tarea y la ejecuta dentro del mismo proceso.
+
+El operador debe revisar los procesos que no responden.
+
+## Publicar y verificar
+
+```powershell
+dotnet publish demos/CSharpConsoleApp -c Release -o bin/publish/console
+```
+
+En Launcher, agrega `bin/publish/console/CSharpConsoleApp.exe` al proyecto `default` con el ID `CSharpConsoleApp`. La carpeta de publicación externa se copia al proyecto. Ejecuta una sola instancia por ID.
+
+Detén el módulo antes de sustituir los archivos de la pasarela. Guarda la configuración y las asignaciones en la carpeta del proyecto.
+
+## MCP · Conectar una herramienta de IA en este equipo
+
+[MCP — Consultar el equipo con IA](MCP.esES.md)
+
+`http://127.0.0.1:18771/mcp`
+
+En **Configuración → MCP** del proyecto actual, active el servicio, genere un token, cópielo y guarde. Configure la cabecera `Authorization: Bearer <token>` en el cliente Streamable HTTP. Cada aplicación usa un token propio de 30 días. Renueve al cambiar permisos. Guarde para revocar. La IA puede enviar datos al exterior. La pestaña MCP separable muestra los últimos 250 accesos.
+
+«¿Por qué se retrasó F01?» Consulte `launcher_modules`, `launcher_metrics` y `launcher_logs`. Autorice los detalles para ver texto y pila de llamadas. `launcher_topics` y `launcher_gateway_check` comparan reglas sin conectar dispositivos. Autorice los ID y revise el orden de `launcher_plan`. Use el ticket una vez en 60 segundos con `launcher_execute` y confirme en el equipo.
+
+`launcher_logs · {"ids":["Vision"],"level":"Error","search":"F01"}`

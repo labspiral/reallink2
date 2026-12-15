@@ -1,0 +1,25 @@
+/.vs/
+/bin/
+/packages/
+**/obj/
+**/bin/
+**/__pycache__/
+**/CppApp/x64/
+**/CppApp/Win32/
+**/CppBuilderApp/Win32/
+**/CppBuilderApp/Win64x/
+*.user
+*.suo
+*.local
+*.res
+*.tlog
+*.obj
+*.pdb
+*.ilk
+*.lastbuildstate
+*.dcu
+*.cbproj.local
+~$*
+
+# Keep Markdown guides at the repository root.
+/docs/**/*.[mM][dD]

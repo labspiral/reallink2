@@ -1,0 +1,7 @@
+Adapter,Address,DataType,Topic,Scale,Offset,Unit,NodeId,Length,DisplayName
+OpcUa,i=2258,DateTime,equipment/eq01/state/serverTime,,,,i=2258,1,serverTime
+OpcUa,i=2257,DateTime,equipment/eq01/state/startTime,,,,i=2257,1,startTime
+OpcUa,i=2261,String,equipment/eq01/state/productName,,,,i=2261,1,productName
+OpcUa,i=2264,String,equipment/eq01/state/softwareVersion,,,,i=2264,1,softwareVersion
+OpcUa,i=2265,String,equipment/eq01/state/buildNumber,,,,i=2265,1,buildNumber
+#OpcUa,Chamber,Double,equipment/eq01/mirror/temperature,,,,nsu=urn:spirallab:reallink2:equipment;s=Chamber.Temperature,1,Temperature

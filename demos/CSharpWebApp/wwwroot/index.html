@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>RealLink2 Web Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>RealLink2 Web Demo</h1>
+        <p><span id="state" role="status">Checking connection…</span><span id="endpoint"></span></p>
+      </div>
+      <div class="actions">
+        <button id="connect">Connect</button>
+        <button id="disconnect" class="secondary">Disconnect</button>
+      </div>
+    </header>
+
+    <p id="error" role="alert" hidden></p>
+    <div class="layout">
+      <section aria-labelledby="subscriptions">
+        <h2 id="subscriptions">Subscriptions</h2>
+        <form id="watch">
+          <label for="filter">MQTT filters (one per line)</label>
+          <div class="actions">
+            <textarea id="filter" rows="2" required maxlength="8192">equipment/#</textarea>
+            <button>Subscribe</button>
+          </div>
+        </form>
+        <ul id="filters"></ul>
+
+        <h2>Publish</h2>
+        <form id="publish">
+          <label for="topic">Topic</label>
+          <input id="topic" required maxlength="1024" value="equipment/web/status">
+          <label for="payload">JSON payload</label>
+          <textarea id="payload" rows="4" required>{"running": true, "source": "browser"}</textarea>
+          <label class="choice"><input type="checkbox" id="retain"> Retain message</label>
+          <div class="actions">
+            <button type="submit">Write value</button>
+            <button type="button" id="read" class="secondary">Read value</button>
+          </div>
+        </form>
+      </section>
+      <section aria-labelledby="rpc-title latest-title">
+        <h2 id="rpc-title">Request and reply</h2>
+        <p>Start CSharpConsoleApp on this broker or enter another request topic.</p>
+        <form id="rpc">
+          <label for="requestTopic">Request topic</label>
+          <input id="requestTopic" required maxlength="1024" value="consoleApp/request">
+          <label for="requestBody">JSON request</label>
+          <textarea id="requestBody" rows="2" required>{"from":"CSharpWebApp"}</textarea>
+          <button type="submit" disabled>Send request</button>
+        </form>
+        <pre id="reply" role="status">No reply yet.</pre>
+        <h2 id="latest-title">Latest received values</h2>
+        <label for="search">Search topics</label>
+        <input id="search" type="search" placeholder="Search by topic name">
+        <p>Shows up to 150 matches from this client's latest-value cache.</p>
+        <p id="empty">No messages received yet.</p>
+        <ul id="latest" aria-label="Observed topics"></ul>
+        <h2 id="selection">Payload</h2>
+        <pre id="value">Select a topic to inspect its payload.</pre>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Keep third-party license files byte-for-byte as supplied by the upstream project.
+SpiralLab.RealLink2.CApi/lib/*/licenses/** -text -whitespace
+*.lib binary
+*.dll binary
+*.docx binary
+*.pptx binary
+*.png binary

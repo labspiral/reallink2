@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Adapter>modbus</Adapter></PropertyGroup>
+  <Import Project="../GatewayApp/GatewayDemo.props" />
+</Project>

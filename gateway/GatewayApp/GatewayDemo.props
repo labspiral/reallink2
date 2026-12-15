@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>$(DemoFramework)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SpiralLab.RealLink2.Gateway" />
+    <Compile Include="$(MSBuildThisFileDirectory)GatewayDemo.cs" Link="GatewayDemo.cs" />
+    <None Include="$(MSBuildThisFileDirectory)$(Adapter).json;$(MSBuildThisFileDirectory)$(Adapter).csv"
+          Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

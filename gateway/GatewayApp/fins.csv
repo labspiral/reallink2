@@ -1,0 +1,8 @@
+Adapter,Address,Type,Topic,Scale,Offset,Unit
+Fins,D100,Int16,equipment/eq01/state/fins/temperature,0.1,0,C
+Fins,D101,FloatSwap,equipment/eq01/state/fins/speed,,,mm/s
+Fins,D103:3,UInt16,equipment/eq01/state/fins/counts,,,pcs
+Fins,CIO10.1,Bit,equipment/eq01/state/fins/ready,,,
+Fins,W20.15,Bit,equipment/eq01/state/fins/active,,,
+Fins,H30,UInt16,equipment/eq01/state/fins/held,,,
+Fins,A40,UInt16,equipment/eq01/state/fins/status,,,

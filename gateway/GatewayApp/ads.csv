@@ -1,0 +1,6 @@
+Adapter,Address,Type,Topic,Scale,Offset,Unit
+Ads,MAIN.Speed,Float,equipment/eq01/state/ads/speed,,,mm/s
+Ads,MAIN.Ready,Bool,equipment/eq01/state/ads/ready,,,
+Ads,GVL.Count,UInt32,equipment/eq01/state/ads/count,,,pcs
+Ads,GVL.Temp:3,Int16,equipment/eq01/state/ads/temperature,0.1,0,C
+Ads,MAIN.Lot,Ascii8,equipment/eq01/state/ads/lot,,,

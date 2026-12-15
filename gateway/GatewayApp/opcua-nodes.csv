@@ -1,0 +1,17 @@
+Adapter,Address,DataType,Topic,Scale,Offset,Unit,NodeId,Length,DisplayName
+OpcUa,D100,Int16,equipment/eq01/state/LineSpeed,,,,ns=2;s=D100,10,LineSpeed
+OpcUa,D110,UInt16,equipment/eq01/state/Status,,,,ns=2;s=D110,1,Status
+OpcUa,M10,Bool,equipment/eq01/state/ManualMode,,,,ns=2;s=M10,1,ManualMode
+OpcUa,X1A,Bool,equipment/eq01/state/Input1,,,,ns=2;s=X1A,1,Input1
+OpcUa,Y1A,Bool,equipment/eq01/state/Output1,,,,ns=2;s=Y1A,1,Output1
+OpcUa,L0,Bool,equipment/eq01/state/LinkRelay0,,,,ns=2;s=L0,1,LinkRelay0
+OpcUa,B20,Int16,equipment/eq01/state/LinkRegister20,,,,ns=2;s=B20,1,LinkRegister20
+OpcUa,F0,Bool,equipment/eq01/state/SpecialRelay0,,,,ns=2;s=F0,1,SpecialRelay0
+OpcUa,T1,Bool,equipment/eq01/state/TimerContact1,,,,ns=2;s=T1,1,TimerContact1
+OpcUa,TC1,Int16,equipment/eq01/state/TimerValue1,,,,ns=2;s=TC1,1,TimerValue1
+OpcUa,C1,Bool,equipment/eq01/state/CounterContact1,,,,ns=2;s=C1,1,CounterContact1
+OpcUa,CC1,Int16,equipment/eq01/state/CounterValue1,,,,ns=2;s=CC1,1,CounterValue1
+OpcUa,S5,Bool,equipment/eq01/state/StepRelay5,,,,ns=2;s=S5,1,StepRelay5
+OpcUa,Z0,Int16,equipment/eq01/state/IndexRegister0,,,,ns=2;s=Z0,1,IndexRegister0
+OpcUa,E100,Int16,equipment/eq01/state/ExtensionRegister100,,,,ns=2;s=E100,1,ExtensionRegister100
+OpcUa,R200,Int16,equipment/eq01/state/FileRegister200,,,,ns=2;s=R200,1,FileRegister200

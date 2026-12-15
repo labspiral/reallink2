@@ -1,0 +1,14 @@
+{
+  "ClientId": "Ads",
+  "Broker": "127.0.0.1",
+  "BrokerPort": 1883,
+  "IsUseSharedMemory": false,
+  "SharedMemoryName": "reallink2",
+  "Interval": "00:00:00.500",
+  "Host": "127.0.0.1",
+  "Port": 48898,
+  "TargetNetId": "127.0.0.1.1.1",
+  "TargetPort": 851,
+  "SourceNetId": "127.0.0.2.1.1",
+  "SourcePort": 32000
+}

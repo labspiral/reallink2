@@ -1,0 +1,9 @@
+{
+  "ClientId": "OpcUaServer",
+  "Broker": "127.0.0.1",
+  "BrokerPort": 1883,
+  "OpcPort": 4841,
+  "OpcSecurity": true,
+  "AllowCommands": false,
+  "MaxAge": "00:00:30"
+}

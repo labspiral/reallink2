@@ -1,0 +1,8 @@
+Adapter,Address,Type,Topic,Scale,Offset,Unit
+S7,DB1.DBW0,Int16,equipment/eq01/state/s7/temperature,0.1,0,C
+S7,DB1.DBD2,Float,equipment/eq01/state/s7/speed,,,mm/s
+S7,DB1.DBX6.1,Bit,equipment/eq01/state/s7/ready,,,
+S7,DB1.DBW8:3,UInt16,equipment/eq01/state/s7/counts,,,pcs
+S7,M10.3,Bit,equipment/eq01/state/s7/active,,,
+S7,IB0,Byte,equipment/eq01/state/s7/input,,,
+S7,QW2,UInt16,equipment/eq01/state/s7/output,,,
