@@ -85,9 +85,8 @@ projects/
       OpcUa/opcua.json      OpcUa/opcua.csv
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
-    ui/
-      WinFormsApp/WinFormsApp.exe
     modules/
+      WinFormsApp/WinFormsApp.exe
       CSharpConsoleApp/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
@@ -117,7 +116,7 @@ Pasa el puntero sobre la versión para ver el modelo de CPU, los núcleos físic
 
 Haz clic izquierdo en el icono de bandeja para abrir la ventana. El menú contextual muestra el estado, los ajustes, la carpeta del proyecto y la salida con confirmación.
 
-**Detectar módulos** muestra los EXE y DLL de módulos .NET sin registrar en `modules/` · `ui/`.
+**Detectar módulos** muestra los EXE y DLL de módulos .NET sin registrar en la carpeta `modules/` del proyecto seleccionado.
 
 Revisa las rutas, selecciona solo programas de confianza y asigna IDs únicos.
 
@@ -129,7 +128,7 @@ Seleccionar o desmarcar todo también afecta a los resultados posteriores.
 
 Cancelar termina sin registrar.
 
-Launcher detecta los comandos disponibles. Si existen ambas versiones, elija x64 o x86 en una sola fila. La predeterminada es x64. Al seleccionar todo se registra una sola versión por módulo.
+El lanzador detecta los comandos disponibles. Cada carpeta situada directamente en `modules/` ocupa una fila. Si `Camera/` contiene `Debug/Camera.exe` y `Release/Sensor.dll`, elija una ruta en esa fila. **Seleccionar todo** también registra un solo archivo por carpeta. Para ejecutar ambos programas, coloque cada uno en una carpeta distinta dentro de `modules/`.
 
 Si al iniciar el equipo aparece la dirección de un bróker local, compruebe que esté activo y vuelva a intentarlo. Se usa la configuración efectiva de cada módulo.
 
@@ -393,7 +392,7 @@ PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.esES.md) · [Siemens S7](GATE
 
 ### Ciclo de vida del módulo
 
-Launcher busca en `modules/` y `ui/` del proyecto de ejemplo. La lista determina el orden de inicio. Comprueba también la columna MQTT, ya que un proceso en marcha puede estar desconectado.
+Launcher reúne los módulos registrados en una sola lista. Arrastra la primera columna para cambiar el orden de inicio.
 
 En aplicaciones .NET sin ventana, pase `client.ShutdownRequested` al host web. Launcher solicita el cierre de la ventana en las aplicaciones de escritorio.
 

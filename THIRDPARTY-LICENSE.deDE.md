@@ -19,7 +19,7 @@ Für C reichen der öffentliche Header und die passenden SDK-Dateien.
 <details>
 <summary>Weitere Einzelheiten</summary>
 
-[Directory.Packages.props](Directory.Packages.props) enthält die direkten Versionen für Bibliothek, Server und Demos. Die aufgelösten Versionen stehen je Zielframework in `obj/project.assets.json` des Projekts.
+Diese Übersicht umfasst Bibliothek, Server und Beispiele. Die direkten Abhängigkeiten eines Beispiels stehen in seiner `.csproj`- oder `.vbproj`-Datei. Die aufgelösten Versionen finden Sie nach der Wiederherstellung im Projektordner unter `obj/<DemoFramework>/project.assets.json`.
 
 </details>
 
@@ -55,7 +55,6 @@ Den Ordner `licenses` neben der DLL mitliefern.
 | cJSON | 1.7.19 | [MIT](https://github.com/DaveGamble/cJSON/blob/v1.7.19/LICENSE) |
 | [Pthreads4W](https://sourceforge.net/projects/pthreads4w/) | 3.0.0 | Apache-2.0 · `licenses/pthreads4w` (LICENSE, NOTICE, CONTRIBUTORS) |
 | SQLite (`SQLitePCLRaw.lib.e_sqlite3`) | 3.53.3 | [Gemeinfrei](https://sqlite.org/copyright.html) |
-| Rockey4ND | Windows x64 | USB-Lizenzbibliothek nur für den Broker. |
 
 Bei der Weitergabe die Originallizenzen, Urheberrechtsvermerke und zutreffenden Hinweise der enthaltenen Komponenten beilegen. Für `Newtonsoft.Json.Schema` die AGPL- oder kommerziellen Bedingungen in `LICENSE.md` des Pakets prüfen.
 

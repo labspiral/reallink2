@@ -7,6 +7,7 @@
     <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
+    <VcpkgEnabled>false</VcpkgEnabled>
     <ProjectGuid>{57CC9602-E15C-4C6F-AD29-0DC18CD82C7B}</ProjectGuid>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
@@ -18,11 +19,24 @@
     <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
-  <Import Project="../NativeDemo.props" />
   <PropertyGroup>
-
+    <NativeLibraryDir>$(ProjectDir)..\..\SpiralLab.RealLink2.CApi\lib\$(Platform)\</NativeLibraryDir>
+    <NativeClient>SpiralLab.RealLink2.CApi</NativeClient>
+    <NativeClient Condition="'$(Platform)' == 'Win32'">SpiralLab.RealLink2.CApi32</NativeClient>
+    <OutDir>$(ProjectDir)..\..\bin\$(Configuration)\net9.0-windows\projects\default\modules\$(MSBuildProjectName)\$(Platform)\</OutDir>
     <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\..\SpiralLab.RealLink2.CApi\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>_WIN32_WINNT=0x0A00;WINVER=0x0A00;REALLINK2_RELEASE_DLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>$(NativeClient).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(NativeLibraryDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup>
     <ClCompile>
       <CompileAs>CompileAsC</CompileAs>
@@ -36,4 +50,9 @@
     <ClCompile Include="main.c" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="CopyNativeClient" AfterTargets="Build">
+    <Copy SourceFiles="$(NativeLibraryDir)$(NativeClient).dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(ProjectDir)..\PythonApp\main.py;$(ProjectDir)..\PythonApp\reallink.py;$(NativeLibraryDir)$(NativeClient).dll"
+          DestinationFolder="$(ProjectDir)..\..\bin\$(Configuration)\net9.0-windows\projects\default\modules\PythonApp\$(Platform)\" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

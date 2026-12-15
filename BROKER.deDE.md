@@ -38,7 +38,7 @@ Mit einem gültigen Lizenzschlüssel für SpiralLab.Sirius3 nutzen Sie den RealL
 
 [Vollständige Lizenzvereinbarung für den Broker](LICENSE.deDE.md)
 
-Nur der Broker prüft den USB-Lizenzschlüssel. Das Installationsprogramm legt `Rockey4ND_X64.dll` neben der Server-EXE ab. Mit gültigem Schlüssel gibt es keine Zeitbegrenzung. Ohne Schlüssel weist ein Dialog auf den 30-minütigen Testbetrieb hin. Die Statusleiste zeigt die verbleibende Zeit. Ein Projektwechsel oder ein Neustart des Listeners setzt die Zeit nicht zurück. Nach Ablauf stoppt die Kommunikation. Der Broker zeigt eine Warnung und beendet sich nach 10 Sekunden, auch im Infobereich.
+Nur der Broker prüft den USB-Lizenzschlüssel. Mit gültigem Schlüssel gibt es keine Zeitbegrenzung. Ohne Schlüssel weist ein Dialog auf den 30-minütigen Testbetrieb hin. Die Statusleiste zeigt die verbleibende Zeit. Ein Projektwechsel oder ein Neustart des Listeners setzt die Zeit nicht zurück. Nach Ablauf stoppt die Kommunikation. Der Broker zeigt eine Warnung und beendet sich nach 10 Sekunden, auch im Infobereich.
 
 ## Ohne Code ausprobieren
 

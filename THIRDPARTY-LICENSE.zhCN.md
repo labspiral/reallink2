@@ -19,7 +19,7 @@ C 程序只需公共头文件和对应的 SDK 文件。
 <details>
 <summary>查看细节</summary>
 
-直接依赖的版本见 [Directory.Packages.props](Directory.Packages.props)。库、服务器和演示程序在各目标框架下实际解析的版本见各项目的 `obj/project.assets.json`。
+下表列出库、服务器和示例的依赖项。各示例的直接依赖项位于项目的 `.csproj` 或 `.vbproj` 文件中。还原后，可在项目目录下的 `obj/<DemoFramework>/project.assets.json` 中查看实际版本。
 
 </details>
 
@@ -55,7 +55,6 @@ C 程序只需公共头文件和对应的 SDK 文件。
 | cJSON | 1.7.19 | [MIT](https://github.com/DaveGamble/cJSON/blob/v1.7.19/LICENSE) |
 | [Pthreads4W](https://sourceforge.net/projects/pthreads4w/) | 3.0.0 | Apache-2.0 · `licenses/pthreads4w` (LICENSE, NOTICE, CONTRIBUTORS) |
 | SQLite (`SQLitePCLRaw.lib.e_sqlite3`) | 3.53.3 | [公有领域](https://sqlite.org/copyright.html) |
-| Rockey4ND | Windows x64 | 仅随代理安装的 USB 许可验证库。 |
 
 再分发时请保留各组件的原始许可文本、版权及适用的第三方声明。使用 `Newtonsoft.Json.Schema` 时请核对包内 `LICENSE.md` 的 AGPL 或商业许可条款。
 

@@ -38,7 +38,7 @@ Nếu đã có khóa cấp phép SpiralLab.Sirius3 hợp lệ, bạn có thể d
 
 [Toàn văn thỏa thuận cấp phép broker](LICENSE.viVN.md)
 
-Chỉ broker kiểm tra khóa USB. Bộ cài đặt `Rockey4ND_X64.dll` cạnh tệp thực thi của máy chủ. Khóa hợp lệ cho phép chạy không giới hạn thời gian. Nếu không có khóa, hộp thoại thông báo broker đang chạy ở chế độ dùng thử 30 phút. Thanh trạng thái phía dưới hiển thị thời gian còn lại. Đổi dự án hoặc khởi động lại kết nối không đặt lại đồng hồ. Khi hết giờ, broker ngừng liên lạc, hiện cảnh báo và tự thoát sau 10 giây kể cả khi đang ẩn ở khay hệ thống.
+Chỉ broker kiểm tra khóa USB. Khóa hợp lệ cho phép chạy không giới hạn thời gian. Nếu không có khóa, hộp thoại thông báo broker đang chạy ở chế độ dùng thử 30 phút. Thanh trạng thái phía dưới hiển thị thời gian còn lại. Đổi dự án hoặc khởi động lại kết nối không đặt lại đồng hồ. Khi hết giờ, broker ngừng liên lạc, hiện cảnh báo và tự thoát sau 10 giây kể cả khi đang ẩn ở khay hệ thống.
 
 ## Thử trước khi viết mã
 

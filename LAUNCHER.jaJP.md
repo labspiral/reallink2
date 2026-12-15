@@ -100,9 +100,8 @@ projects/
       OpcUa/opcua.json      OpcUa/opcua.csv
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
-    ui/
-      WinFormsApp/WinFormsApp.exe
     modules/
+      WinFormsApp/WinFormsApp.exe
       CSharpConsoleApp/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
@@ -130,7 +129,7 @@ projects/
 
 トレイアイコンを左クリックするとウィンドウが開きます。右クリックで状態確認、設定、プロジェクトフォルダー、終了確認を選べます。
 
-**モジュール検出** は `modules/` · `ui/` 配下の未登録 EXE と .NET モジュール DLL を表示します。
+**モジュール検出** では、選択したプロジェクトの `modules/` フォルダー内の未登録 EXE と .NET モジュール DLL を表示します。
 
 パスを確認し、信頼できるものを選び固有の ID を指定します。
 
@@ -144,7 +143,7 @@ projects/
 
 キャンセルすると登録せず終了します。
 
-使用できるコマンドは自動判定されます。両方のビルドがある場合は 1 行で x64 または x86 を選びます。既定は x64 で、全選択でも各モジュールは 1 件です。
+ランチャーは使用できるコマンドを自動判定します。`modules/` 直下のフォルダーごとに 1 行表示されます。例えば `Camera/` に `Debug/Camera.exe` と `Release/Sensor.dll` がある場合は、その行でパスを 1 つ選びます。**すべて選択**でも登録されるのは各フォルダーにつき 1 ファイルです。両方を実行するには、`modules/` 直下の別々のフォルダーに配置してください。
 
 装置起動時に接続先が表示されたら、そのアドレスでブローカーが稼働していることを確認して再試行します。各モジュールに適用される接続設定を使用します。
 
@@ -411,7 +410,7 @@ PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.jaJP.md) · [Siemens S7](GATE
 
 ### モジュールのライフサイクル
 
-ランチャーはデモの `modules/` と `ui/` を両方検索します。起動順は一覧で決まります。実行中でも未接続の場合があるため MQTT 列も確認します。
+登録したモジュールは一つの一覧で管理します。先頭列をドラッグして起動順を変更できます。
 
 ウィンドウのない .NET アプリでは `client.ShutdownRequested` を Web ホストに渡します。デスクトップアプリには Launcher がウィンドウを閉じるよう要求します。
 

@@ -7,7 +7,7 @@
 ## v1.0.1 (2026.12.15)
 
 - Đã sửa lỗi mô-đun thoát bất ngờ khi khởi động từ Launcher lúc Broker chưa chạy.
-- Khi tìm mô-đun, bạn có thể chọn đăng ký bản 32 bit hoặc 64 bit.
+- Khi tìm mô-đun, bạn có thể chọn một tệp cho mỗi thư mục mô-đun, kể cả các tệp trong thư mục con.
 
 ## v1.0.0 (2026.12.15)
 

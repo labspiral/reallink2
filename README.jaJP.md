@@ -64,8 +64,6 @@ projects/
 ├── default/
 │   ├── modules/
 │   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
-│   ├── ui/
-│   │   └── WinFormsApp/WinFormsApp.exe
 │   ├── modules.json
 │   ├── mqtt.json
 │   ├── gateways/
@@ -74,7 +72,7 @@ projects/
     └── modules/
 ```
 
-一覧と起動順はプロジェクトごとの `modules.json` に保存されます。両フォルダーが検索対象です。手動接続のアプリは起動後に **接続** を押すと MQTT に接続します。
+一覧と起動順はプロジェクトごとの `modules.json` に保存されます。手動接続のアプリは起動後に **接続** を押すと MQTT に接続します。
 
 [MCP — AI で装置の状態を確認する](MCP.jaJP.md)
 

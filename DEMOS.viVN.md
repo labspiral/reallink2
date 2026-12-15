@@ -22,6 +22,10 @@ Dùng mạng thử nghiệm cách ly vì broker cho phép kết nối TCP ẩn d
 
 Biên dịch các ví dụ, rồi chọn `bin/<Debug|Release>/net9.0-windows/projects` làm thư mục gốc của các dự án trong phần cài đặt Launcher. Chọn `default` và tìm mô-đun.
 
+Chọn các mô-đun cần đăng ký rồi nhấn **Lưu**. Để tìm tệp thực thi, chọn mô-đun trong danh sách rồi nhấn **Mở thư mục mô-đun**.
+
+Xem cột MQTT để kiểm tra kết nối. Một chương trình đang chạy có thể vẫn chưa kết nối.
+
 <details>
 <summary>Các chương trình nằm ở đâu?</summary>
 
@@ -36,14 +40,14 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
   modules/OpcUaServerGatewayApp/OpcUaServerGatewayApp.exe
   modules/SecsGemGatewayApp/SecsGemGatewayApp.exe
   modules/CSharpConsoleApp/CSharpConsoleApp.exe
-  ui/CSharpWebApp/CSharpWebApp.exe
   modules/CSharpServiceApp/CSharpServiceApp.exe
   modules/VbApp/VbApp.exe
-  ui/WinFormsApp/WinFormsApp.exe
-  ui/WpfApp/WpfApp.exe
+  modules/CSharpWebApp/CSharpWebApp.exe
+  modules/WinFormsApp/WinFormsApp.exe
+  modules/WpfApp/WpfApp.exe
+  modules/MFCApp/x64/MFCApp.exe
   modules/CApp/x64/CApp.exe
   modules/CppApp/Win32/CppApp.exe
-  ui/MFCApp/x64/MFCApp.exe
   modules/PythonApp/x64/main.py
 ```
 
@@ -51,7 +55,7 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
 
 Hãy bắt đầu với [CApp](demos/CApp/main.c) hoặc [CppApp](demos/CppApp/CppApp.cpp). Xem hướng dẫn Launcher để so sánh các hàm khởi động, dừng và đặt lại. [Vòng đời mô-đun](LAUNCHER.viVN.md#native-modules)
 
-Launcher quét cả `modules/` và `ui/` của dự án mẫu. Danh sách quyết định thứ tự chạy. Xem riêng cột MQTT vì tiến trình đang chạy vẫn có thể chưa kết nối.
+Launcher quản lý các mô-đun đã đăng ký trong một danh sách. Kéo số thứ tự ở cột đầu tiên để thay đổi thứ tự khởi động.
 
 Kéo cột đầu tiên để sắp xếp mô-đun trong một danh sách. Launcher khởi động các mục đã bật từ trên xuống và dừng theo thứ tự ngược lại, kể cả khi chọn nhiều mục. Đặt lại và gỡ lỗi cần `ModuleHost`.
 
@@ -248,7 +252,7 @@ Dùng `RETAIN=0` khi gửi các giá trị đo định kỳ. Dùng `RETAIN=1` ch
 
 ## Tạo mô-đun .NET
 
-Mở `reallink2.sln` bằng .NET 9 SDK và Visual Studio 2022 từ 17.12. Các ví dụ .NET trong `reallink2.sln` khôi phục `SpiralLab.RealLink2` từ NuGet.org. Để chạy cổng kết nối, hãy mở riêng tệp `.csproj` trong [thư mục gateway](https://github.com/labspiral/reallink2/tree/main/gateway). `SpiralLab.RealLink2.Gateway` cũng cài đặt gói máy khách. `Directory.Packages.props` · `1.*`
+Mở `reallink2.sln` bằng .NET 9 SDK và Visual Studio 2022 từ 17.12. Các ví dụ .NET trong `reallink2.sln` khôi phục `SpiralLab.RealLink2` từ NuGet.org. Để chạy cổng kết nối, hãy mở riêng tệp `.csproj` trong [thư mục gateway](https://github.com/labspiral/reallink2/tree/main/gateway). `SpiralLab.RealLink2.Gateway` cũng cài đặt gói máy khách. Mỗi tệp `.csproj` hoặc `.vbproj` chỉ định đường dẫn đầu ra và phiên bản gói. `Version="1.*"` chọn bản ổn định mới nhất của RealLink2 1.x.
 
 Chạy các lệnh sau tại thư mục gốc của kho ví dụ để tạo dự án `SensorApp` từ mẫu NuGet.
 

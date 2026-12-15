@@ -64,8 +64,6 @@ projects/
 ├── default/
 │   ├── modules/
 │   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
-│   ├── ui/
-│   │   └── WinFormsApp/WinFormsApp.exe
 │   ├── modules.json
 │   ├── mqtt.json
 │   ├── gateways/
@@ -74,7 +72,7 @@ projects/
     └── modules/
 ```
 
-Cada proyecto guarda sus módulos y el orden de inicio en `modules.json`. Launcher busca en ambas carpetas. En aplicaciones de conexión manual, pulse **Conectar** tras arrancar para conectar con MQTT.
+Cada proyecto guarda sus módulos y el orden de inicio en `modules.json`. En aplicaciones de conexión manual, pulse **Conectar** tras arrancar para conectar con MQTT.
 
 [MCP — Consultar el equipo con IA](MCP.esES.md)
 

@@ -19,7 +19,7 @@ C 앱은 공개 헤더와 플랫폼에 맞는 SDK 파일만 있으면 됩니다.
 <details>
 <summary>자세히 알아보기</summary>
 
-[중앙 패키지 관리 파일](Directory.Packages.props)에 직접 참조 버전을 기록합니다. 대상 프레임워크별 실제 참조 버전은 각 프로젝트의 `obj/project.assets.json`에서 확인할 수 있습니다. 아래 표는 라이브러리, 서버, 데모의 의존성을 다룹니다.
+아래 표는 라이브러리, 서버, 데모의 의존성을 다룹니다. 데모에서 직접 참조하는 패키지는 각 `.csproj` 또는 `.vbproj`에 있습니다. 복원 후에는 프로젝트 폴더의 `obj/<DemoFramework>/project.assets.json`에서 실제 버전을 확인하세요.
 
 </details>
 
@@ -57,7 +57,6 @@ C 앱은 공개 헤더와 플랫폼에 맞는 SDK 파일만 있으면 됩니다.
 | cJSON | 1.7.19 | MIT. [cJSON 라이선스](https://github.com/DaveGamble/cJSON/blob/v1.7.19/LICENSE) |
 | Pthreads4W | 3.0.0 | Apache-2.0. `licenses/pthreads4w` 폴더의 LICENSE, NOTICE, CONTRIBUTORS를 확인하세요. [Pthreads4W 프로젝트](https://sourceforge.net/projects/pthreads4w/) |
 | SQLite(`SQLitePCLRaw.lib.e_sqlite3`) | 3.53.3 | 퍼블릭 도메인. [SQLite 저작권 고지](https://sqlite.org/copyright.html) |
-| Rockey4ND | Windows x64 | 브로커에만 설치되는 USB 라이선스 확인용 라이브러리입니다. |
 
 빌드 결과물을 재배포할 때는 포함된 구성 요소의 원문 라이선스, 저작권 표시와 적용되는 제3자 고지를 함께 제공합니다. `Newtonsoft.Json.Schema`를 사용하는 배포에는 AGPL 또는 상용 라이선스 조건을 확인하세요.
 

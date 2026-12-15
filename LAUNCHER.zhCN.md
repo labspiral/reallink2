@@ -97,9 +97,8 @@ projects/
       OpcUa/opcua.json      OpcUa/opcua.csv
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
-    ui/
-      WinFormsApp/WinFormsApp.exe
     modules/
+      WinFormsApp/WinFormsApp.exe
       CSharpConsoleApp/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
@@ -123,7 +122,7 @@ projects/
 
 左键单击托盘图标恢复窗口。右键查看状态、打开设置或项目文件夹，或确认退出。
 
-**检测模块**列出 `modules/` · `ui/` 下未注册的 EXE 和 .NET 模块 DLL。
+**检测模块**列出当前项目的 `modules/` 文件夹中未注册的 EXE 和 .NET 模块 DLL。
 
 核对路径，选择可信程序并设置唯一 ID。
 
@@ -137,7 +136,7 @@ projects/
 
 取消将停止扫描且不注册。
 
-Launcher 自动识别支持的命令。同一模块有两个版本时，可在一行中选择 x64 或 x86。默认使用 x64，全选也只会注册其中一个。
+启动器会自动识别程序支持的命令。`modules/` 下的每个一级文件夹占一行。例如，若 `Camera/` 中有 `Debug/Camera.exe` 和 `Release/Sensor.dll`，请在同一行选择一个路径。即使点击**全选**，每个文件夹也只能注册一个文件。若要同时运行这两个程序，请将它们放在 `modules/` 下的两个独立文件夹中。
 
 如果启动设备时显示本地代理地址，请确认代理正在该地址运行，然后重试。检查使用各模块实际生效的连接设置。
 
@@ -381,7 +380,7 @@ PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.zhCN.md) · [Siemens S7](GATE
 
 ### 模块生命周期
 
-启动器同时扫描示例项目中的 `modules/` 和 `ui/`。列表决定启动顺序。程序运行后也可能尚未连接，请另看 MQTT 列。
+启动器在同一列表中管理已注册的模块。拖动第一列的序号即可调整启动顺序。
 
 无窗口的 .NET 应用将 `client.ShutdownRequested` 传给 Web 主机。Launcher 会请求桌面应用关闭窗口。
 

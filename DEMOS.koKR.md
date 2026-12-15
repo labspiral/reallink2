@@ -20,6 +20,10 @@ Visual Studio에서 시작 프로젝트를 선택하세요. C와 C++은 `SpiralL
 
 데모를 빌드하고 런처의 설정에서 프로젝트 모음 경로를 `bin/<Debug|Release>/net9.0-windows/projects`로 지정하세요. `default` 프로젝트를 선택하고 **모듈 탐색**을 누릅니다.
 
+필요한 모듈을 선택하고 **저장**을 눌러 등록하세요. 실행 파일 위치는 목록에서 모듈을 선택한 뒤 **모듈 폴더 열기**로 확인할 수 있습니다.
+
+실행 중인 모듈도 아직 연결되지 않았을 수 있습니다. 연결 상태는 MQTT 열에서 확인하세요.
+
 <details>
 <summary>실행 파일은 어디에 있나요?</summary>
 
@@ -34,14 +38,14 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
   modules/OpcUaServerGatewayApp/OpcUaServerGatewayApp.exe
   modules/SecsGemGatewayApp/SecsGemGatewayApp.exe
   modules/CSharpConsoleApp/CSharpConsoleApp.exe
-  ui/CSharpWebApp/CSharpWebApp.exe
   modules/CSharpServiceApp/CSharpServiceApp.exe
   modules/VbApp/VbApp.exe
-  ui/WinFormsApp/WinFormsApp.exe
-  ui/WpfApp/WpfApp.exe
+  modules/CSharpWebApp/CSharpWebApp.exe
+  modules/WinFormsApp/WinFormsApp.exe
+  modules/WpfApp/WpfApp.exe
+  modules/MFCApp/x64/MFCApp.exe
   modules/CApp/x64/CApp.exe
   modules/CppApp/Win32/CppApp.exe
-  ui/MFCApp/x64/MFCApp.exe
   modules/PythonApp/x64/main.py
 ```
 
@@ -49,7 +53,7 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
 
 [CApp](demos/CApp/main.c) 또는 [CppApp](demos/CppApp/CppApp.cpp)부터 살펴보세요. 시작·중지·리셋 함수는 런처 가이드에서 비교할 수 있습니다. [모듈 수명 주기](LAUNCHER.koKR.md#native-modules)
 
-런처는 데모 프로젝트의 `modules/`와 `ui/`를 모두 탐색합니다. 실행 순서는 목록에서 정합니다. 프로세스가 실행 중이어도 연결 전일 수 있으므로 MQTT 열을 따로 확인하세요.
+런처는 등록한 모듈을 한 목록에서 관리합니다. 첫 열의 순번을 끌어 실행 순서를 정하세요.
 
 첫 열의 순번을 끌어 모듈의 실행 순서를 정하세요. 런처는 한 목록에서 활성화한 모듈을 위에서 아래로 시작하고 역순으로 중지합니다. 여러 항목을 선택해도 같은 순서를 따릅니다. 리셋과 디버깅에는 `ModuleHost` 연동이 필요합니다.
 
@@ -269,7 +273,7 @@ CApp, CppApp, CSharpConsoleApp의 실행 속도를 비교해 보세요. 각 앱�
 
 ## .NET 모듈 만들기
 
-.NET 9 SDK를 설치하고 Visual Studio 2022 17.12 이상에서 `reallink2.sln`을 엽니다. `reallink2.sln`의 .NET 예제는 NuGet.org에서 `SpiralLab.RealLink2`를 복원합니다. 게이트웨이는 [gateway](https://github.com/labspiral/reallink2/tree/main/gateway) 폴더에서 원하는 `.csproj`를 따로 여세요. `SpiralLab.RealLink2.Gateway`가 클라이언트 패키지도 함께 설치합니다. `Directory.Packages.props` · `1.*`
+.NET 9 SDK를 설치하고 Visual Studio 2022 17.12 이상에서 `reallink2.sln`을 엽니다. `reallink2.sln`의 .NET 예제는 NuGet.org에서 `SpiralLab.RealLink2`를 복원합니다. 게이트웨이는 [gateway](https://github.com/labspiral/reallink2/tree/main/gateway) 폴더에서 원하는 `.csproj`를 따로 여세요. `SpiralLab.RealLink2.Gateway`가 클라이언트 패키지도 함께 설치합니다. 각 `.csproj` 또는 `.vbproj`에서 출력 경로와 패키지 버전을 설정합니다. `Version="1.*"`은 RealLink2 1.x 중 최신 정식 버전을 선택합니다.
 
 데모 저장소 루트에서 다음 명령을 실행하면 NuGet 템플릿으로 나만의 `SensorApp` 프로젝트가 만들어집니다.
 

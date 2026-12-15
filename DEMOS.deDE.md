@@ -22,6 +22,10 @@ Nutzen Sie für die anonymen, unverschlüsselten TCP-Verbindungen ein isoliertes
 
 Erstellen Sie die Demos und wählen Sie `bin/<Debug|Release>/net9.0-windows/projects` als Projektstamm in den Launcher-Einstellungen. Öffnen Sie `default` und klicken Sie auf **Module erkennen**.
 
+Wählen Sie die gewünschten Module aus und klicken Sie auf **Speichern**. Um die ausführbare Datei zu finden, wählen Sie das Modul in der Liste aus und klicken Sie auf **Modulordner öffnen**.
+
+Prüfen Sie die Verbindung in der Spalte MQTT. Ein laufendes Programm kann noch offline sein.
+
 <details>
 <summary>Wo liegen die Programme?</summary>
 
@@ -36,14 +40,14 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
   modules/OpcUaServerGatewayApp/OpcUaServerGatewayApp.exe
   modules/SecsGemGatewayApp/SecsGemGatewayApp.exe
   modules/CSharpConsoleApp/CSharpConsoleApp.exe
-  ui/CSharpWebApp/CSharpWebApp.exe
   modules/CSharpServiceApp/CSharpServiceApp.exe
   modules/VbApp/VbApp.exe
-  ui/WinFormsApp/WinFormsApp.exe
-  ui/WpfApp/WpfApp.exe
+  modules/CSharpWebApp/CSharpWebApp.exe
+  modules/WinFormsApp/WinFormsApp.exe
+  modules/WpfApp/WpfApp.exe
+  modules/MFCApp/x64/MFCApp.exe
   modules/CApp/x64/CApp.exe
   modules/CppApp/Win32/CppApp.exe
-  ui/MFCApp/x64/MFCApp.exe
   modules/PythonApp/x64/main.py
 ```
 
@@ -51,7 +55,7 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
 
 Beginnen Sie mit [CApp](demos/CApp/main.c) oder [CppApp](demos/CppApp/CppApp.cpp). Die Launcher-Anleitung vergleicht die Funktionen für Start, Stopp und Zurücksetzen. [Lebenszyklus der Module](LAUNCHER.deDE.md#native-modules)
 
-Der Launcher durchsucht `modules/` und `ui/` im Demoprojekt. Die Liste bestimmt die Startreihenfolge. Prüfen Sie auch die MQTT-Spalte. Ein laufender Prozess kann noch offline sein.
+Der Launcher verwaltet alle registrierten Module in einer Liste. Ziehen Sie die Nummer in der ersten Spalte an die gewünschte Position, um die Startreihenfolge zu ändern.
 
 Ordnen Sie die Module in einer Liste durch Ziehen der ersten Spalte. Der Launcher startet aktive Einträge von oben nach unten und stoppt sie in umgekehrter Reihenfolge. Dies gilt auch bei Mehrfachauswahl. Reset und Debugging erfordern `ModuleHost`.
 
@@ -264,7 +268,7 @@ Senden Sie regelmäßige Messwerte mit `RETAIN=0`. Verwenden Sie `RETAIN=1` für
 
 ## Ein .NET-Modul erstellen
 
-Öffnen Sie `reallink2.sln` mit dem .NET 9 SDK in Visual Studio 2022 ab Version 17.12. Die .NET-Beispiele in `reallink2.sln` beziehen `SpiralLab.RealLink2` von NuGet.org. Öffnen Sie für ein Gateway die passende `.csproj` separat im [Ordner gateway](https://github.com/labspiral/reallink2/tree/main/gateway). `SpiralLab.RealLink2.Gateway` installiert auch das Clientpaket. `Directory.Packages.props` · `1.*`
+Öffnen Sie `reallink2.sln` mit dem .NET 9 SDK in Visual Studio 2022 ab Version 17.12. Die .NET-Beispiele in `reallink2.sln` beziehen `SpiralLab.RealLink2` von NuGet.org. Öffnen Sie für ein Gateway die passende `.csproj` separat im [Ordner gateway](https://github.com/labspiral/reallink2/tree/main/gateway). `SpiralLab.RealLink2.Gateway` installiert auch das Clientpaket. Jede `.csproj`- oder `.vbproj`-Datei legt Ausgabepfad und Paketversionen fest. `Version="1.*"` wählt die neueste stabile Version von RealLink2 1.x aus.
 
 Führen Sie im Stammverzeichnis des Demo-Repositorys diese Befehle aus, um mit der NuGet-Vorlage Ihr eigenes Projekt `SensorApp` anzulegen.
 

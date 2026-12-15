@@ -65,8 +65,6 @@ projects/
 ├── default/
 │   ├── modules/
 │   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
-│   ├── ui/
-│   │   └── WinFormsApp/WinFormsApp.exe
 │   ├── modules.json
 │   ├── mqtt.json
 │   ├── gateways/
@@ -75,7 +73,7 @@ projects/
     └── modules/
 ```
 
-Each project keeps its own list and start order in `modules.json`. Launcher scans both folders. A program with a **Connect** button can be running before it connects to MQTT.
+Each project keeps its own list and start order in `modules.json`. A program with a **Connect** button can be running before it connects to MQTT.
 
 [MCP — Check equipment with an AI assistant](MCP.md)
 

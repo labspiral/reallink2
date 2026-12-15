@@ -22,6 +22,10 @@ Use an isolated test network because the broker allows anonymous, unencrypted TC
 
 Build the demos. In Launcher settings, set the projects root to `bin/<Debug|Release>/net9.0-windows/projects`, select `default` and use **Detect modules**.
 
+Select the modules you want and click **Save**. To find an executable, select its entry and click **Open module folder**.
+
+Check the MQTT column for the connection status. A running program may still be offline.
+
 <details>
 <summary>Where are the programs?</summary>
 
@@ -36,14 +40,14 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
   modules/OpcUaServerGatewayApp/OpcUaServerGatewayApp.exe
   modules/SecsGemGatewayApp/SecsGemGatewayApp.exe
   modules/CSharpConsoleApp/CSharpConsoleApp.exe
-  ui/CSharpWebApp/CSharpWebApp.exe
   modules/CSharpServiceApp/CSharpServiceApp.exe
   modules/VbApp/VbApp.exe
-  ui/WinFormsApp/WinFormsApp.exe
-  ui/WpfApp/WpfApp.exe
+  modules/CSharpWebApp/CSharpWebApp.exe
+  modules/WinFormsApp/WinFormsApp.exe
+  modules/WpfApp/WpfApp.exe
+  modules/MFCApp/x64/MFCApp.exe
   modules/CApp/x64/CApp.exe
   modules/CppApp/Win32/CppApp.exe
-  ui/MFCApp/x64/MFCApp.exe
   modules/PythonApp/x64/main.py
 ```
 
@@ -51,7 +55,7 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
 
 Start with [CApp](demos/CApp/main.c) or [CppApp](demos/CppApp/CppApp.cpp). Compare the start, stop and reset hooks in the launcher guide. [Module lifecycle](LAUNCHER.md#native-modules)
 
-Launcher scans both `modules/` and `ui/` in the demo project. The position in the list sets the start order. Check the MQTT column separately, since a running process may still be offline.
+Launcher manages all registered modules in one list. Drag the first column to set the start order.
 
 Drag the first column to order modules in one list. Launcher starts enabled entries from top to bottom and stops them in reverse, even for a selection. Reset and debugging require `ModuleHost`.
 
@@ -263,7 +267,7 @@ Publish frequent samples with `RETAIN=0`. Use `RETAIN=1` for state that new subs
 
 ## Create a .NET module
 
-Open `reallink2.sln` with the .NET 9 SDK and Visual Studio 2022 (17.12 or later). The .NET demos in `reallink2.sln` restore `SpiralLab.RealLink2` from NuGet.org. For a gateway, open its `.csproj` separately in the [gateway folder](https://github.com/labspiral/reallink2/tree/main/gateway). `SpiralLab.RealLink2.Gateway` also installs the client package. `Directory.Packages.props` · `1.*`
+Open `reallink2.sln` with the .NET 9 SDK and Visual Studio 2022 (17.12 or later). The .NET demos in `reallink2.sln` restore `SpiralLab.RealLink2` from NuGet.org. For a gateway, open its `.csproj` separately in the [gateway folder](https://github.com/labspiral/reallink2/tree/main/gateway). `SpiralLab.RealLink2.Gateway` also installs the client package. Each `.csproj` or `.vbproj` sets its own output path and package versions. `Version="1.*"` selects the latest stable RealLink2 1.x release.
 
 Run these commands once in the demo repository to create your own `SensorApp` from the NuGet template.
 

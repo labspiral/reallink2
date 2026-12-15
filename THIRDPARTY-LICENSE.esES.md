@@ -19,7 +19,7 @@ En C basta con la cabecera pública y los archivos del SDK correspondientes.
 <details>
 <summary>Más información</summary>
 
-[Directory.Packages.props](Directory.Packages.props) define las versiones directas. Consulta `obj/project.assets.json` de cada biblioteca, servidor o ejemplo para ver las versiones resueltas por plataforma.
+La tabla incluye las dependencias de la biblioteca, el servidor y los ejemplos. Cada ejemplo indica sus dependencias directas en su archivo `.csproj` o `.vbproj`. Tras la restauración, consulte las versiones resueltas en `obj/<DemoFramework>/project.assets.json` dentro del proyecto.
 
 </details>
 
@@ -55,7 +55,6 @@ Incluye la carpeta `licenses` junto a la DLL.
 | cJSON | 1.7.19 | [MIT](https://github.com/DaveGamble/cJSON/blob/v1.7.19/LICENSE) |
 | [Pthreads4W](https://sourceforge.net/projects/pthreads4w/) | 3.0.0 | Apache-2.0 · `licenses/pthreads4w` (LICENSE, NOTICE, CONTRIBUTORS) |
 | SQLite (`SQLitePCLRaw.lib.e_sqlite3`) | 3.53.3 | [Dominio público](https://sqlite.org/copyright.html) |
-| Rockey4ND | Windows x64 | Biblioteca de licencia USB instalada solo con el bróker. |
 
 Al redistribuir, incluye las licencias originales, los avisos de derechos de autor y los de terceros aplicables.
 

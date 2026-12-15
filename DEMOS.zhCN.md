@@ -24,6 +24,10 @@ MFCApp 需要 v143 的 MFC 组件。
 
 生成示例后，在启动器设置中将项目根目录设为 `bin/<Debug|Release>/net9.0-windows/projects`，选择 `default` 并点击**检测模块**。
 
+勾选需要的模块并点击**保存**。要查看可执行文件的位置，请在列表中选中模块，然后点击**打开模块文件夹**。
+
+程序运行后也可能尚未连接，请查看 MQTT 列确认连接状态。
+
 <details>
 <summary>程序在哪里？</summary>
 
@@ -38,14 +42,14 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
   modules/OpcUaServerGatewayApp/OpcUaServerGatewayApp.exe
   modules/SecsGemGatewayApp/SecsGemGatewayApp.exe
   modules/CSharpConsoleApp/CSharpConsoleApp.exe
-  ui/CSharpWebApp/CSharpWebApp.exe
   modules/CSharpServiceApp/CSharpServiceApp.exe
   modules/VbApp/VbApp.exe
-  ui/WinFormsApp/WinFormsApp.exe
-  ui/WpfApp/WpfApp.exe
+  modules/CSharpWebApp/CSharpWebApp.exe
+  modules/WinFormsApp/WinFormsApp.exe
+  modules/WpfApp/WpfApp.exe
+  modules/MFCApp/x64/MFCApp.exe
   modules/CApp/x64/CApp.exe
   modules/CppApp/Win32/CppApp.exe
-  ui/MFCApp/x64/MFCApp.exe
   modules/PythonApp/x64/main.py
 ```
 
@@ -53,7 +57,7 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
 
 请先查看 [CApp](demos/CApp/main.c) 或 [CppApp](demos/CppApp/CppApp.cpp)。启动器指南列出了启动、停止和重置函数。 [模块生命周期](LAUNCHER.zhCN.md#native-modules)
 
-启动器同时扫描示例项目中的 `modules/` 和 `ui/`。列表决定启动顺序。程序运行后也可能尚未连接，请另看 MQTT 列。
+启动器在同一列表中管理已注册的模块。拖动第一列的序号即可调整启动顺序。
 
 拖动第一列，在同一列表中调整模块顺序。启动器从上到下启动已启用的模块，按相反顺序停止。多选时也遵循此顺序。重置和调试需要 `ModuleHost`。
 
@@ -264,7 +268,7 @@ dotnet run --project demos/VbApp -- --once
 
 ## 创建 .NET 模块
 
-安装 .NET 9 SDK 并使用 Visual Studio 2022 17.12 或更高版本打开 `reallink2.sln`。`reallink2.sln` 中的 .NET 示例从 NuGet.org 还原 `SpiralLab.RealLink2`。如需网关，请单独打开 [gateway 文件夹](https://github.com/labspiral/reallink2/tree/main/gateway)中对应的 `.csproj`。安装 `SpiralLab.RealLink2.Gateway` 时会自动安装客户端包。 `Directory.Packages.props` · `1.*`
+安装 .NET 9 SDK 并使用 Visual Studio 2022 17.12 或更高版本打开 `reallink2.sln`。`reallink2.sln` 中的 .NET 示例从 NuGet.org 还原 `SpiralLab.RealLink2`。如需网关，请单独打开 [gateway 文件夹](https://github.com/labspiral/reallink2/tree/main/gateway)中对应的 `.csproj`。安装 `SpiralLab.RealLink2.Gateway` 时会自动安装客户端包。 每个项目都在自己的 `.csproj` 或 `.vbproj` 中设置输出路径和包版本。`Version="1.*"` 会选择 RealLink2 1.x 的最新稳定版。
 
 在示例仓库根目录执行以下命令，即可用 NuGet 模板创建自己的 `SensorApp` 项目。
 

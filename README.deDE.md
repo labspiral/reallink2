@@ -64,8 +64,6 @@ projects/
 ├── default/
 │   ├── modules/
 │   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
-│   ├── ui/
-│   │   └── WinFormsApp/WinFormsApp.exe
 │   ├── modules.json
 │   ├── mqtt.json
 │   ├── gateways/
@@ -74,7 +72,7 @@ projects/
     └── modules/
 ```
 
-Jedes Projekt speichert seine Module und die Startreihenfolge in `modules.json`. Beide Ordner werden durchsucht. Bei manueller Verbindung klicken Sie nach dem Start auf **Verbinden**.
+Jedes Projekt speichert seine Module und die Startreihenfolge in `modules.json`. Bei manueller Verbindung klicken Sie nach dem Start auf **Verbinden**.
 
 [MCP — Anlagenzustand mit KI prüfen](MCP.deDE.md)
 

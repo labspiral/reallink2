@@ -87,9 +87,8 @@ projects/
       OpcUa/opcua.json      OpcUa/opcua.csv
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
-    ui/
-      WinFormsApp/WinFormsApp.exe
     modules/
+      WinFormsApp/WinFormsApp.exe
       CSharpConsoleApp/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
@@ -119,7 +118,7 @@ Di chuột lên phiên bản để xem mẫu CPU, số lõi vật lý, bộ xử
 
 Nhấp trái biểu tượng khay để mở cửa sổ. Nhấp phải để xem trạng thái, mở cài đặt, thư mục dự án hoặc xác nhận thoát.
 
-**Phát hiện mô-đun** liệt kê EXE và DLL mô-đun .NET chưa đăng ký trong `modules/` · `ui/`. Kiểm tra đường dẫn, chỉ chọn chương trình đáng tin cậy và đặt ID riêng. Sau khi lưu, hãy khởi động riêng. [Mẫu](DEMOS.viVN.md#module-template)
+**Phát hiện mô-đun** liệt kê EXE và DLL mô-đun .NET chưa đăng ký trong thư mục `modules/` của dự án đã chọn. Kiểm tra đường dẫn, chỉ chọn chương trình đáng tin cậy và đặt ID riêng. Sau khi lưu, hãy khởi động riêng. [Mẫu](DEMOS.viVN.md#module-template)
 
 Bạn có thể chọn trong khi quét.
 
@@ -127,7 +126,7 @@ Chọn hoặc bỏ chọn tất cả cũng áp dụng cho kết quả mới.
 
 Hủy sẽ dừng quét mà không đăng ký.
 
-Launcher tự nhận diện các lệnh có thể dùng. Nếu có cả hai bản, hãy chọn x64 hoặc x86 trên cùng một dòng. Mặc định là x64. Chọn tất cả cũng chỉ đăng ký một bản cho mỗi mô-đun.
+Launcher tự nhận diện các lệnh được hỗ trợ. Mỗi thư mục ngay dưới `modules/` có một dòng. Ví dụ, nếu `Camera/` chứa `Debug/Camera.exe` và `Release/Sensor.dll`, hãy chọn một đường dẫn trên dòng đó. **Chọn tất cả** cũng chỉ đăng ký một tệp cho mỗi thư mục. Để chạy cả hai chương trình, hãy đặt chúng vào hai thư mục riêng ngay dưới `modules/`.
 
 Nếu khi khởi động thiết bị có thông báo về địa chỉ broker cục bộ, hãy kiểm tra broker tại đó rồi thử lại. Launcher kiểm tra cấu hình kết nối thực tế của từng mô-đun.
 
@@ -387,7 +386,7 @@ PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.viVN.md) · [Siemens S7](GATE
 
 ### Vòng đời mô-đun
 
-Launcher quét cả `modules/` và `ui/` của dự án mẫu. Danh sách quyết định thứ tự chạy. Xem riêng cột MQTT vì tiến trình đang chạy vẫn có thể chưa kết nối.
+Launcher quản lý các mô-đun đã đăng ký trong một danh sách. Kéo số thứ tự ở cột đầu tiên để thay đổi thứ tự khởi động.
 
 Với ứng dụng .NET không có cửa sổ, truyền `client.ShutdownRequested` cho máy chủ web. Launcher yêu cầu ứng dụng máy tính đóng cửa sổ.
 

@@ -85,9 +85,8 @@ projects/
       OpcUa/opcua.json      OpcUa/opcua.csv
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
-    ui/
-      WinFormsApp/WinFormsApp.exe
     modules/
+      WinFormsApp/WinFormsApp.exe
       CSharpConsoleApp/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
@@ -117,7 +116,7 @@ Hover over the version to check the CPU model, physical cores, logical processor
 
 Left-click the tray icon to restore the window. Right-click for live status, settings, the project folder or confirmed exit.
 
-**Detect modules** lists unregistered EXEs and .NET module DLLs under `modules/` · `ui/`. Check the paths, select trusted programs and edit their unique IDs. Saving does not start them. See [the starter](DEMOS.md#module-template).
+**Detect modules** lists unregistered EXEs and .NET module DLLs in the selected project’s `modules/` folder. Check the paths, select trusted programs and edit their unique IDs. Saving does not start them. See [the starter](DEMOS.md#module-template).
 
 Results appear as the scan runs.
 
@@ -125,7 +124,7 @@ Select all also applies to later results.
 
 Cancel closes the scan without registering anything.
 
-Launcher detects commands automatically. When both builds are present, one row lets you pick x64 or x86. The default is x64. Select all keeps one build per module.
+Launcher detects the supported commands automatically. Each folder directly under `modules/` gets one row. For example, if `Camera/` contains `Debug/Camera.exe` and `Release/Sensor.dll`, choose one path in that row. **Select all** also registers just one file per folder. To run both programs, put them in separate folders under `modules/`.
 
 If Equipment Start reports a local broker address, check that the broker is running at that address and retry. The check uses the module’s effective connection settings.
 
@@ -387,7 +386,7 @@ PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.md) · [Siemens S7](GATEWAY_S
 
 ### Module lifecycle
 
-Launcher scans both `modules/` and `ui/` in the demo project. The position in the list sets the start order. Check the MQTT column separately, since a running process may still be offline.
+Launcher manages all registered modules in one list. Drag the first column to set the start order.
 
 For a windowless .NET app pass `client.ShutdownRequested` to the web host. Launcher requests a normal window close for desktop apps.
 

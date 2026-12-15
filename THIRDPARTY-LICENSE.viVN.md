@@ -13,7 +13,7 @@ Dưới đây là các công cụ RealLink2 sử dụng. Tìm tên công cụ r�
 <details>
 <summary>Xem chi tiết</summary>
 
-[Directory.Packages.props](Directory.Packages.props) liệt kê phiên bản tham chiếu trực tiếp. Xem `obj/project.assets.json` của thư viện, máy chủ hoặc ví dụ để biết phiên bản thực tế theo từng nền tảng .NET.
+Bảng này liệt kê các gói phụ thuộc của thư viện, máy chủ và ví dụ. Mỗi ví dụ khai báo các gói tham chiếu trực tiếp trong tệp `.csproj` hoặc `.vbproj`. Sau khi khôi phục, hãy xem phiên bản thực tế trong `obj/<DemoFramework>/project.assets.json` của dự án.
 
 </details>
 
@@ -45,7 +45,6 @@ DLL gốc dùng MQTT qua TCP và được biên dịch từ mã nguồn đi kèm
 | cJSON | 1.7.19 | [MIT](https://github.com/DaveGamble/cJSON/blob/v1.7.19/LICENSE) |
 | [Pthreads4W](https://sourceforge.net/projects/pthreads4w/) | 3.0.0 | Apache-2.0 · `licenses/pthreads4w` (LICENSE, NOTICE, CONTRIBUTORS) |
 | SQLite (`SQLitePCLRaw.lib.e_sqlite3`) | 3.53.3 | [Phạm vi công cộng](https://sqlite.org/copyright.html) |
-| Rockey4ND | Windows x64 | Thư viện kiểm tra khóa USB chỉ cài cùng broker. |
 
 Khi phân phối lại, đính kèm bản gốc giấy phép, thông báo bản quyền và các thông báo bên thứ ba áp dụng cho từng thành phần. Với `Newtonsoft.Json.Schema`, xem điều khoản AGPL hoặc thương mại trong `LICENSE.md` của gói.
 

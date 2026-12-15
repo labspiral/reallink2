@@ -64,8 +64,6 @@ projects/
 ├── default/
 │   ├── modules/
 │   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
-│   ├── ui/
-│   │   └── WinFormsApp/WinFormsApp.exe
 │   ├── modules.json
 │   ├── mqtt.json
 │   ├── gateways/
@@ -74,7 +72,7 @@ projects/
     └── modules/
 ```
 
-Mỗi dự án lưu danh sách mô-đun và thứ tự khởi động trong `modules.json`. Launcher quét cả hai thư mục. Với ứng dụng kết nối thủ công, nhấn **Kết nối** sau khi khởi động để kết nối MQTT.
+Mỗi dự án lưu danh sách mô-đun và thứ tự khởi động trong `modules.json`. Với ứng dụng kết nối thủ công, nhấn **Kết nối** sau khi khởi động để kết nối MQTT.
 
 [MCP — Kiểm tra thiết bị bằng AI](MCP.viVN.md)
 

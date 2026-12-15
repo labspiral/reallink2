@@ -19,7 +19,7 @@ C アプリには公開ヘッダーと対象環境の SDK ファイルを用意�
 <details>
 <summary>詳しく見る</summary>
 
-ライブラリ、サーバー、デモの直接参照は [Directory.Packages.props](Directory.Packages.props)、対象フレームワークごとの解決結果は各プロジェクトの `obj/project.assets.json` で確認できます。
+以下の一覧はライブラリ、サーバー、サンプルの依存関係を示します。各サンプルが直接参照するパッケージは `.csproj` または `.vbproj` に記載されています。復元後のバージョンはプロジェクト内の `obj/<DemoFramework>/project.assets.json` で確認できます。
 
 </details>
 
@@ -55,7 +55,6 @@ C アプリには公開ヘッダーと対象環境の SDK ファイルを用意�
 | cJSON | 1.7.19 | [MIT](https://github.com/DaveGamble/cJSON/blob/v1.7.19/LICENSE) |
 | [Pthreads4W](https://sourceforge.net/projects/pthreads4w/) | 3.0.0 | Apache-2.0 · `licenses/pthreads4w` (LICENSE, NOTICE, CONTRIBUTORS) |
 | SQLite (`SQLitePCLRaw.lib.e_sqlite3`) | 3.53.3 | [パブリックドメイン](https://sqlite.org/copyright.html) |
-| Rockey4ND | Windows x64 | ブローカーにのみ同梱される USB ライセンス確認用ライブラリ。 |
 
 再配布するコンポーネントのライセンス原文、著作権表示、必要な第三者通知を同梱してください。
 

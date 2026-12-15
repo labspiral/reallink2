@@ -38,7 +38,7 @@ If you already have a valid SpiralLab.Sirius3 license key, you can use RealLink2
 
 [Full broker license agreement](LICENSE.md)
 
-Only the broker checks the USB license key. Setup installs `Rockey4ND_X64.dll` next to the server. With a valid key the broker runs without a time limit. Without a key, a dialog announces the 30-minute evaluation. The status bar shows the remaining time. Changing projects or restarting the listener does not reset the timer. When time runs out, the broker stops communication, shows a warning and exits within 10 seconds, even in the tray.
+Only the broker checks the USB license key. With a valid key the broker runs without a time limit. Without a key, a dialog announces the 30-minute evaluation. The status bar shows the remaining time. Changing projects or restarting the listener does not reset the timer. When time runs out, the broker stops communication, shows a warning and exits within 10 seconds, even in the tray.
 
 ## Try it without writing code
 

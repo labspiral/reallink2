@@ -24,6 +24,10 @@ MFCApp には v143 用 MFC が必要です。
 
 デモをビルドし、ランチャーの設定でプロジェクトのルートを `bin/<Debug|Release>/net9.0-windows/projects` に指定します。`default` を選んで**モジュール検出**します。
 
+必要なモジュールを選んで **保存** を押します。実行ファイルの場所は、一覧でモジュールを選び、**モジュールのフォルダーを開く** を押すと確認できます。
+
+実行中でも未接続の場合があります。接続状態は MQTT 列で確認してください。
+
 <details>
 <summary>実行ファイルはどこですか？</summary>
 
@@ -38,14 +42,14 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
   modules/OpcUaServerGatewayApp/OpcUaServerGatewayApp.exe
   modules/SecsGemGatewayApp/SecsGemGatewayApp.exe
   modules/CSharpConsoleApp/CSharpConsoleApp.exe
-  ui/CSharpWebApp/CSharpWebApp.exe
   modules/CSharpServiceApp/CSharpServiceApp.exe
   modules/VbApp/VbApp.exe
-  ui/WinFormsApp/WinFormsApp.exe
-  ui/WpfApp/WpfApp.exe
+  modules/CSharpWebApp/CSharpWebApp.exe
+  modules/WinFormsApp/WinFormsApp.exe
+  modules/WpfApp/WpfApp.exe
+  modules/MFCApp/x64/MFCApp.exe
   modules/CApp/x64/CApp.exe
   modules/CppApp/Win32/CppApp.exe
-  ui/MFCApp/x64/MFCApp.exe
   modules/PythonApp/x64/main.py
 ```
 
@@ -53,7 +57,7 @@ bin/<Debug|Release>/net9.0-windows/projects/default/
 
 まず [CApp](demos/CApp/main.c) または [CppApp](demos/CppApp/CppApp.cpp) をご覧ください。開始、停止、リセットの関数はランチャーガイドで比較できます。 [モジュールのライフサイクル](LAUNCHER.jaJP.md#native-modules)
 
-ランチャーはデモの `modules/` と `ui/` を両方検索します。起動順は一覧で決まります。実行中でも未接続の場合があるため MQTT 列も確認します。
+登録したモジュールは一つの一覧で管理します。先頭列をドラッグして起動順を変更できます。
 
 一覧の先頭列をドラッグしてモジュールの順序を決めます。有効な項目を上から順に起動し、逆順に停止します。複数選択でも同じ順序です。リセットとデバッグには `ModuleHost` が必要です。
 
@@ -284,7 +288,7 @@ dotnet run --project demos/VbApp -- --once
 
 ## .NET モジュールの作成
 
-.NET 9 SDK と Visual Studio 2022 17.12 以降で `reallink2.sln` を開きます。`reallink2.sln` の .NET サンプルは NuGet.org から `SpiralLab.RealLink2` を復元します。ゲートウェイを使う場合は [gateway フォルダー](https://github.com/labspiral/reallink2/tree/main/gateway)で対象の `.csproj` を個別に開きます。`SpiralLab.RealLink2.Gateway` と一緒にクライアントもインストールされます。 `Directory.Packages.props` · `1.*`
+.NET 9 SDK と Visual Studio 2022 17.12 以降で `reallink2.sln` を開きます。`reallink2.sln` の .NET サンプルは NuGet.org から `SpiralLab.RealLink2` を復元します。ゲートウェイを使う場合は [gateway フォルダー](https://github.com/labspiral/reallink2/tree/main/gateway)で対象の `.csproj` を個別に開きます。`SpiralLab.RealLink2.Gateway` と一緒にクライアントもインストールされます。 出力先とパッケージのバージョンは各 `.csproj` または `.vbproj` で設定します。`Version="1.*"` は RealLink2 1.x の最新の安定版を選びます。
 
 デモリポジトリのルートで次のコマンドを実行し、NuGet テンプレートから自分の `SensorApp` を作成します。
 

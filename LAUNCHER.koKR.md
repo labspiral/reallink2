@@ -85,9 +85,8 @@ projects/
       OpcUa/opcua.json      OpcUa/opcua.csv
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
-    ui/
-      WinFormsApp/WinFormsApp.exe
     modules/
+      WinFormsApp/WinFormsApp.exe
       CSharpConsoleApp/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
@@ -115,7 +114,7 @@ projects/
 
 트레이 아이콘을 왼쪽 클릭하면 창이 열립니다. 오른쪽 클릭하면 현재 상태를 확인하고 설정·프로젝트 폴더 열기·종료 확인을 선택할 수 있습니다.
 
-**모듈 탐색**에서 `modules/` · `ui/` 아래 미등록 EXE와 .NET 모듈 DLL의 경로를 확인하고 신뢰할 프로그램만 선택해 고유 ID를 지정하세요. 저장한 뒤 별도로 시작합니다. [첫 모듈 만들기](DEMOS.koKR.md#module-template)
+**모듈 탐색**을 누르면 선택한 프로젝트의 `modules/` 폴더에서 아직 등록하지 않은 EXE와 .NET 모듈 DLL이 표시됩니다. 경로를 확인한 뒤 신뢰할 프로그램만 선택하고 고유 ID를 지정하세요. 저장한 뒤 별도로 시작합니다. [첫 모듈 만들기](DEMOS.koKR.md#module-template)
 
 탐색 중에도 항목을 선택할 수 있습니다.
 
@@ -123,7 +122,7 @@ projects/
 
 취소하면 등록 없이 탐색을 중단합니다.
 
-런처가 지원하는 명령을 자동으로 확인합니다. 같은 모듈의 32비트와 64비트 버전이 있으면 한 행에서 x86 또는 x64를 고릅니다. 기본값은 x64이며 전체 선택을 눌러도 모듈당 하나만 등록됩니다.
+런처는 각 프로그램이 지원하는 명령을 자동으로 확인합니다. `modules/` 바로 아래의 폴더마다 한 행이 표시됩니다. 예를 들어 `Camera/` 안에 `Debug/Camera.exe`와 `Release/Sensor.dll`이 있으면 같은 행에서 경로 하나를 고르세요. **전체 선택**을 눌러도 폴더당 파일 하나만 등록됩니다. 두 프로그램을 모두 실행하려면 `modules/` 아래에 각각 별도 폴더를 만드세요.
 
 장비 시작 시 모듈 ID와 로컬 브로커 주소가 표시되면 해당 주소에서 브로커가 실행 중인지 확인하고 다시 시작하세요. 모듈별로 실제 적용되는 접속 설정을 확인합니다.
 
@@ -369,7 +368,7 @@ PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.koKR.md) · [Siemens S7](GATE
 
 ### 모듈 수명 주기
 
-런처는 데모 프로젝트의 `modules/`와 `ui/`를 모두 탐색합니다. 실행 순서는 목록에서 정합니다. 프로세스가 실행 중이어도 연결 전일 수 있으므로 MQTT 열을 따로 확인하세요.
+런처는 등록한 모듈을 한 목록에서 관리합니다. 첫 열의 순번을 끌어 실행 순서를 정하세요.
 
 창이 없는 .NET 앱은 웹 호스트에 `client.ShutdownRequested`를 전달하세요. 데스크톱 앱에는 런처가 창 닫기를 요청합니다.
 

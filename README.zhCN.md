@@ -64,8 +64,6 @@ projects/
 ├── default/
 │   ├── modules/
 │   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
-│   ├── ui/
-│   │   └── WinFormsApp/WinFormsApp.exe
 │   ├── modules.json
 │   ├── mqtt.json
 │   ├── gateways/
@@ -74,7 +72,7 @@ projects/
     └── modules/
 ```
 
-每个项目的 `modules.json` 保存模块列表和启动顺序。Launcher 同时扫描两个目录。手动连接的应用启动后，点击 **连接** 才会连接 MQTT。
+每个项目的 `modules.json` 保存模块列表和启动顺序。手动连接的应用启动后，点击 **连接** 才会连接 MQTT。
 
 [MCP — 使用 AI 检查设备状态](MCP.zhCN.md)
 

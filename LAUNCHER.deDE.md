@@ -87,9 +87,8 @@ projects/
       OpcUa/opcua.json      OpcUa/opcua.csv
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
-    ui/
-      WinFormsApp/WinFormsApp.exe
     modules/
+      WinFormsApp/WinFormsApp.exe
       CSharpConsoleApp/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
@@ -119,7 +118,7 @@ Zeigen Sie auf die Versionsnummer, um CPU-Modell, physische Kerne, logische Proz
 
 Linksklick auf das Infobereichssymbol öffnet das Fenster. Rechtsklick zeigt Status, Einstellungen, Projektordner und Beenden mit Rückfrage.
 
-**Module erkennen** zeigt nicht registrierte EXE-Dateien und .NET-Modul-DLLs unter `modules/` · `ui/`.
+**Module erkennen** zeigt nicht registrierte EXE-Dateien und .NET-Modul-DLLs im Ordner `modules/` des ausgewählten Projekts.
 
 Prüfen Sie die Pfade, wählen Sie vertrauenswürdige Programme und vergeben Sie eindeutige IDs.
 
@@ -131,7 +130,7 @@ Die Gesamtauswahl gilt auch für spätere Treffer.
 
 Abbrechen beendet die Suche ohne Registrierung.
 
-Launcher erkennt die unterstützten Befehle automatisch. Liegen beide Varianten vor, wählen Sie in einer Zeile x64 oder x86. Standard ist x64. Auch bei Gesamtauswahl wird nur eine Variante registriert.
+Der Launcher erkennt die unterstützten Befehle automatisch. Jeder Ordner direkt unter `modules/` erhält eine Zeile. Enthält `Camera/` etwa `Debug/Camera.exe` und `Release/Sensor.dll`, wählen Sie in dieser Zeile einen Pfad. Auch **Alle auswählen** registriert nur eine Datei pro Ordner. Um beide Programme zu starten, legen Sie sie in getrennten Ordnern direkt unter `modules/` ab.
 
 Erscheint beim Anlagenstart eine lokale Adresse, prüfen Sie, ob der Broker dort läuft, und starten Sie erneut. Maßgeblich sind die Verbindungseinstellungen des jeweiligen Moduls.
 
@@ -399,7 +398,7 @@ PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.deDE.md) · [Siemens S7](GATE
 
 ### Lebenszyklus der Module
 
-Der Launcher durchsucht `modules/` und `ui/` im Demoprojekt. Die Liste bestimmt die Startreihenfolge. Prüfen Sie auch die MQTT-Spalte. Ein laufender Prozess kann noch offline sein.
+Der Launcher verwaltet alle registrierten Module in einer Liste. Ziehen Sie die Nummer in der ersten Spalte an die gewünschte Position, um die Startreihenfolge zu ändern.
 
 Übergeben Sie `client.ShutdownRequested` bei fensterlosen .NET-Anwendungen an den Webhost. Bei Desktopanwendungen fordert Launcher das Schließen des Fensters an.
 

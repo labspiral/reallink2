@@ -38,7 +38,7 @@ Si ya tienes una llave de licencia válida de SpiralLab.Sirius3, puedes usar el 
 
 [Acuerdo de licencia completo del bróker](LICENSE.esES.md)
 
-Solo el bróker comprueba la llave USB. El instalador coloca `Rockey4ND_X64.dll` junto al ejecutable del servidor. Una llave válida permite usarlo sin límite de tiempo. Sin la llave, un aviso indica que se inicia la evaluación de 30 minutos. La barra de estado muestra el tiempo restante. Cambiar de proyecto o reiniciar la escucha no reinicia el contador. Al terminar, el bróker interrumpe la comunicación, muestra un aviso y se cierra automáticamente a los 10 segundos, incluso en la bandeja del sistema.
+Solo el bróker comprueba la llave USB. Una llave válida permite usarlo sin límite de tiempo. Sin la llave, un aviso indica que se inicia la evaluación de 30 minutos. La barra de estado muestra el tiempo restante. Cambiar de proyecto o reiniciar la escucha no reinicia el contador. Al terminar, el bróker interrumpe la comunicación, muestra un aviso y se cierra automáticamente a los 10 segundos, incluso en la bandeja del sistema.
 
 ## Prueba sin escribir código
 

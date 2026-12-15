@@ -65,8 +65,6 @@ projects/
 ├── default/
 │   ├── modules/
 │   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
-│   ├── ui/
-│   │   └── WinFormsApp/WinFormsApp.exe
 │   ├── modules.json
 │   ├── mqtt.json
 │   ├── gateways/
@@ -75,7 +73,7 @@ projects/
     └── modules/
 ```
 
-모듈 목록과 실행 순서는 프로젝트마다 `modules.json`에 저장됩니다. 런처는 `modules/`와 `ui/`를 함께 탐색합니다. **연결** 버튼이 있는 앱은 실행 중에도 버튼을 누르기 전까지 MQTT 미연결로 표시될 수 있습니다.
+모듈 목록과 실행 순서는 프로젝트마다 `modules.json`에 저장됩니다. **연결** 버튼이 있는 앱은 실행 중에도 버튼을 누르기 전까지 MQTT 미연결로 표시될 수 있습니다.
 
 [MCP — AI로 장비 상태 확인하기](MCP.koKR.md)
 

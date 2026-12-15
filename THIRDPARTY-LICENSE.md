@@ -13,7 +13,7 @@ RealLink2 uses the tools listed below. Find a tool by name and follow its link t
 <details>
 <summary>More details</summary>
 
-The [central package manifest](Directory.Packages.props) records direct versions. Each project's `obj/project.assets.json` records the package versions resolved for its target framework. This inventory covers the library, server, and demo projects.
+This inventory covers the library, server and demos. Each demo lists its direct dependencies in its `.csproj` or `.vbproj`. After restore, check `obj/<DemoFramework>/project.assets.json` in the project folder for the exact versions.
 
 </details>
 
@@ -51,7 +51,6 @@ Include the `licenses` directory generated beside the DLL when redistributing it
 | cJSON | 1.7.19 | MIT. [cJSON license](https://github.com/DaveGamble/cJSON/blob/v1.7.19/LICENSE) |
 | Pthreads4W | 3.0.0 | Apache-2.0. See `licenses/pthreads4w` for LICENSE, NOTICE and CONTRIBUTORS. [Pthreads4W project](https://sourceforge.net/projects/pthreads4w/) |
 | SQLite (`SQLitePCLRaw.lib.e_sqlite3`) | 3.53.3 | Public domain. [SQLite copyright](https://sqlite.org/copyright.html) |
-| Rockey4ND | Windows x64 | USB license runtime installed with the broker only. |
 
 When redistributing build output, include the original license texts, copyright notices, and applicable third-party notices for the components in that output.
 
