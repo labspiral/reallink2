@@ -50,7 +50,7 @@ RealLink2 런처(`SpiralLab.RealLink2.Launcher`)는 장비의 각 기능을 맡�
 
 1. RealLink2 브로커를 시작하고 런처에서 프로젝트를 선택하거나 새로 만드세요. 런처를 다시 열면 마지막 프로젝트만 복원되며 모듈은 자동으로 시작하지 않습니다. 서버와 런처의 프로젝트 이름은 달라도 됩니다.
 2. 표준 통신은 **게이트웨이**에서 종류를 선택하고 MQTT와 장치 접속 정보를 저장하세요. **토픽 매핑**에서 예제 행을 검토한 뒤 실행하세요. 각 게이트웨이는 자체 MQTT 연결과 JSON·CSV 한 쌍을 사용합니다. 변경한 모듈만 재시작하면 됩니다. 실행 상태와 MQTT 연결 표시는 장치 통신 성공을 보장하지 않습니다. 수신 데이터의 품질과 시각을 함께 확인하세요.
-3. **모듈 추가**에서 고유 ID와 EXE 또는 .NET DLL을 지정하세요. `modules/CSharpConsoleApp/CSharpConsoleApp.exe`처럼 선택한 프로젝트 루트 기준으로 경로를 입력할 수 있습니다. 프로젝트 안의 파일은 폴더명과 ID가 달라도 그 위치에서 실행합니다. 외부 파일을 선택하면 게시 폴더 전체를 `modules/<ID>/`로 복사하므로 신뢰할 수 있는 전용 폴더를 사용하세요. 목록에서 삭제해도 파일은 남습니다. 파일 교체 전에 모듈을 중지하세요.
+3. **모듈 추가**에서 고유 ID와 EXE 또는 .NET DLL을 지정하세요. `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe`처럼 선택한 프로젝트 루트 기준으로 경로를 입력할 수 있습니다. 프로젝트 안의 파일은 폴더명과 ID가 달라도 그 위치에서 실행합니다. 외부 파일을 선택하면 게시 폴더 전체를 `modules/<ID>/`로 복사하므로 신뢰할 수 있는 전용 폴더를 사용하세요. 목록에서 삭제해도 파일은 남습니다. 파일 교체 전에 모듈을 중지하세요.
 4. 첫 열의 순번을 끌어 모듈의 실행 순서를 정하세요. 런처는 한 목록에서 활성화한 모듈을 위에서 아래로 시작하고 역순으로 중지합니다. 여러 항목을 선택해도 같은 순서를 따릅니다. 리셋과 디버깅에는 `ModuleHost` 연동이 필요합니다.
 
    Ctrl 또는 Shift를 누른 채 여러 행을 선택하세요. 하단 버튼은 선택한 모듈만 시작·중지·리셋·재시작합니다. 시작은 등록 순서로, 중지와 리셋은 역순으로 진행합니다. 일부 모듈이 실패해도 나머지를 처리하고 실패한 모듈과 원인을 표시합니다. 순서를 바꾸려면 한 행의 순번을 드래그하세요.
@@ -86,8 +86,8 @@ projects/
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
     modules/
-      WinFormsApp/WinFormsApp.exe
-      CSharpConsoleApp/CSharpConsoleApp.exe
+      WinFormsApp/net9.0-windows/WinFormsApp.exe
+      CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
 ```

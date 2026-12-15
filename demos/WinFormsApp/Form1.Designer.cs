@@ -28,6 +28,8 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
+            this.refreshTimer = new System.Windows.Forms.Timer(this.components);
             this.btnConnect = new System.Windows.Forms.Button();
             this.btnDisconnect = new System.Windows.Forms.Button();
             this.btnPublish = new System.Windows.Forms.Button();
@@ -44,6 +46,11 @@
             this.logSplit.SuspendLayout();
             this.SuspendLayout();
             //
+            // refreshTimer
+            //
+            this.refreshTimer.Interval = 100;
+            this.refreshTimer.Tick += new System.EventHandler(this.RefreshMessages);
+            //
             // btnConnect
             //
             this.btnConnect.Location = new System.Drawing.Point(12, 12);
@@ -52,6 +59,7 @@
             this.btnConnect.TabIndex = 0;
             this.btnConnect.Text = "Connect";
             this.btnConnect.UseVisualStyleBackColor = true;
+            this.btnConnect.Click += new System.EventHandler(this.ConnectClicked);
             //
             // btnDisconnect
             //
@@ -62,6 +70,7 @@
             this.btnDisconnect.TabIndex = 1;
             this.btnDisconnect.Text = "Disconnect";
             this.btnDisconnect.UseVisualStyleBackColor = true;
+            this.btnDisconnect.Click += new System.EventHandler(this.DisconnectClicked);
             //
             // btnPublish
             //
@@ -72,6 +81,7 @@
             this.btnPublish.TabIndex = 2;
             this.btnPublish.Text = "Write value";
             this.btnPublish.UseVisualStyleBackColor = true;
+            this.btnPublish.Click += new System.EventHandler(this.PublishClicked);
             //
             // btnReadValue
             //
@@ -81,6 +91,7 @@
             this.btnReadValue.TabIndex = 3;
             this.btnReadValue.Text = "Read value";
             this.btnReadValue.UseVisualStyleBackColor = true;
+            this.btnReadValue.Click += new System.EventHandler(this.ReadClicked);
             //
             // listBox1
             //
@@ -92,6 +103,7 @@
             this.listBox1.ItemHeight = 15;
             this.listBox1.Name = "listBox1";
             this.listBox1.TabIndex = 0;
+            this.listBox1.SelectedIndexChanged += new System.EventHandler(this.ShowSelectedMessage);
             //
             // btnPublishResponse
             //
@@ -102,6 +114,7 @@
             this.btnPublishResponse.TabIndex = 4;
             this.btnPublishResponse.Text = "Request WPF";
             this.btnPublishResponse.UseVisualStyleBackColor = true;
+            this.btnPublishResponse.Click += new System.EventHandler(this.RequestClicked);
             //
             // logSplit
             //
@@ -122,6 +135,7 @@
             //
             // logLabel
             //
+            this.logLabel.Name = "logLabel";
             this.logLabel.Dock = System.Windows.Forms.DockStyle.Top;
             this.logLabel.Height = 24;
             this.logLabel.Text = "Message log";
@@ -129,6 +143,7 @@
             //
             // payloadLabel
             //
+            this.payloadLabel.Name = "payloadLabel";
             this.payloadLabel.Dock = System.Windows.Forms.DockStyle.Top;
             this.payloadLabel.Height = 24;
             this.payloadLabel.Text = "Selected message";
@@ -172,6 +187,7 @@
 
         #endregion
 
+        private System.Windows.Forms.Timer refreshTimer;
         private System.Windows.Forms.Button btnConnect;
         private System.Windows.Forms.Button btnDisconnect;
         private System.Windows.Forms.Button btnPublish;

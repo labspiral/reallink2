@@ -48,7 +48,7 @@ Trạng thái mô-đun và kết nối MQTT hiển thị riêng. Sau khi **Đặ
 
 1. Khởi động broker RealLink2. Chọn dự án trong Launcher hoặc nhấn **Tạo mới**. Lần sau, ứng dụng chọn lại dự án gần nhất và chờ bạn khởi động mô-đun. Hai ứng dụng có thể dùng tên dự án khác nhau.
 2. Trong **Gateway**, chọn giao thức, lưu thông tin kết nối MQTT và thiết bị rồi kiểm tra các dòng mẫu trong **Ánh xạ chủ đề**. Mỗi gateway có kết nối MQTT và cặp tệp JSON, CSV riêng. Sau khi chỉnh sửa chỉ cần khởi động lại mô-đun liên quan. Kiểm tra chất lượng và dấu thời gian của dữ liệu để biết thiết bị có đang liên lạc hay không.
-3. Trong **Thêm mô-đun**, nhập ID duy nhất và đường dẫn tính từ thư mục gốc của dự án đã chọn, chẳng hạn `modules/CSharpConsoleApp/CSharpConsoleApp.exe`. EXE / .NET DLL trong dự án chạy tại chỗ dù tên thư mục khác ID. Nếu chọn EXE / .NET DLL bên ngoài, toàn bộ thư mục phát hành được sao chép vào `modules/<ID>/`. Hãy dùng thư mục riêng đáng tin cậy. Xóa mục vẫn giữ lại các tệp. Dừng mô-đun trước khi thay tệp.
+3. Trong **Thêm mô-đun**, nhập ID duy nhất và đường dẫn tính từ thư mục gốc của dự án đã chọn, chẳng hạn `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe`. EXE / .NET DLL trong dự án chạy tại chỗ dù tên thư mục khác ID. Nếu chọn EXE / .NET DLL bên ngoài, toàn bộ thư mục phát hành được sao chép vào `modules/<ID>/`. Hãy dùng thư mục riêng đáng tin cậy. Xóa mục vẫn giữ lại các tệp. Dừng mô-đun trước khi thay tệp.
 4. Kéo cột đầu tiên để sắp xếp mô-đun trong một danh sách. Launcher khởi động các mục đã bật từ trên xuống và dừng theo thứ tự ngược lại, kể cả khi chọn nhiều mục. Đặt lại và gỡ lỗi cần `ModuleHost`.
 
    Dùng Ctrl hoặc Shift để chọn nhiều hàng. Các nút bên dưới chỉ khởi động, dừng, đặt lại hoặc khởi động lại các mô-đun đã chọn. Thứ tự khởi động theo dự án, còn dừng và đặt lại theo thứ tự ngược. Nếu có lỗi, hệ thống báo tên mô-đun và tiếp tục xử lý các mô-đun còn lại. Kéo số thứ tự để di chuyển một hàng.
@@ -88,8 +88,8 @@ projects/
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
     modules/
-      WinFormsApp/WinFormsApp.exe
-      CSharpConsoleApp/CSharpConsoleApp.exe
+      WinFormsApp/net9.0-windows/WinFormsApp.exe
+      CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
 ```

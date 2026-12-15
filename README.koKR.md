@@ -64,7 +64,7 @@ flowchart LR
 projects/
 ├── default/
 │   ├── modules/
-│   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
+│   │   └── CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
 │   ├── modules.json
 │   ├── mqtt.json
 │   ├── gateways/
@@ -254,16 +254,16 @@ sequenceDiagram
 | .NET Framework 4.8.1 이상 | Windows, WinForms·WPF 지원 |
 | .NET 8·9·10 | Windows·Linux, WinForms·WPF는 Windows 전용 |
 | MSVC C++ / MFC | Windows x86·x64, 대상에 맞는 DLL과 임포트 라이브러리 |
-| C++Builder | Windows Win32·Win64x, 대상에 맞는 DLL |
+| C++Builder XE4+ | Windows Win32·Win64, 대상에 맞는 DLL |
 | [순수 C](demos/CApp/main.c)·[Python](demos/PythonApp/main.py)·[Delphi](demos/DelphiApp/DelphiApp.dpr) | Windows x86·x64, 대상에 맞는 네이티브 DLL의 [C API](SpiralLab.RealLink2.CApi/include/reallink2_c.h) 사용 |
-| [VB.NET](demos/VbApp/Program.vb) | .NET 9 콘솔 앱, C#과 같은 `RealLinkClient` 사용 |
+| [VB.NET](demos/VbApp/Form1.vb) | WinForms · `IMqtt` · .NET Framework 4.8.1 / .NET 8, 9, 10 |
 | 웹 | 브라우저 → HTTP → ASP.NET Core 게이트웨이 → MQTT 브로커 |
 
 [데모의 .NET 버전 선택](DEMOS.koKR.md#demo-framework) · `net8.0` / `net9.0` / `net10.0` / `net481`
 
 ## 플랫폼별 예제
 
-- [C# · 콘솔 (.NET 8+)](DEMOS.koKR.md#platform-console) · [VB.NET · 콘솔 (.NET 8+)](DEMOS.koKR.md#platform-vb) · [WinForms · C#](DEMOS.koKR.md#platform-winforms)
+- [C# · 콘솔 (.NET 8+)](DEMOS.koKR.md#platform-console) · [VB.NET · WinForms](DEMOS.koKR.md#platform-vb) · [WinForms · C#](DEMOS.koKR.md#platform-winforms)
 - [WPF · C#](DEMOS.koKR.md#platform-wpf) · [Windows 서비스 · .NET Worker](DEMOS.koKR.md#platform-service) · [MSVC C++ · 콘솔](DEMOS.koKR.md#platform-cpp)
 - [MFC · C++](DEMOS.koKR.md#platform-mfc) · [C++Builder · VCL](DEMOS.koKR.md#platform-builder) · [C17 · Windows](DEMOS.koKR.md#platform-c)
 - [Python 3 · ctypes](DEMOS.koKR.md#platform-python) · [Delphi · Win32 / Win64](DEMOS.koKR.md#platform-delphi) · [웹 · ASP.NET Core + JavaScript](DEMOS.koKR.md#platform-web)

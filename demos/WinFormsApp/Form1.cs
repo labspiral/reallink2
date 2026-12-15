@@ -1,9 +1,8 @@
-using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Microsoft.Extensions.Logging;
 using MQTTnet;
 #if NETFRAMEWORK
 using MQTTnet.Client;
@@ -15,39 +14,40 @@ using SpiralLab.RealLink2.Demos;
 namespace WinFormsApp
 {
     /// <summary>
-    /// Shows the subscribe, publish and read flow alongside request and reply.<br/>
-    /// 구독·발행·읽기와 요청·회신 흐름을 보여 줍니다.
+    /// Connect, publish and read the latest value, or request a reply from the other window.<br/>
+    /// 연결 후 값을 쓰고 읽거나 상대 화면에 응답을 요청합니다.
     /// </summary>
     public partial class Form1 : Form
     {
+        private const string ValueTopic = "a/test";
+        private const string RequestTopic = "wpfApp/request";
         private readonly IMqtt client;
-        private bool connectionRequested;
-        private readonly DemoInbox inbox = new DemoInbox();
+        private readonly Queue<DemoLogEntry> pending = new Queue<DemoLogEntry>();
         private readonly List<DemoLogEntry> batch = new List<DemoLogEntry>(32);
-        private readonly Timer refreshTimer = new Timer { Interval = 100 };
+        private int skipped;
+        private bool connectionRequested;
+        private bool connected;
+        private bool waitingForReply;
+        private bool closed;
 
         /// <summary>
-        /// Connects the form controls to the MQTT client.<br/>
-        /// 화면 컨트롤을 MQTT 클라이언트에 연결합니다.
+        /// The designer creates the controls without starting MQTT or a timer.<br/>
+        /// 디자이너는 MQTT와 타이머를 시작하지 않고 컨트롤만 만듭니다.
         /// </summary>
-        /// <param name="client">The demo's MQTT connection.<br/>데모에서 사용할 MQTT 클라이언트입니다.</param>
-        public Form1(IMqtt client)
+        public Form1()
         {
             InitializeComponent();
+        }
+
+        /// <summary>
+        /// Main supplies the runtime client and disposes it when the window closes.<br/>
+        /// Main이 실행할 때 클라이언트를 전달하고 창이 닫히면 해제합니다.
+        /// </summary>
+        public Form1(IMqtt client) : this()
+        {
             this.client = client;
-            client.PropertyChanged += ConnectionStateChanged;
             client.OnMessageReceivedAsync += ReceivedAsync;
             client.RequestReceivedAsync += RequestReceivedAsync;
-
-            // Connect and subscribe, then publish and read after delivery.
-            // 연결하고 구독한 뒤 발행하세요. 수신 후 로컬 최신값을 읽을 수 있습니다.
-            btnConnect.Click += ConnectClicked;
-            btnDisconnect.Click += DisconnectClicked;
-            btnPublish.Click += PublishClicked;
-            btnReadValue.Click += ReadClicked;
-            btnPublishResponse.Click += RequestClicked;
-            listBox1.SelectedIndexChanged += ShowSelectedMessage;
-            refreshTimer.Tick += RefreshMessages;
             refreshTimer.Start();
             UpdateButtons();
         }
@@ -59,9 +59,9 @@ namespace WinFormsApp
             try
             {
                 await client.ConnectAsync();
-                // Include our own publishes so Read can show the value echoed by the broker.
-                // 직접 발행한 값도 브로커에서 돌려받아 읽을 수 있도록 구독합니다.
-                await client.SubscribeAsync(DemoLogEntry.ValueTopic);
+                // Subscribe to our own writes as well as messages from the other window.
+                // 상대 화면과 이 화면에서 발행한 값을 모두 구독합니다.
+                await client.SubscribeAsync(ValueTopic);
             }
             catch (OperationCanceledException) when (!connectionRequested) { }
             catch (Exception ex)
@@ -69,35 +69,7 @@ namespace WinFormsApp
                 connectionRequested = client.IsConnected;
                 ShowError(ex);
             }
-            finally { UpdateButtons(); }
-        }
-
-        private async void PublishClicked(object sender, EventArgs e)
-        {
-            try
-            {
-                await client.PublishAsync(DemoLogEntry.ValueTopic, new { from = "WinFormsApp", value = 42, at = DateTimeOffset.UtcNow }, MqttQualityOfServiceLevel.AtLeastOnce);
-                client.Logger.LogInformation("Published {Topic}", DemoLogEntry.ValueTopic);
-                Append(DemoLogEntry.Status("Published value", "Sent", DemoLogEntry.ValueTopic));
-            }
-            catch (Exception ex)
-            {
-                ShowError(ex);
-            }
-        }
-
-        private async void RequestClicked(object sender, EventArgs e)
-        {
-            try
-            {
-                Append(DemoLogEntry.Status("Waiting for reply", "Request", "wpfApp/request"));
-                var reply = await client.RequestAsync("wpfApp/request", new { from = "WinFormsApp" }, TimeSpan.FromSeconds(5));
-                inbox.Record(reply, "Reply");
-            }
-            catch (Exception ex)
-            {
-                ShowError(ex);
-            }
+            UpdateButtons();
         }
 
         private async void DisconnectClicked(object sender, EventArgs e)
@@ -108,9 +80,125 @@ namespace WinFormsApp
             UpdateButtons();
         }
 
+        private async void PublishClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                var data = new { from = "WinFormsApp", value = 42, at = DateTimeOffset.UtcNow };
+                await client.PublishAsync(ValueTopic, data, MqttQualityOfServiceLevel.AtLeastOnce);
+                client.Logger.LogInformation("Published {Topic}", ValueTopic);
+                QueueMessage(DemoLogEntry.Status("Published value", "Sent", ValueTopic));
+            }
+            catch (Exception ex) { ShowError(ex); }
+        }
+
         private void ReadClicked(object sender, EventArgs e)
         {
-            Append(DemoLogEntry.ReadValue(client));
+            // Read the most recent delivery. A publish can still be in transit.
+            // 마지막 수신값을 읽습니다. 방금 발행한 값은 아직 도착하지 않았을 수 있습니다.
+            TopicValue value;
+            string text = client.TryRead(ValueTopic, out value) ? value.Text : "No value received yet.";
+            QueueMessage(DemoLogEntry.Status(text, "Read", ValueTopic));
+        }
+
+        private async void RequestClicked(object sender, EventArgs e)
+        {
+            waitingForReply = true;
+            UpdateButtons();
+            try
+            {
+                QueueMessage(DemoLogEntry.Status("Waiting for reply", "Request", RequestTopic));
+                var reply = await client.RequestAsync(RequestTopic, new { from = "WinFormsApp" }, TimeSpan.FromSeconds(5));
+                QueueMessage(DemoLogEntry.Preview(reply, "Reply"));
+            }
+            catch (Exception ex) { ShowError(ex); }
+            finally
+            {
+                waitingForReply = false;
+                UpdateButtons();
+            }
+        }
+
+        // MQTT callbacks run off the UI thread. Copy a short preview, then return promptly.
+        // MQTT 콜백에서는 컨트롤에 접근하지 않고 짧은 미리보기만 복사합니다.
+        private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
+        {
+            QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
+            return Task.CompletedTask;
+        }
+
+        private Task RequestReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
+        {
+            QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Request"));
+            return client.ReplyAsync(e.ApplicationMessage, new { from = "WinFormsApp", received = true });
+        }
+
+        private void ShowError(Exception ex)
+        {
+            client.Logger.LogWarning(ex, "Demo MQTT operation failed");
+            QueueMessage(DemoLogEntry.Status(ex.GetBaseException().Message, "Error"));
+        }
+
+        private void QueueMessage(DemoLogEntry message)
+        {
+            lock (pending)
+            {
+                if (pending.Count == 256)
+                {
+                    pending.Dequeue();
+                    skipped++;
+                }
+                pending.Enqueue(message);
+            }
+        }
+
+        // Only this window's timer updates the log. Never hold the lock while drawing.
+        // 이 창의 타이머만 로그를 갱신합니다. 잠금을 풀고 화면을 그립니다.
+        private void RefreshMessages(object sender, EventArgs e)
+        {
+            if (connected != client.IsConnected)
+                UpdateButtons();
+
+            lock (pending)
+            {
+                if (pending.Count == 0)
+                    return;
+                if (skipped > 0)
+                    batch.Add(DemoLogEntry.Status($"{skipped:N0} older messages skipped in this display."));
+                skipped = 0;
+                while (batch.Count < 32 && pending.Count > 0)
+                    batch.Add(pending.Dequeue());
+            }
+            listBox1.BeginUpdate();
+            try
+            {
+                foreach (var message in batch)
+                {
+                    if (listBox1.Items.Count == DemoLogEntry.HistoryLimit)
+                        listBox1.Items.RemoveAt(listBox1.Items.Count - 1);
+                    listBox1.Items.Insert(0, message);
+                }
+            }
+            finally
+            {
+                batch.Clear();
+                listBox1.EndUpdate();
+            }
+        }
+
+        private void UpdateButtons()
+        {
+            if (closed) return;
+            if (connected != client.IsConnected)
+            {
+                connected = client.IsConnected;
+                string state = connected ? "Connected" : connectionRequested ? "Reconnecting…" : "Disconnected";
+                QueueMessage(DemoLogEntry.Status(state));
+            }
+            btnConnect.Enabled = !connectionRequested && !connected;
+            btnDisconnect.Enabled = connectionRequested || connected;
+            btnPublish.Enabled = connected;
+            btnPublishResponse.Enabled = connected && !waitingForReply;
         }
 
         private void ShowSelectedMessage(object sender, EventArgs e)
@@ -122,84 +210,14 @@ namespace WinFormsApp
         /// <inheritdoc />
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
-            refreshTimer.Dispose();
-            client.PropertyChanged -= ConnectionStateChanged;
-            client.OnMessageReceivedAsync -= ReceivedAsync;
-            client.RequestReceivedAsync -= RequestReceivedAsync;
+            if (client != null)
+            {
+                closed = true;
+                refreshTimer.Stop();
+                client.OnMessageReceivedAsync -= ReceivedAsync;
+                client.RequestReceivedAsync -= RequestReceivedAsync;
+            }
             base.OnFormClosed(e);
-        }
-
-        private void ConnectionStateChanged(object sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(IMqtt.IsConnected))
-                Post(() =>
-                {
-                    UpdateButtons();
-                    Append(DemoLogEntry.Status(client.IsConnected ? "Connected" : connectionRequested ? "Reconnecting…" : "Disconnected"));
-                });
-        }
-
-        private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
-        {
-            inbox.Record(e.ApplicationMessage);
-            return Task.CompletedTask;
-        }
-
-        private Task RequestReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
-        {
-            // Reply to the original request so the caller can match it to the response.
-            // 원본 요청으로 회신하면 요청자가 응답을 구분할 수 있습니다.
-            inbox.Record(e.ApplicationMessage, "Request");
-            return client.ReplyAsync(e.ApplicationMessage, new { from = "WinFormsApp", received = true });
-        }
-
-        private void ShowError(Exception ex)
-        {
-            client.Logger.LogWarning(ex, "Demo MQTT operation failed");
-            if (!IsDisposed)
-                Append(DemoLogEntry.Status(ex.GetBaseException().Message, "Error"));
-        }
-
-        private void Post(Action action)
-        {
-            if (!IsHandleCreated || IsDisposed)
-                return;
-            try { BeginInvoke(action); }
-            catch (InvalidOperationException) when (IsDisposed || !IsHandleCreated) { }
-        }
-
-        private void UpdateButtons()
-        {
-            btnConnect.Enabled = !connectionRequested && !client.IsConnected;
-            btnDisconnect.Enabled = connectionRequested || client.IsConnected;
-            btnPublish.Enabled = client.IsConnected;
-            btnPublishResponse.Enabled = client.IsConnected;
-        }
-
-        private void RefreshMessages(object sender, EventArgs e)
-        {
-            long skipped = inbox.Drain(batch, 32);
-            if (batch.Count == 0 && skipped == 0)
-                return;
-            listBox1.BeginUpdate();
-            try
-            {
-                if (skipped > 0)
-                    Append(DemoLogEntry.Status($"{skipped:N0} older messages skipped in this display."));
-                foreach (var message in batch)
-                    Append(message);
-            }
-            finally
-            {
-                listBox1.EndUpdate();
-            }
-        }
-
-        private void Append(DemoLogEntry value)
-        {
-            if (listBox1.Items.Count == DemoLogEntry.HistoryLimit)
-                listBox1.Items.RemoveAt(listBox1.Items.Count - 1);
-            listBox1.Items.Insert(0, value);
         }
     }
 }

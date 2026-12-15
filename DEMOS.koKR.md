@@ -29,20 +29,20 @@ Visual Studio에서 시작 프로젝트를 선택하세요. C와 C++은 `SpiralL
 
 ```text
 bin/<Debug|Release>/projects/default/
-  modules/MelsecGatewayApp/MelsecGatewayApp.exe
-  modules/ModbusGatewayApp/ModbusGatewayApp.exe
-  modules/AdsGatewayApp/AdsGatewayApp.exe
-  modules/S7GatewayApp/S7GatewayApp.exe
-  modules/FinsGatewayApp/FinsGatewayApp.exe
-  modules/OpcUaGatewayApp/OpcUaGatewayApp.exe
-  modules/OpcUaServerGatewayApp/OpcUaServerGatewayApp.exe
-  modules/SecsGemGatewayApp/SecsGemGatewayApp.exe
-  modules/CSharpConsoleApp/CSharpConsoleApp.exe
-  modules/CSharpServiceApp/CSharpServiceApp.exe
-  modules/VbApp/VbApp.exe
-  modules/CSharpWebApp/CSharpWebApp.exe
-  modules/WinFormsApp/WinFormsApp.exe
-  modules/WpfApp/WpfApp.exe
+  modules/MelsecGatewayApp/net9.0/MelsecGatewayApp.exe
+  modules/ModbusGatewayApp/net9.0/ModbusGatewayApp.exe
+  modules/AdsGatewayApp/net9.0/AdsGatewayApp.exe
+  modules/S7GatewayApp/net9.0/S7GatewayApp.exe
+  modules/FinsGatewayApp/net9.0/FinsGatewayApp.exe
+  modules/OpcUaGatewayApp/net9.0/OpcUaGatewayApp.exe
+  modules/OpcUaServerGatewayApp/net9.0/OpcUaServerGatewayApp.exe
+  modules/SecsGemGatewayApp/net9.0/SecsGemGatewayApp.exe
+  modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
+  modules/CSharpServiceApp/net9.0-windows/CSharpServiceApp.exe
+  modules/VbApp/net9.0-windows/VbApp.exe
+  modules/CSharpWebApp/net9.0/CSharpWebApp.exe
+  modules/WinFormsApp/net9.0-windows/WinFormsApp.exe
+  modules/WpfApp/net9.0-windows/WpfApp.exe
   modules/MFCApp/x64/MFCApp.exe
   modules/CApp/x64/CApp.exe
   modules/CppApp/Win32/CppApp.exe
@@ -78,7 +78,7 @@ Windows에 .NET Framework 4.8.1 대상 지정 팩을 설치하세요. `CSharpWeb
 
 ```powershell
 dotnet build demos/CSharpConsoleApp -c Release -f net481
-.\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
+.\bin\Release\projects\default\modules\CSharpConsoleApp\net481\CSharpConsoleApp.exe
 ```
 
 `127.0.0.1:1883`에서 브로커를 시작하고 `CSharpConsoleApp`을 실행하세요. 연결된 테스트 클라이언트에서 `equipment/console/sequence/input에` 숫자 `12.5`를 보내면 `equipment/console/sequence/output에` `25`가 표시됩니다.
@@ -87,20 +87,21 @@ dotnet build demos/CSharpConsoleApp -c Release -f net481
 
 ```powershell
 dotnet build gateway/ModbusGatewayApp -c Release -f net8.0
-$modules = './bin/Release/verify/net8.0/projects/default/modules'
-& "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
+$modules = './bin/Release/projects/default/modules'
+& "$modules/ModbusGatewayApp/net8.0/ModbusGatewayApp.exe" --check
 ```
 
 `Offline check passed.`가 표시되면 설정 파일과 매핑 파일을 정상적으로 읽은 것입니다. 이 검사는 장치에 접속하지 않습니다.
 
-런처에서 선택한 버전의 출력 폴더 아래에 있는 `projects` 폴더를 지정하세요. 이후 예시 경로는 기본값인 .NET 9를 기준으로 합니다.
+런처의 프로젝트 모음 경로를 `bin/Release/projects`로 지정하세요. 모듈 탐색에서 각 모듈의 실행 버전을 하나씩 고르세요. 아래 예시는 .NET 9 기준입니다.
 
-기본 .NET 9 데모와 네이티브 데모는 같은 프로젝트에 모입니다. 다른 .NET 버전의 빌드는 `verify` 아래에 따로 저장됩니다.
-
-- `net8.0` → `bin/Release/verify/net8.0/projects`
-- `net9.0` → `bin/Release/projects`
-- `net10.0` → `bin/Release/verify/net10.0/projects`
-- `net481` → `bin/Release/verify/net481/projects`
+```text
+bin/Release/projects/default/modules/
+  CSharpConsoleApp/net481/CSharpConsoleApp.exe
+  CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
+  WinFormsApp/net9.0-windows/WinFormsApp.exe
+  CppBuilderApp/Win32/CppBuilderApp.exe
+```
 
 ## 브로커 시작
 
@@ -188,7 +189,7 @@ CppApp을 먼저 실행한 뒤 CSharpConsoleApp을 시작하세요. 시작할 �
 | [MFCApp](demos/MFCApp/MFCApp.vcxproj) | WinFormsApp과 함께 연결합니다. MFCApp에서 `a/test`에 값을 쓰고 WinFormsApp에서 읽은 뒤, MFCApp에서 **Request WinForms**를 눌러 회신을 확인합니다. |
 | [CSharpWebApp](demos/CSharpWebApp) | `http://127.0.0.1:5080`에서 연결하고 `equipment/#`를 구독합니다. 예제 JSON을 발행한 다음 **Read value**로 입력한 토픽의 값을 확인합니다. CSharpConsoleApp을 시작하고 `consoleApp/request`에 **Send request**를 누르세요. 웹 데모는 `ReplyAsync` 회신을 3초간 기다립니다. 시간 초과 시 처리 여부를 알 수 없으므로 재시도 전에 모듈 로그를 확인하세요. |
 | [CSharpServiceApp](demos/CSharpServiceApp) | 콘솔 호스트 또는 Windows 서비스로 실행합니다. `serviceApp/request`로 들어온 요청에 회신합니다. Windows 이벤트 로그 설정은 [Program.cs](demos/CSharpServiceApp/Program.cs)의 주석을 참고하세요. |
-| [CppBuilderApp](demos/CppBuilderApp) | RAD Studio에서 `CppBuilderApp.cbproj`를 열고, 아키텍처가 맞는 RealLink2 DLL을 실행 파일 옆에 둡니다. 연결한 뒤 `a/test`를 쓰고 읽습니다. CSharpServiceApp을 실행한 상태에서 **Request Service**를 사용합니다. |
+| [CppBuilderApp](demos/CppBuilderApp) | C++Builder XE4 이상에서 `CppBuilderApp.cbproj`를 열고 Win32 또는 Win64로 빌드하세요. 해당 DLL은 실행 파일 옆에 자동 복사됩니다. 연결 후 `a/test`를 쓰고 읽으세요. CSharpServiceApp 실행 중에 **Request Service**를 누르면 응답을 받습니다. |
 
 ```powershell
 dotnet run -f net9.0 --project demos/CSharpConsoleApp
@@ -204,13 +205,13 @@ dotnet run -f net9.0-windows --project demos/CSharpServiceApp
 
 출력 예시는 `equipment/demo/PythonApp/speed = 12.5 mm/s`입니다.
 
-기본 포트 `1883`을 바꾸려면 첫 번째 실행 인자로 포트 번호를 전달하세요.
+CApp, PythonApp, DelphiApp은 첫 번째 인자로 포트를 지정합니다. VbApp은 Program.vb에서 PortNo를 설정합니다. 기본 포트는 1883입니다.
 
 | 데모 | 실행 방법 |
 | --- | --- |
 | [CApp](demos/CApp/main.c) | C17 · Visual Studio v143 · x64 / Win32 |
 | [PythonApp](demos/PythonApp/main.py) | Windows에서 Python 3으로 실행합니다. 표준 라이브러리 `ctypes`가 Python 프로세스에 맞는 Release DLL을 불러옵니다. |
-| [VbApp](demos/VbApp/Program.vb) | .NET 9 · `TryRead` · 5 s |
+| [VbApp](demos/VbApp/Form1.vb) | WinForms · Connect → Write value → Read value · 12.5 mm/s |
 | [DelphiApp](demos/DelphiApp/DelphiApp.dpr) | RAD Studio에서 DPR을 열고 Win32 또는 Win64로 빌드한 뒤 해당 Release DLL을 EXE 옆에 둡니다. C 함수 선언은 [RealLink2.pas](demos/DelphiApp/RealLink2.pas)에 있습니다. |
 
 저장소 루트에서 Visual Studio 개발자 PowerShell로 실행합니다. 32비트 프로세스는 `/p:Platform=Win32`로 빌드한 `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`을 사용합니다. x64 DLL은 `SpiralLab.RealLink2.CApi/lib/x64/SpiralLab.RealLink2.CApi.dll`입니다.
@@ -219,7 +220,7 @@ dotnet run -f net9.0-windows --project demos/CSharpServiceApp
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
-dotnet run -f net9.0 --project demos/VbApp -- --once
+dotnet run -f net9.0-windows --project demos/VbApp
 ```
 
 ## C, C++, C#으로 Sampled 실습하기
@@ -386,38 +387,36 @@ internal class Program
 <a id="platform-vb"></a>
 
 <details>
-<summary>VB.NET · 콘솔 (.NET 8+)</summary>
+<summary>VB.NET · WinForms</summary>
 
-콘솔 프로젝트의 시작 모듈에 넣으세요. `ReadJson(Of Double)`은 수신한 JSON 숫자를 `Double`로 변환합니다. [VbApp](demos/VbApp/Program.vb)
+Visual Studio 디자이너에서 Form1.vb를 엽니다. Connect와 Write value를 차례로 누르세요. Received에 12.5가 보이면 Read value를 눌러 12.5 mm/s를 확인합니다. MQTT 콜백이 메시지를 큐에 넣고 타이머가 100ms마다 목록을 갱신합니다. Request WinForms를 시험하려면 WinFormsApp도 먼저 연결하세요.
 
-```vbnet
-Imports System
-Imports System.Threading
-Imports System.Threading.Tasks
+[Program.vb](demos/VbApp/Program.vb) · [Form1.vb](demos/VbApp/Form1.vb) · [Form1.Designer.vb](demos/VbApp/Form1.Designer.vb)
+
+```vb
+Imports System.Windows.Forms
+Imports Microsoft.Extensions.Logging
 Imports SpiralLab.RealLink2
 
 Module Program
-    Sub Main()
-        RunAsync().GetAwaiter().GetResult()
-    End Sub
+    <STAThread>
+    Public Sub Main()
+        Application.EnableVisualStyles()
+        Application.SetCompatibleTextRenderingDefault(False)
 
-    Private Async Function RunAsync() As Task
-        Const topic As String = "equipment/demo/vb/speed"
-        Using client As RealLinkClient = RealLinkFactory.Create(New RealLinkModuleConfig With {.ClientId = "guide-vb"})
-            Using timeout As New CancellationTokenSource(TimeSpan.FromSeconds(5))
-                Await client.StartAsync(timeout.Token)
-                Await client.SubscribeAsync(topic, cancellationToken:=timeout.Token)
-                Await client.PublishAsync(topic, 12.5, cancellationToken:=timeout.Token)
-
-                Dim sample As TopicValue = Nothing
-                While Not client.TryRead(topic, sample)
-                    Await Task.Delay(10, timeout.Token)
-                End While
-                Console.WriteLine(sample.ReadJson(Of Double)())
+        Dim config As New RealLinkMqttConfig With {
+            .ClientId = "VbApp",
+            .IsAutoReconnect = True,
+            .IsUseSharedMemory = False,
+            .SubscribeTopics = New String() {"a/test", "vbApp/request"}
+        }
+        Using client As IMqtt = RealLinkFactory.Create(config)
+            client.Logger.LogInformation("Opening VbApp")
+            Using window As New Form1(client)
+                Application.Run(window)
             End Using
-            Await client.StopAsync()
         End Using
-    End Function
+    End Sub
 End Module
 ```
 
@@ -428,41 +427,42 @@ End Module
 <details>
 <summary>WinForms · C#</summary>
 
-네임스페이스 위에 `using System;`과 `using SpiralLab.RealLink2;`를 추가하고 아래 코드를 폼 클래스 안에 넣으세요.
+Visual Studio 디자이너에서 [Form1.cs](demos/WinFormsApp/Form1.cs)을 열어 컨트롤을 편집하세요. 기본 생성자는 화면만 만들고 실행할 때 Main이 IMqtt를 전달합니다. Connect, Write value 순으로 누르고 a/test가 도착한 뒤 Read value를 누르면 42가 보입니다.
 
-버튼 두 개의 이름을 `writeButton`, `readButton`으로 지정하고 생성자의 `InitializeComponent();` 뒤에서 `SetupMqtt();`를 한 번 호출하세요.
-
-쓰기 버튼을 누른 뒤 메시지가 도착하면 읽기 버튼을 누릅니다. [WinForms 코드](demos/WinFormsApp/Form1.cs)
+Form1.cs의 MQTT 콜백은 미리보기를 창 전용 큐에 담습니다. Windows Forms Timer가 100ms마다 최대 32건을 화면에 표시합니다. 요청에는 화면 갱신을 기다리지 않고 바로 회신합니다. 아래는 주요 호출을 발췌한 코드입니다.
 
 ```csharp
-private readonly IMqtt client = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "guide-winforms" });
-private const string Topic = "equipment/axis/0/speed";
+private readonly IMqtt client;
+private const string ValueTopic = "a/test";
 
-private void SetupMqtt()
+public Form1()
 {
-    writeButton.Enabled = false;
-    Shown += async (sender, e) =>
-    {
-        try
-        {
-            await client.ConnectAsync();
-            await client.SubscribeAsync(Topic);
-            writeButton.Enabled = true;
-        }
-        catch (Exception ex) { Text = ex.Message; }
-    };
-    writeButton.Click += async (sender, e) =>
-    {
-        try { await client.PublishAsync(Topic, 12.5); }
-        catch (Exception ex) { Text = ex.Message; }
-    };
-    readButton.Click += (sender, e) =>
-    {
-        Text = client.TryRead(Topic, out var sample) ? sample.Text : "Waiting...";
-    };
-    FormClosed += (sender, e) => client.Dispose();
+    InitializeComponent();
+}
+
+public Form1(IMqtt client) : this()
+{
+    this.client = client;
+    client.OnMessageReceivedAsync += ReceivedAsync;
+    client.RequestReceivedAsync += RequestReceivedAsync;
+    // ...
+}
+
+private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
+{
+    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
+    return Task.CompletedTask;
+}
+
+private void ReadClicked(object sender, EventArgs e)
+{
+    TopicValue value;
+    if (client.TryRead(ValueTopic, out value))
+        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
 }
 ```
+
+[Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs) · [DemoLogEntry.cs](demos/Shared/DemoLogEntry.cs)
 
 </details>
 
@@ -471,39 +471,38 @@ private void SetupMqtt()
 <details>
 <summary>WPF · C#</summary>
 
-네임스페이스 위에 `using System;`과 `using SpiralLab.RealLink2;`를 추가하고 아래 코드를 창 클래스 안에 넣으세요.
+Visual Studio 디자이너에서 [MainWindow.xaml](demos/WpfApp/MainWindow.xaml)을 열어 컨트롤을 편집하세요. 기본 생성자는 화면만 만들고 실행할 때 Main이 IMqtt를 전달합니다. Connect, Write value 순으로 누르고 a/test가 도착한 뒤 Read value를 누르면 42가 보입니다.
 
-버튼 두 개의 이름을 `writeButton`, `readButton`으로 지정하고 생성자의 `InitializeComponent();` 뒤에서 `SetupMqtt();`를 한 번 호출하세요.
-
-쓰기 버튼을 누른 뒤 메시지가 도착하면 읽기 버튼을 누릅니다. [WPF 코드](demos/WpfApp/MainViewModel.cs)
+[MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs)의 MQTT 콜백은 미리보기를 창 전용 큐에 담습니다. DispatcherTimer가 100ms마다 최대 32건을 화면에 표시합니다. 요청에는 화면 갱신을 기다리지 않고 바로 회신합니다. 아래는 주요 호출을 발췌한 코드입니다.
 
 ```csharp
-private readonly IMqtt client = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "guide-wpf" });
-private const string Topic = "equipment/axis/0/speed";
+private readonly IMqtt client;
+private const string ValueTopic = "a/test";
 
-private void SetupMqtt()
+public MainWindow()
 {
-    writeButton.IsEnabled = false;
-    Loaded += async (sender, e) =>
-    {
-        try
-        {
-            await client.ConnectAsync();
-            await client.SubscribeAsync(Topic);
-            writeButton.IsEnabled = true;
-        }
-        catch (Exception ex) { Title = ex.Message; }
-    };
-    writeButton.Click += async (sender, e) =>
-    {
-        try { await client.PublishAsync(Topic, 12.5); }
-        catch (Exception ex) { Title = ex.Message; }
-    };
-    readButton.Click += (sender, e) =>
-    {
-        Title = client.TryRead(Topic, out var sample) ? sample.Text : "Waiting...";
-    };
-    Closed += (sender, e) => client.Dispose();
+    InitializeComponent();
+}
+
+public MainWindow(IMqtt client) : this()
+{
+    this.client = client;
+    client.OnMessageReceivedAsync += ReceivedAsync;
+    client.RequestReceivedAsync += RequestReceivedAsync;
+    // ...
+}
+
+private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
+{
+    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
+    return Task.CompletedTask;
+}
+
+private void ReadClicked(object sender, RoutedEventArgs e)
+{
+    TopicValue value;
+    if (client.TryRead(ValueTopic, out value))
+        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
 }
 ```
 
@@ -702,20 +701,17 @@ END_MESSAGE_MAP()
 C와 C++은 `reallink2_c.h` 하나로 같은 UTF-8 C API를 사용합니다. MSVC는 대상에 맞는 가져오기 라이브러리를 연결하고 C++Builder는 `GetProcAddress`로 함수를 불러옵니다. [Unit1.cpp](demos/CppBuilderApp/Unit1.cpp)
 
 ```cpp
-#include <windows.h>
-#include "reallink2_c.h"
+#include "RealLinkApi.h"
 
 bool check_dll(HMODULE dll)
 {
-    if (!dll) return false;
-    auto create = (decltype(&rl2_mqtt_create))GetProcAddress(dll, "rl2_mqtt_create");
-    auto destroy = (decltype(&rl2_mqtt_destroy))GetProcAddress(dll, "rl2_mqtt_destroy");
-    if (!create || !destroy) return false;
-    rl2_config config = {};
+    RealLinkApi api;
+    if (!api.load(dll)) return false;
+    rl2_config config = { 0 };
     config.client_id = "vcl-view";
-    rl2_mqtt_client *client = create(&config);
+    rl2_mqtt_client *client = api.create(&config);
     if (!client) return false;
-    destroy(client);
+    api.destroy(client);
     return true;
 }
 ```

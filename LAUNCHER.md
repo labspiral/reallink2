@@ -48,7 +48,7 @@ Each row shows the worker state and MQTT connection separately. After **Reset**,
 
 1. Start the RealLink2 broker. In Launcher choose **New** or select a project. The last selection is restored without starting any modules. Broker projects and launcher projects can have different names.
 2. For standard data exchange, open **Gateways**, select the adapter, review the MQTT address and device settings and save. Check the sample rows in **Topic mapping** before starting. Each gateway has a separate connection, JSON file and CSV. Restart that module to apply changes. A running module and a connected MQTT client do not establish that the device is online. Check message quality and timestamps.
-3. For custom logic use **Add module**. Enter a unique ID and a path such as `modules/CSharpConsoleApp/CSharpConsoleApp.exe` relative to the selected project root. A module in the project stays in its original folder, even if its folder name differs from the ID. Selecting an external module copies its entire publish folder into `modules/<ID>/`. Use a dedicated folder and trusted files. Removing an entry keeps the files. Stop the module before replacing them.
+3. For custom logic use **Add module**. Enter a unique ID and a path such as `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe` relative to the selected project root. A module in the project stays in its original folder, even if its folder name differs from the ID. Selecting an external module copies its entire publish folder into `modules/<ID>/`. Use a dedicated folder and trusted files. Removing an entry keeps the files. Stop the module before replacing them.
 4. Drag the first column to order modules in one list. Launcher starts enabled entries from top to bottom and stops them in reverse, even for a selection. Reset and debugging require `ModuleHost`.
 
    Use Ctrl or Shift to select multiple rows. The lower buttons start, stop, reset or restart only the selected modules. Startup follows project order. Stop and reset run in reverse. A failed operation identifies the affected module and the remaining selection is still processed. Drag the order handle to move one row.
@@ -86,8 +86,8 @@ projects/
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
     modules/
-      WinFormsApp/WinFormsApp.exe
-      CSharpConsoleApp/CSharpConsoleApp.exe
+      WinFormsApp/net9.0-windows/WinFormsApp.exe
+      CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
 ```

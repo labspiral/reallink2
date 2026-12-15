@@ -25,12 +25,7 @@ namespace WpfApp
             using (IMqtt client = RealLinkFactory.Create(config))
             {
                 client.Logger.LogInformation("Opening WpfApp");
-                using (var view = new MainViewModel(client))
-                {
-                    var window = new MainWindow();
-                    window.DataContext = view;
-                    app.Run(window);
-                }
+                app.Run(new MainWindow(client));
             }
         }
     }

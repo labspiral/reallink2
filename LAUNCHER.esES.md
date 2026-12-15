@@ -48,7 +48,7 @@ El estado del módulo y la conexión MQTT aparecen por separado. Tras **Restable
 
 1. Inicia el bróker de RealLink2. Elige un proyecto en Launcher o crea uno con **Nuevo**. Al volver a abrir la aplicación se selecciona el último proyecto. Los módulos se inician manualmente. Los proyectos de ambas aplicaciones pueden tener nombres distintos.
 2. En **Pasarelas**, elige el protocolo y guarda las conexiones MQTT y del dispositivo. Revisa las filas de ejemplo en **Asignación de temas** antes de iniciar. Cada pasarela usa su propia conexión MQTT y un par de archivos JSON y CSV. Reinicia solo el módulo afectado por los cambios. Comprueba también la calidad y las marcas de tiempo de los datos para verificar la comunicación con el dispositivo.
-3. En **Añadir módulo**, indica un ID único y una ruta relativa a la raíz del proyecto seleccionado, por ejemplo `modules/CSharpConsoleApp/CSharpConsoleApp.exe`. El archivo del proyecto se ejecuta en su ubicación aunque la carpeta tenga otro nombre. Si eliges un archivo externo, se copia toda la carpeta de publicación en `modules/<ID>/`. Usa una carpeta exclusiva de confianza. Al quitar la entrada se conservan los archivos. Detén el módulo antes de sustituirlos.
+3. En **Añadir módulo**, indica un ID único y una ruta relativa a la raíz del proyecto seleccionado, por ejemplo `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe`. El archivo del proyecto se ejecuta en su ubicación aunque la carpeta tenga otro nombre. Si eliges un archivo externo, se copia toda la carpeta de publicación en `modules/<ID>/`. Usa una carpeta exclusiva de confianza. Al quitar la entrada se conservan los archivos. Detén el módulo antes de sustituirlos.
 4. Arrastra la primera columna para ordenar los módulos en una lista. Launcher inicia los módulos habilitados de arriba abajo y los detiene en orden inverso, también al seleccionar varios. El restablecimiento y la depuración requieren `ModuleHost`.
 
    Seleccione varias filas con Ctrl o Mayús. Los botones inferiores solo inician, detienen, restablecen o reinician los módulos seleccionados. El inicio sigue el orden del proyecto. La parada y el restablecimiento siguen el orden inverso. Si falla un módulo, se indica la causa y se continúa con los demás. Arrastre el número de fila para cambiar el orden.
@@ -86,8 +86,8 @@ projects/
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
     modules/
-      WinFormsApp/WinFormsApp.exe
-      CSharpConsoleApp/CSharpConsoleApp.exe
+      WinFormsApp/net9.0-windows/WinFormsApp.exe
+      CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
 ```

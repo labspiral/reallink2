@@ -64,7 +64,7 @@ Keep time-critical motion and interlocks in the local controller. Before using a
 projects/
 ├── default/
 │   ├── modules/
-│   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
+│   │   └── CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
 │   ├── modules.json
 │   ├── mqtt.json
 │   ├── gateways/
@@ -254,16 +254,16 @@ sequenceDiagram
 | .NET Framework 4.8.1+ | Windows, including WinForms and WPF |
 | .NET 8, 9, 10 | Windows and Linux. WinForms and WPF require Windows. |
 | MSVC C++ / MFC | Windows x86 and x64 with a matching DLL and import library |
-| C++Builder | Windows Win32 and Win64x with a matching DLL |
+| C++Builder XE4+ | Windows Win32 and Win64 with a matching DLL |
 | [Pure C](demos/CApp/main.c), [Python](demos/PythonApp/main.py), [Delphi](demos/DelphiApp/DelphiApp.dpr) | Windows x86 and x64 via the [C API](SpiralLab.RealLink2.CApi/include/reallink2_c.h) in the matching native DLL |
-| [VB.NET](demos/VbApp/Program.vb) | .NET 9 console app using the same `RealLinkClient` as C# |
+| [VB.NET](demos/VbApp/Form1.vb) | WinForms · `IMqtt` · .NET Framework 4.8.1 / .NET 8, 9, 10 |
 | Web | Browser → HTTP → ASP.NET Core gateway → MQTT broker |
 
 [Choose a .NET target for the demos](DEMOS.md#demo-framework) · `net8.0` / `net9.0` / `net10.0` / `net481`
 
 ## Platform examples
 
-- [C# · Console (.NET 8+)](DEMOS.md#platform-console) · [VB.NET · Console (.NET 8+)](DEMOS.md#platform-vb) · [WinForms · C#](DEMOS.md#platform-winforms)
+- [C# · Console (.NET 8+)](DEMOS.md#platform-console) · [VB.NET · WinForms](DEMOS.md#platform-vb) · [WinForms · C#](DEMOS.md#platform-winforms)
 - [WPF · C#](DEMOS.md#platform-wpf) · [Windows Service · .NET Worker](DEMOS.md#platform-service) · [MSVC C++ · Console](DEMOS.md#platform-cpp)
 - [MFC · C++](DEMOS.md#platform-mfc) · [C++Builder · VCL](DEMOS.md#platform-builder) · [C17 · Windows](DEMOS.md#platform-c)
 - [Python 3 · ctypes](DEMOS.md#platform-python) · [Delphi · Win32 / Win64](DEMOS.md#platform-delphi) · [Web · ASP.NET Core + JavaScript](DEMOS.md#platform-web)

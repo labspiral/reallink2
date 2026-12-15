@@ -57,7 +57,7 @@ RealLink2 启动器（`SpiralLab.RealLink2.Launcher`）负责启动和停止各�
    - 每种网关使用独立的 MQTT 连接及同名 JSON 和 CSV 文件。
    - 更改后仅需重启对应模块。
    - 判断设备是否在线还要查看数据质量和时间戳。
-3. 在**添加模块**中输入唯一 ID 和相对于所选项目根目录的路径，例如 `modules/CSharpConsoleApp/CSharpConsoleApp.exe`。
+3. 在**添加模块**中输入唯一 ID 和相对于所选项目根目录的路径，例如 `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe`。
    - 项目内的 EXE / .NET DLL 在原位置运行，目录名无需与 ID 一致。
    - 选择外部 EXE / .NET DLL 时会将整个发布目录复制到 `modules/<ID>/`，请使用可信的专用目录。
    - 移除条目会保留文件，替换文件前请停止模块。
@@ -98,8 +98,8 @@ projects/
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
     modules/
-      WinFormsApp/WinFormsApp.exe
-      CSharpConsoleApp/CSharpConsoleApp.exe
+      WinFormsApp/net9.0-windows/WinFormsApp.exe
+      CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
 ```

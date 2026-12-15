@@ -3,13 +3,7 @@
     <OutputType>Exe</OutputType>
     <TargetFrameworks>net9.0;net8.0;net481</TargetFrameworks>
     <TargetFrameworks Condition="'$(NETCoreAppMaximumVersion)' >= '10.0'">$(TargetFrameworks);net10.0</TargetFrameworks>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <VerifyDir Condition="'$(TargetFramework)' != 'net9.0'">verify\$(TargetFramework)\</VerifyDir>
-    <OutputPath>..\..\bin\$(Configuration)\$(VerifyDir)projects\default\modules\$(MSBuildProjectName)\</OutputPath>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <IntermediateOutputPath>obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
+    <OutputPath>..\..\bin\$(Configuration)\projects\default\modules\$(MSBuildProjectName)\</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>

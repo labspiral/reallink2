@@ -6,18 +6,13 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ForceDesignerDpiUnaware>true</ForceDesignerDpiUnaware>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <VerifyDir Condition="'$(TargetFramework)' != 'net9.0-windows'">verify\$(TargetFramework.Replace('-windows', ''))\</VerifyDir>
-    <OutputPath>..\..\bin\$(Configuration)\$(VerifyDir)projects\default\modules\$(MSBuildProjectName)\</OutputPath>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <IntermediateOutputPath>obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
+    <OutputPath>..\..\bin\$(Configuration)\projects\default\modules\$(MSBuildProjectName)\</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <Compile Include="..\Shared\DemoInbox.cs" Link="DemoInbox.cs" />
+    <Compile Update="Form1.cs" SubType="Form" />
+    <Compile Include="..\Shared\DemoLogEntry.cs" Link="DemoLogEntry.cs" />
   </ItemGroup>
 </Project>

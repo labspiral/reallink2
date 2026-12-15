@@ -6,13 +6,7 @@
     <LangVersion>10.0</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <VerifyDir Condition="'$(TargetFramework)' != 'net9.0'">verify\$(TargetFramework)\</VerifyDir>
-    <OutputPath>..\..\bin\$(Configuration)\$(VerifyDir)projects\default\modules\$(MSBuildProjectName)\</OutputPath>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <IntermediateOutputPath>obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
+    <OutputPath>..\..\bin\$(Configuration)\projects\default\modules\$(MSBuildProjectName)\</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>

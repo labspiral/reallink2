@@ -31,20 +31,20 @@ Xem cột MQTT để kiểm tra kết nối. Một chương trình đang chạy 
 
 ```text
 bin/<Debug|Release>/projects/default/
-  modules/MelsecGatewayApp/MelsecGatewayApp.exe
-  modules/ModbusGatewayApp/ModbusGatewayApp.exe
-  modules/AdsGatewayApp/AdsGatewayApp.exe
-  modules/S7GatewayApp/S7GatewayApp.exe
-  modules/FinsGatewayApp/FinsGatewayApp.exe
-  modules/OpcUaGatewayApp/OpcUaGatewayApp.exe
-  modules/OpcUaServerGatewayApp/OpcUaServerGatewayApp.exe
-  modules/SecsGemGatewayApp/SecsGemGatewayApp.exe
-  modules/CSharpConsoleApp/CSharpConsoleApp.exe
-  modules/CSharpServiceApp/CSharpServiceApp.exe
-  modules/VbApp/VbApp.exe
-  modules/CSharpWebApp/CSharpWebApp.exe
-  modules/WinFormsApp/WinFormsApp.exe
-  modules/WpfApp/WpfApp.exe
+  modules/MelsecGatewayApp/net9.0/MelsecGatewayApp.exe
+  modules/ModbusGatewayApp/net9.0/ModbusGatewayApp.exe
+  modules/AdsGatewayApp/net9.0/AdsGatewayApp.exe
+  modules/S7GatewayApp/net9.0/S7GatewayApp.exe
+  modules/FinsGatewayApp/net9.0/FinsGatewayApp.exe
+  modules/OpcUaGatewayApp/net9.0/OpcUaGatewayApp.exe
+  modules/OpcUaServerGatewayApp/net9.0/OpcUaServerGatewayApp.exe
+  modules/SecsGemGatewayApp/net9.0/SecsGemGatewayApp.exe
+  modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
+  modules/CSharpServiceApp/net9.0-windows/CSharpServiceApp.exe
+  modules/VbApp/net9.0-windows/VbApp.exe
+  modules/CSharpWebApp/net9.0/CSharpWebApp.exe
+  modules/WinFormsApp/net9.0-windows/WinFormsApp.exe
+  modules/WpfApp/net9.0-windows/WpfApp.exe
   modules/MFCApp/x64/MFCApp.exe
   modules/CApp/x64/CApp.exe
   modules/CppApp/Win32/CppApp.exe
@@ -80,7 +80,7 @@ Cài gói nhắm mục tiêu .NET Framework 4.8.1 trên Windows. `CSharpWebApp` 
 
 ```powershell
 dotnet build demos/CSharpConsoleApp -c Release -f net481
-.\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
+.\bin\Release\projects\default\modules\CSharpConsoleApp\net481\CSharpConsoleApp.exe
 ```
 
 Khởi động broker tại `127.0.0.1:1883` rồi chạy `CSharpConsoleApp`. Dùng máy khách thử nghiệm đã kết nối để gửi số `12.5` đến `equipment/console/sequence/input`. Bạn sẽ thấy giá trị `25` trên `equipment/console/sequence/output`.
@@ -89,20 +89,21 @@ Khởi động broker tại `127.0.0.1:1883` rồi chạy `CSharpConsoleApp`. D�
 
 ```powershell
 dotnet build gateway/ModbusGatewayApp -c Release -f net8.0
-$modules = './bin/Release/verify/net8.0/projects/default/modules'
-& "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
+$modules = './bin/Release/projects/default/modules'
+& "$modules/ModbusGatewayApp/net8.0/ModbusGatewayApp.exe" --check
 ```
 
 `Offline check passed.` cho biết các tệp cấu hình và ánh xạ đã qua kiểm tra. Lệnh này không kết nối với thiết bị.
 
-Trong Launcher, chọn thư mục `projects` trong thư mục đầu ra của phiên bản đã chọn. Các đường dẫn bên dưới dùng .NET 9 mặc định.
+Trong Launcher, chọn `bin/Release/projects` làm thư mục gốc. Khi dò mô-đun, chọn một phiên bản cho mỗi mô-đun. Các ví dụ dùng .NET 9.
 
-Các ví dụ .NET 9 mặc định và các ví dụ gốc dùng chung một dự án. Các bản dựng cho phiên bản .NET khác được lưu riêng trong `verify`.
-
-- `net8.0` → `bin/Release/verify/net8.0/projects`
-- `net9.0` → `bin/Release/projects`
-- `net10.0` → `bin/Release/verify/net10.0/projects`
-- `net481` → `bin/Release/verify/net481/projects`
+```text
+bin/Release/projects/default/modules/
+  CSharpConsoleApp/net481/CSharpConsoleApp.exe
+  CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
+  WinFormsApp/net9.0-windows/WinFormsApp.exe
+  CppBuilderApp/Win32/CppBuilderApp.exe
+```
 
 ## RealLink2 Broker · `127.0.0.1:1883`
 
@@ -218,7 +219,7 @@ Kết nối cả hai ứng dụng. Chọn **Write value** để ghi ở một c�
 | [MFCApp](demos/MFCApp/MFCApp.vcxproj) | Kết nối MFCApp và WinFormsApp. Ghi giá trị vào `a/test` trong MFCApp, đọc lại trong WinFormsApp rồi chọn **Request WinForms** trong MFCApp để kiểm tra phản hồi. |
 | [CSharpWebApp](demos/CSharpWebApp) | `http://127.0.0.1:5080` · Đăng ký `equipment/#`, gửi JSON rồi đọc bằng tên chủ đề chính xác. Chạy CSharpConsoleApp rồi nhấn **Send request** cho `consoleApp/request`. Ứng dụng web chờ `ReplyAsync` trong ba giây. Nếu hết thời gian, hãy kiểm tra nhật ký mô-đun trước khi thử lại vì chưa rõ yêu cầu đã được xử lý hay chưa. |
 | [CSharpServiceApp](demos/CSharpServiceApp) | Chạy ở bảng điều khiển hoặc dịch vụ Windows và trả lời `serviceApp/request`. |
-| [CppBuilderApp](demos/CppBuilderApp) ↔ CSharpServiceApp | Mở `CppBuilderApp.cbproj` trong RAD Studio, ghi và đọc `a/test` rồi chọn **Request Service** để gửi yêu cầu đến dịch vụ. |
+| [CppBuilderApp](demos/CppBuilderApp) | Mở `CppBuilderApp.cbproj` bằng C++Builder XE4 trở lên. Khi biên dịch cho Win32 hoặc Win64, DLL tương ứng được chép cạnh EXE. Kết nối, ghi và đọc `a/test`. Nhấn **Request Service** khi CSharpServiceApp đang chạy. |
 
 ```powershell
 dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
@@ -235,14 +236,14 @@ dotnet run -f net9.0-windows --project demos/CSharpServiceApp
 | --- | --- |
 | [CApp](demos/CApp/main.c) | C17 · Visual Studio v143 · x64 / Win32 |
 | [PythonApp](demos/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/PythonApp/reallink.py) |
-| [VbApp](demos/VbApp/Program.vb) | .NET 9 · `TryRead` · 5 s |
+| [VbApp](demos/VbApp/Form1.vb) | WinForms · Connect → Write value → Read value · 12.5 mm/s |
 | [DelphiApp](demos/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/DelphiApp/RealLink2.pas) |
 
 ```powershell
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
-dotnet run -f net9.0 --project demos/VbApp -- --once
+dotnet run -f net9.0-windows --project demos/VbApp
 ```
 
 - `/p:Platform=Win32` → `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`
@@ -359,38 +360,36 @@ internal class Program
 <a id="platform-vb"></a>
 
 <details>
-<summary>VB.NET · Ứng dụng dòng lệnh (.NET 8+)</summary>
+<summary>VB.NET · WinForms</summary>
 
-[VbApp](demos/VbApp/Program.vb) · `ReadJson(Of Double)` → `Double`
+Mở Form1.vb trong trình thiết kế của Visual Studio. Nhấn Connect rồi nhấn Write value. Khi Received hiển thị 12.5, nhấn Read value để xem 12.5 mm/s. Hàm nhận MQTT đưa tin vào hàng đợi. Bộ hẹn giờ cập nhật danh sách mỗi 100 ms. Để thử Request WinForms, hãy kết nối WinFormsApp trước.
 
-```vbnet
-Imports System
-Imports System.Threading
-Imports System.Threading.Tasks
+[Program.vb](demos/VbApp/Program.vb) · [Form1.vb](demos/VbApp/Form1.vb) · [Form1.Designer.vb](demos/VbApp/Form1.Designer.vb)
+
+```vb
+Imports System.Windows.Forms
+Imports Microsoft.Extensions.Logging
 Imports SpiralLab.RealLink2
 
 Module Program
-    Sub Main()
-        RunAsync().GetAwaiter().GetResult()
-    End Sub
+    <STAThread>
+    Public Sub Main()
+        Application.EnableVisualStyles()
+        Application.SetCompatibleTextRenderingDefault(False)
 
-    Private Async Function RunAsync() As Task
-        Const topic As String = "equipment/demo/vb/speed"
-        Using client As RealLinkClient = RealLinkFactory.Create(New RealLinkModuleConfig With {.ClientId = "guide-vb"})
-            Using timeout As New CancellationTokenSource(TimeSpan.FromSeconds(5))
-                Await client.StartAsync(timeout.Token)
-                Await client.SubscribeAsync(topic, cancellationToken:=timeout.Token)
-                Await client.PublishAsync(topic, 12.5, cancellationToken:=timeout.Token)
-
-                Dim sample As TopicValue = Nothing
-                While Not client.TryRead(topic, sample)
-                    Await Task.Delay(10, timeout.Token)
-                End While
-                Console.WriteLine(sample.ReadJson(Of Double)())
+        Dim config As New RealLinkMqttConfig With {
+            .ClientId = "VbApp",
+            .IsAutoReconnect = True,
+            .IsUseSharedMemory = False,
+            .SubscribeTopics = New String() {"a/test", "vbApp/request"}
+        }
+        Using client As IMqtt = RealLinkFactory.Create(config)
+            client.Logger.LogInformation("Opening VbApp")
+            Using window As New Form1(client)
+                Application.Run(window)
             End Using
-            Await client.StopAsync()
         End Using
-    End Function
+    End Sub
 End Module
 ```
 
@@ -401,39 +400,42 @@ End Module
 <details>
 <summary>WinForms · C#</summary>
 
-[WinForms](demos/WinFormsApp/Form1.cs) · `using System;` · `using SpiralLab.RealLink2;`
+Mở [Form1.cs](demos/WinFormsApp/Form1.cs) trong trình thiết kế Visual Studio. Hàm khởi tạo không tham số chỉ tạo giao diện. Main truyền IMqtt khi chạy. Nhấn Connect rồi Write value. Khi nhận a/test, nhấn Read value để xem giá trị 42.
 
-Thêm các thành viên sau và hai nút `writeButton`, `readButton`. Gọi `SetupMqtt();` một lần sau `InitializeComponent();`. Ghi, chờ nhận rồi đọc.
+Trong Form1.cs, hàm gọi lại MQTT lưu bản xem trước vào hàng đợi riêng của cửa sổ. Windows Forms Timer hiển thị tối đa 32 mục mỗi 100 ms. Yêu cầu được trả lời ngay, không chờ màn hình cập nhật. Đoạn mã sau trích các lệnh chính.
 
 ```csharp
-private readonly IMqtt client = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "guide-winforms" });
-private const string Topic = "equipment/axis/0/speed";
+private readonly IMqtt client;
+private const string ValueTopic = "a/test";
 
-private void SetupMqtt()
+public Form1()
 {
-    writeButton.Enabled = false;
-    Shown += async (sender, e) =>
-    {
-        try
-        {
-            await client.ConnectAsync();
-            await client.SubscribeAsync(Topic);
-            writeButton.Enabled = true;
-        }
-        catch (Exception ex) { Text = ex.Message; }
-    };
-    writeButton.Click += async (sender, e) =>
-    {
-        try { await client.PublishAsync(Topic, 12.5); }
-        catch (Exception ex) { Text = ex.Message; }
-    };
-    readButton.Click += (sender, e) =>
-    {
-        Text = client.TryRead(Topic, out var sample) ? sample.Text : "Waiting...";
-    };
-    FormClosed += (sender, e) => client.Dispose();
+    InitializeComponent();
+}
+
+public Form1(IMqtt client) : this()
+{
+    this.client = client;
+    client.OnMessageReceivedAsync += ReceivedAsync;
+    client.RequestReceivedAsync += RequestReceivedAsync;
+    // ...
+}
+
+private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
+{
+    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
+    return Task.CompletedTask;
+}
+
+private void ReadClicked(object sender, EventArgs e)
+{
+    TopicValue value;
+    if (client.TryRead(ValueTopic, out value))
+        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
 }
 ```
+
+[Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs) · [DemoLogEntry.cs](demos/Shared/DemoLogEntry.cs)
 
 </details>
 
@@ -442,37 +444,38 @@ private void SetupMqtt()
 <details>
 <summary>WPF · C#</summary>
 
-[WPF](demos/WpfApp/MainViewModel.cs) · `using System;` · `using SpiralLab.RealLink2;`
+Mở [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) trong trình thiết kế Visual Studio. Hàm khởi tạo không tham số chỉ tạo giao diện. Main truyền IMqtt khi chạy. Nhấn Connect rồi Write value. Khi nhận a/test, nhấn Read value để xem giá trị 42.
 
-Thêm các thành viên sau và hai nút `writeButton`, `readButton`. Gọi `SetupMqtt();` một lần sau `InitializeComponent();`. Ghi, chờ nhận rồi đọc.
+Trong [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs), hàm gọi lại MQTT lưu bản xem trước vào hàng đợi riêng của cửa sổ. DispatcherTimer hiển thị tối đa 32 mục mỗi 100 ms. Yêu cầu được trả lời ngay, không chờ màn hình cập nhật. Đoạn mã sau trích các lệnh chính.
 
 ```csharp
-private readonly IMqtt client = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "guide-wpf" });
-private const string Topic = "equipment/axis/0/speed";
+private readonly IMqtt client;
+private const string ValueTopic = "a/test";
 
-private void SetupMqtt()
+public MainWindow()
 {
-    writeButton.IsEnabled = false;
-    Loaded += async (sender, e) =>
-    {
-        try
-        {
-            await client.ConnectAsync();
-            await client.SubscribeAsync(Topic);
-            writeButton.IsEnabled = true;
-        }
-        catch (Exception ex) { Title = ex.Message; }
-    };
-    writeButton.Click += async (sender, e) =>
-    {
-        try { await client.PublishAsync(Topic, 12.5); }
-        catch (Exception ex) { Title = ex.Message; }
-    };
-    readButton.Click += (sender, e) =>
-    {
-        Title = client.TryRead(Topic, out var sample) ? sample.Text : "Waiting...";
-    };
-    Closed += (sender, e) => client.Dispose();
+    InitializeComponent();
+}
+
+public MainWindow(IMqtt client) : this()
+{
+    this.client = client;
+    client.OnMessageReceivedAsync += ReceivedAsync;
+    client.RequestReceivedAsync += RequestReceivedAsync;
+    // ...
+}
+
+private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
+{
+    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
+    return Task.CompletedTask;
+}
+
+private void ReadClicked(object sender, RoutedEventArgs e)
+{
+    TopicValue value;
+    if (client.TryRead(ValueTopic, out value))
+        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
 }
 ```
 
@@ -661,20 +664,17 @@ END_MESSAGE_MAP()
 C và C++ cùng dùng API C UTF-8 trong `reallink2_c.h`. MSVC liên kết thư viện nhập tương ứng. C++Builder tải hàm bằng `GetProcAddress`. [Unit1.cpp](demos/CppBuilderApp/Unit1.cpp)
 
 ```cpp
-#include <windows.h>
-#include "reallink2_c.h"
+#include "RealLinkApi.h"
 
 bool check_dll(HMODULE dll)
 {
-    if (!dll) return false;
-    auto create = (decltype(&rl2_mqtt_create))GetProcAddress(dll, "rl2_mqtt_create");
-    auto destroy = (decltype(&rl2_mqtt_destroy))GetProcAddress(dll, "rl2_mqtt_destroy");
-    if (!create || !destroy) return false;
-    rl2_config config = {};
+    RealLinkApi api;
+    if (!api.load(dll)) return false;
+    rl2_config config = { 0 };
     config.client_id = "vcl-view";
-    rl2_mqtt_client *client = create(&config);
+    rl2_mqtt_client *client = api.create(&config);
     if (!client) return false;
-    destroy(client);
+    api.destroy(client);
     return true;
 }
 ```

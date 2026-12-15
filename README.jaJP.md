@@ -63,7 +63,7 @@ flowchart LR
 projects/
 ├── default/
 │   ├── modules/
-│   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
+│   │   └── CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
 │   ├── modules.json
 │   ├── mqtt.json
 │   ├── gateways/
@@ -256,9 +256,9 @@ sequenceDiagram
 | .NET Framework 4.8.1+ | Windows · WinForms / WPF |
 | .NET 8 / 9 / 10 | Windows · Linux (WinForms / WPF → Windows) |
 | MSVC C++ / MFC | Windows x86 / x64 · DLL + LIB |
-| C++Builder | Windows Win32 / Win64x · DLL |
+| C++Builder XE4+ | Windows Win32 / Win64 · DLL |
 | [C](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr) | Windows x86 / x64 · [C API](SpiralLab.RealLink2.CApi/include/reallink2_c.h) |
-| [VB.NET](demos/VbApp/Program.vb) | .NET 9 · `RealLinkClient` |
+| [VB.NET](demos/VbApp/Form1.vb) | WinForms · `IMqtt` · .NET Framework 4.8.1 / .NET 8, 9, 10 |
 | Web | HTTP → ASP.NET Core → MQTT |
 
 [デモの .NET バージョンを選ぶ](DEMOS.jaJP.md#demo-framework) · `net8.0` / `net9.0` / `net10.0` / `net481`
@@ -267,7 +267,7 @@ sequenceDiagram
 
 ## 環境別サンプル
 
-- [C# · コンソール (.NET 8+)](DEMOS.jaJP.md#platform-console) · [VB.NET · コンソール (.NET 8+)](DEMOS.jaJP.md#platform-vb) · [WinForms · C#](DEMOS.jaJP.md#platform-winforms)
+- [C# · コンソール (.NET 8+)](DEMOS.jaJP.md#platform-console) · [VB.NET · WinForms](DEMOS.jaJP.md#platform-vb) · [WinForms · C#](DEMOS.jaJP.md#platform-winforms)
 - [WPF · C#](DEMOS.jaJP.md#platform-wpf) · [Windows サービス · .NET Worker](DEMOS.jaJP.md#platform-service) · [MSVC C++ · コンソール](DEMOS.jaJP.md#platform-cpp)
 - [MFC · C++](DEMOS.jaJP.md#platform-mfc) · [C++Builder · VCL](DEMOS.jaJP.md#platform-builder) · [C17 · Windows](DEMOS.jaJP.md#platform-c)
 - [Python 3 · ctypes](DEMOS.jaJP.md#platform-python) · [Delphi · Win32 / Win64](DEMOS.jaJP.md#platform-delphi) · [Web · ASP.NET Core + JavaScript](DEMOS.jaJP.md#platform-web)

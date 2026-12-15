@@ -48,7 +48,7 @@ Modulstatus und MQTT-Verbindung werden getrennt angezeigt. Nach **Zurücksetzen*
 
 1. Starten Sie den RealLink2-Broker. Wählen Sie im Launcher ein Projekt aus oder erstellen Sie über **Neu** ein Projekt. Beim nächsten Öffnen ist das letzte Projekt ausgewählt. Die Module starten Sie manuell. Die Projektnamen beider Anwendungen dürfen verschieden sein.
 2. Wählen Sie unter **Gateways** den Adapter, speichern Sie die MQTT- und Geräteverbindungen und prüfen Sie die Beispielzeilen in der **Themenzuordnung**. Jedes Gateway hat eine eigene MQTT-Verbindung und ein eigenes Paar aus JSON und CSV. Starten Sie nach Änderungen das betroffene Modul neu. Prüfen Sie auch Qualität und Zeitstempel der Daten, um die Geräteverbindung zu beurteilen.
-3. Geben Sie unter **Modul hinzufügen** eine eindeutige ID und einen Pfad wie `modules/CSharpConsoleApp/CSharpConsoleApp.exe` relativ zum ausgewählten Projektordner an. Eine Moduldatei im Projekt bleibt an ihrem Ort, auch wenn der Ordner anders heißt als die ID. Bei einer externen Moduldatei wird der gesamte Veröffentlichungsordner nach `modules/<ID>/` kopiert. Verwenden Sie dafür einen eigenen, vertrauenswürdigen Ordner. Beim Entfernen des Eintrags bleiben die Dateien erhalten. Stoppen Sie das Modul vor dem Austausch.
+3. Geben Sie unter **Modul hinzufügen** eine eindeutige ID und einen Pfad wie `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe` relativ zum ausgewählten Projektordner an. Eine Moduldatei im Projekt bleibt an ihrem Ort, auch wenn der Ordner anders heißt als die ID. Bei einer externen Moduldatei wird der gesamte Veröffentlichungsordner nach `modules/<ID>/` kopiert. Verwenden Sie dafür einen eigenen, vertrauenswürdigen Ordner. Beim Entfernen des Eintrags bleiben die Dateien erhalten. Stoppen Sie das Modul vor dem Austausch.
 4. Ordnen Sie die Module in einer Liste durch Ziehen der ersten Spalte. Der Launcher startet aktive Einträge von oben nach unten und stoppt sie in umgekehrter Reihenfolge. Dies gilt auch bei Mehrfachauswahl. Reset und Debugging erfordern `ModuleHost`.
 
    Wählen Sie mehrere Zeilen mit Strg oder Umschalt aus. Die unteren Schaltflächen starten, stoppen, initialisieren oder starten nur die ausgewählten Module neu. Der Start folgt der Projektreihenfolge, Stopp und Zurücksetzen erfolgen in umgekehrter Reihenfolge. Bei Fehlern wird das betroffene Modul gemeldet und die Verarbeitung fortgesetzt. Ziehen Sie die Zeilennummer zum Verschieben.
@@ -88,8 +88,8 @@ projects/
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
     modules/
-      WinFormsApp/WinFormsApp.exe
-      CSharpConsoleApp/CSharpConsoleApp.exe
+      WinFormsApp/net9.0-windows/WinFormsApp.exe
+      CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
 ```

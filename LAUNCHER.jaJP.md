@@ -56,7 +56,7 @@ RealLink2 ランチャー（`SpiralLab.RealLink2.Launcher`）は装置の各機�
    - 各ゲートウェイは個別の MQTT 接続と同名の JSON、CSV を使います。
    - 変更したモジュールのみ再起動します。
    - 機器の通信状態は値の品質とタイムスタンプも確認してください。
-3. **モジュール追加**で一意の ID と、選択したプロジェクトのルートを基準にした相対パス（例 `modules/CSharpConsoleApp/CSharpConsoleApp.exe`）を指定します。
+3. **モジュール追加**で一意の ID と、選択したプロジェクトのルートを基準にした相対パス（例 `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe`）を指定します。
    - プロジェクト内の EXE / .NET DLL はフォルダー名が ID と異なっても元の場所で実行されます。
    - 外部 EXE / .NET DLL の場合は発行フォルダー全体が `modules/<ID>/` にコピーされるため、信頼できる専用フォルダーを選びます。
    - 一覧から削除してもファイルは残ります。
@@ -101,8 +101,8 @@ projects/
       OpcUaServer/opcuaserver.json    OpcUaServer/opcuaserver.csv
       SecsGem/secsgem.json  SecsGem/secsgem.csv
     modules/
-      WinFormsApp/WinFormsApp.exe
-      CSharpConsoleApp/CSharpConsoleApp.exe
+      WinFormsApp/net9.0-windows/WinFormsApp.exe
+      CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
       Sensor/EquipmentModule.dll
       Modbus/GatewayApp.exe
 ```

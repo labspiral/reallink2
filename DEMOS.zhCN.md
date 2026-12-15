@@ -33,20 +33,20 @@ MFCApp 需要 v143 的 MFC 组件。
 
 ```text
 bin/<Debug|Release>/projects/default/
-  modules/MelsecGatewayApp/MelsecGatewayApp.exe
-  modules/ModbusGatewayApp/ModbusGatewayApp.exe
-  modules/AdsGatewayApp/AdsGatewayApp.exe
-  modules/S7GatewayApp/S7GatewayApp.exe
-  modules/FinsGatewayApp/FinsGatewayApp.exe
-  modules/OpcUaGatewayApp/OpcUaGatewayApp.exe
-  modules/OpcUaServerGatewayApp/OpcUaServerGatewayApp.exe
-  modules/SecsGemGatewayApp/SecsGemGatewayApp.exe
-  modules/CSharpConsoleApp/CSharpConsoleApp.exe
-  modules/CSharpServiceApp/CSharpServiceApp.exe
-  modules/VbApp/VbApp.exe
-  modules/CSharpWebApp/CSharpWebApp.exe
-  modules/WinFormsApp/WinFormsApp.exe
-  modules/WpfApp/WpfApp.exe
+  modules/MelsecGatewayApp/net9.0/MelsecGatewayApp.exe
+  modules/ModbusGatewayApp/net9.0/ModbusGatewayApp.exe
+  modules/AdsGatewayApp/net9.0/AdsGatewayApp.exe
+  modules/S7GatewayApp/net9.0/S7GatewayApp.exe
+  modules/FinsGatewayApp/net9.0/FinsGatewayApp.exe
+  modules/OpcUaGatewayApp/net9.0/OpcUaGatewayApp.exe
+  modules/OpcUaServerGatewayApp/net9.0/OpcUaServerGatewayApp.exe
+  modules/SecsGemGatewayApp/net9.0/SecsGemGatewayApp.exe
+  modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
+  modules/CSharpServiceApp/net9.0-windows/CSharpServiceApp.exe
+  modules/VbApp/net9.0-windows/VbApp.exe
+  modules/CSharpWebApp/net9.0/CSharpWebApp.exe
+  modules/WinFormsApp/net9.0-windows/WinFormsApp.exe
+  modules/WpfApp/net9.0-windows/WpfApp.exe
   modules/MFCApp/x64/MFCApp.exe
   modules/CApp/x64/CApp.exe
   modules/CppApp/Win32/CppApp.exe
@@ -82,7 +82,7 @@ bin/<Debug|Release>/projects/default/
 
 ```powershell
 dotnet build demos/CSharpConsoleApp -c Release -f net481
-.\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
+.\bin\Release\projects\default\modules\CSharpConsoleApp\net481\CSharpConsoleApp.exe
 ```
 
 在 `127.0.0.1:1883` 启动代理，再运行 `CSharpConsoleApp`。用已连接的测试客户端向 `equipment/console/sequence/input` 发送数字 `12.5`。查看 `equipment/console/sequence/output`，值应为 `25`。
@@ -91,20 +91,21 @@ dotnet build demos/CSharpConsoleApp -c Release -f net481
 
 ```powershell
 dotnet build gateway/ModbusGatewayApp -c Release -f net8.0
-$modules = './bin/Release/verify/net8.0/projects/default/modules'
-& "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
+$modules = './bin/Release/projects/default/modules'
+& "$modules/ModbusGatewayApp/net8.0/ModbusGatewayApp.exe" --check
 ```
 
 看到 `Offline check passed.` 表示配置文件和映射文件已通过检查。检查时不会连接设备。
 
-在 Launcher 中选择目标版本输出目录下的 `projects` 文件夹。下文路径以默认的 .NET 9 为例。
+在启动器中将项目根目录设为 `bin/Release/projects`。检测模块时，为每个模块选择一个运行版本。下例使用 .NET 9。
 
-默认的 .NET 9 示例与原生示例使用同一项目。其他 .NET 版本的生成结果单独保存在 `verify` 下。
-
-- `net8.0` → `bin/Release/verify/net8.0/projects`
-- `net9.0` → `bin/Release/projects`
-- `net10.0` → `bin/Release/verify/net10.0/projects`
-- `net481` → `bin/Release/verify/net481/projects`
+```text
+bin/Release/projects/default/modules/
+  CSharpConsoleApp/net481/CSharpConsoleApp.exe
+  CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
+  WinFormsApp/net9.0-windows/WinFormsApp.exe
+  CppBuilderApp/Win32/CppBuilderApp.exe
+```
 
 ## RealLink2 代理服务器 · `127.0.0.1:1883`
 
@@ -234,7 +235,7 @@ dotnet run -f net9.0 --project demos/CSharpConsoleApp
 | [MFCApp](demos/MFCApp/MFCApp.vcxproj) | 同时连接 MFCApp 和 WinFormsApp。在 MFCApp 中向 `a/test` 写入，在 WinFormsApp 中读取，再在 MFCApp 中点击 **Request WinForms** 查看回复。 |
 | [CSharpWebApp](demos/CSharpWebApp) | `http://127.0.0.1:5080` · 订阅 `equipment/#`，发送 JSON 后按完整主题名读取。 启动 CSharpConsoleApp，向 `consoleApp/request` 发送请求（**Send request**）。网页等待 `ReplyAsync` 回复 3 秒。超时后无法确定是否已处理，请先查看模块日志再重试。 |
 | [CSharpServiceApp](demos/CSharpServiceApp) | 作为控制台或 Windows 服务运行，响应 `serviceApp/request`。 |
-| [CppBuilderApp](demos/CppBuilderApp) ↔ CSharpServiceApp | 在 RAD Studio 中打开 `CppBuilderApp.cbproj`，读写 `a/test`，再点击 **Request Service** 请求服务回复。 |
+| [CppBuilderApp](demos/CppBuilderApp) | 用 C++Builder XE4 或更高版本打开 `CppBuilderApp.cbproj`，选择 Win32 或 Win64 进行编译。对应的 DLL 会自动复制到 EXE 所在目录。连接后读写 `a/test`，在 CSharpServiceApp 运行时点击 **Request Service**。 |
 
 ```powershell
 dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
@@ -251,14 +252,14 @@ dotnet run -f net9.0-windows --project demos/CSharpServiceApp
 | --- | --- |
 | [CApp](demos/CApp/main.c) | C17 · Visual Studio v143 · x64 / Win32 |
 | [PythonApp](demos/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/PythonApp/reallink.py) |
-| [VbApp](demos/VbApp/Program.vb) | .NET 9 · `TryRead` · 5 s |
+| [VbApp](demos/VbApp/Form1.vb) | WinForms · Connect → Write value → Read value · 12.5 mm/s |
 | [DelphiApp](demos/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/DelphiApp/RealLink2.pas) |
 
 ```powershell
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
-dotnet run -f net9.0 --project demos/VbApp -- --once
+dotnet run -f net9.0-windows --project demos/VbApp
 ```
 
 - `/p:Platform=Win32` → `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`
@@ -373,38 +374,36 @@ internal class Program
 <a id="platform-vb"></a>
 
 <details>
-<summary>VB.NET · 控制台 (.NET 8+)</summary>
+<summary>VB.NET · WinForms</summary>
 
-[VbApp](demos/VbApp/Program.vb) · `ReadJson(Of Double)` → `Double`
+在 Visual Studio 设计器中打开 Form1.vb。依次点击 Connect 和 Write value。等 Received 显示 12.5 后，点击 Read value 即可看到 12.5 mm/s。MQTT 回调将消息放入队列，计时器每 100 毫秒更新一次列表。要测试 Request WinForms，请先连接 WinFormsApp。
 
-```vbnet
-Imports System
-Imports System.Threading
-Imports System.Threading.Tasks
+[Program.vb](demos/VbApp/Program.vb) · [Form1.vb](demos/VbApp/Form1.vb) · [Form1.Designer.vb](demos/VbApp/Form1.Designer.vb)
+
+```vb
+Imports System.Windows.Forms
+Imports Microsoft.Extensions.Logging
 Imports SpiralLab.RealLink2
 
 Module Program
-    Sub Main()
-        RunAsync().GetAwaiter().GetResult()
-    End Sub
+    <STAThread>
+    Public Sub Main()
+        Application.EnableVisualStyles()
+        Application.SetCompatibleTextRenderingDefault(False)
 
-    Private Async Function RunAsync() As Task
-        Const topic As String = "equipment/demo/vb/speed"
-        Using client As RealLinkClient = RealLinkFactory.Create(New RealLinkModuleConfig With {.ClientId = "guide-vb"})
-            Using timeout As New CancellationTokenSource(TimeSpan.FromSeconds(5))
-                Await client.StartAsync(timeout.Token)
-                Await client.SubscribeAsync(topic, cancellationToken:=timeout.Token)
-                Await client.PublishAsync(topic, 12.5, cancellationToken:=timeout.Token)
-
-                Dim sample As TopicValue = Nothing
-                While Not client.TryRead(topic, sample)
-                    Await Task.Delay(10, timeout.Token)
-                End While
-                Console.WriteLine(sample.ReadJson(Of Double)())
+        Dim config As New RealLinkMqttConfig With {
+            .ClientId = "VbApp",
+            .IsAutoReconnect = True,
+            .IsUseSharedMemory = False,
+            .SubscribeTopics = New String() {"a/test", "vbApp/request"}
+        }
+        Using client As IMqtt = RealLinkFactory.Create(config)
+            client.Logger.LogInformation("Opening VbApp")
+            Using window As New Form1(client)
+                Application.Run(window)
             End Using
-            Await client.StopAsync()
         End Using
-    End Function
+    End Sub
 End Module
 ```
 
@@ -415,39 +414,42 @@ End Module
 <details>
 <summary>WinForms · C#</summary>
 
-[WinForms](demos/WinFormsApp/Form1.cs) · `using System;` · `using SpiralLab.RealLink2;`
+在 Visual Studio 设计器中打开 [Form1.cs](demos/WinFormsApp/Form1.cs) 编辑控件。无参构造函数只创建界面，运行时由 Main 传入 IMqtt。依次点击 Connect 和 Write value，收到 a/test 后点击 Read value 即可看到 42。
 
-在类中加入以下成员和 `writeButton`、`readButton` 两个按钮。在 `InitializeComponent();` 后调用一次 `SetupMqtt();`，写入后等待接收再读取。
+在 Form1.cs 中，MQTT 回调将预览放入窗口自己的队列。Windows Forms Timer 每 100 毫秒最多显示 32 条记录。请求会立即得到回复，无需等待界面刷新。以下代码节选了主要调用。
 
 ```csharp
-private readonly IMqtt client = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "guide-winforms" });
-private const string Topic = "equipment/axis/0/speed";
+private readonly IMqtt client;
+private const string ValueTopic = "a/test";
 
-private void SetupMqtt()
+public Form1()
 {
-    writeButton.Enabled = false;
-    Shown += async (sender, e) =>
-    {
-        try
-        {
-            await client.ConnectAsync();
-            await client.SubscribeAsync(Topic);
-            writeButton.Enabled = true;
-        }
-        catch (Exception ex) { Text = ex.Message; }
-    };
-    writeButton.Click += async (sender, e) =>
-    {
-        try { await client.PublishAsync(Topic, 12.5); }
-        catch (Exception ex) { Text = ex.Message; }
-    };
-    readButton.Click += (sender, e) =>
-    {
-        Text = client.TryRead(Topic, out var sample) ? sample.Text : "Waiting...";
-    };
-    FormClosed += (sender, e) => client.Dispose();
+    InitializeComponent();
+}
+
+public Form1(IMqtt client) : this()
+{
+    this.client = client;
+    client.OnMessageReceivedAsync += ReceivedAsync;
+    client.RequestReceivedAsync += RequestReceivedAsync;
+    // ...
+}
+
+private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
+{
+    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
+    return Task.CompletedTask;
+}
+
+private void ReadClicked(object sender, EventArgs e)
+{
+    TopicValue value;
+    if (client.TryRead(ValueTopic, out value))
+        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
 }
 ```
+
+[Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs) · [DemoLogEntry.cs](demos/Shared/DemoLogEntry.cs)
 
 </details>
 
@@ -456,37 +458,38 @@ private void SetupMqtt()
 <details>
 <summary>WPF · C#</summary>
 
-[WPF](demos/WpfApp/MainViewModel.cs) · `using System;` · `using SpiralLab.RealLink2;`
+在 Visual Studio 设计器中打开 [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) 编辑控件。无参构造函数只创建界面，运行时由 Main 传入 IMqtt。依次点击 Connect 和 Write value，收到 a/test 后点击 Read value 即可看到 42。
 
-在类中加入以下成员和 `writeButton`、`readButton` 两个按钮。在 `InitializeComponent();` 后调用一次 `SetupMqtt();`，写入后等待接收再读取。
+在 [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs) 中，MQTT 回调将预览放入窗口自己的队列。DispatcherTimer 每 100 毫秒最多显示 32 条记录。请求会立即得到回复，无需等待界面刷新。以下代码节选了主要调用。
 
 ```csharp
-private readonly IMqtt client = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "guide-wpf" });
-private const string Topic = "equipment/axis/0/speed";
+private readonly IMqtt client;
+private const string ValueTopic = "a/test";
 
-private void SetupMqtt()
+public MainWindow()
 {
-    writeButton.IsEnabled = false;
-    Loaded += async (sender, e) =>
-    {
-        try
-        {
-            await client.ConnectAsync();
-            await client.SubscribeAsync(Topic);
-            writeButton.IsEnabled = true;
-        }
-        catch (Exception ex) { Title = ex.Message; }
-    };
-    writeButton.Click += async (sender, e) =>
-    {
-        try { await client.PublishAsync(Topic, 12.5); }
-        catch (Exception ex) { Title = ex.Message; }
-    };
-    readButton.Click += (sender, e) =>
-    {
-        Title = client.TryRead(Topic, out var sample) ? sample.Text : "Waiting...";
-    };
-    Closed += (sender, e) => client.Dispose();
+    InitializeComponent();
+}
+
+public MainWindow(IMqtt client) : this()
+{
+    this.client = client;
+    client.OnMessageReceivedAsync += ReceivedAsync;
+    client.RequestReceivedAsync += RequestReceivedAsync;
+    // ...
+}
+
+private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
+{
+    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
+    return Task.CompletedTask;
+}
+
+private void ReadClicked(object sender, RoutedEventArgs e)
+{
+    TopicValue value;
+    if (client.TryRead(ValueTopic, out value))
+        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
 }
 ```
 
@@ -679,20 +682,17 @@ C 和 C++ 通过 `reallink2_c.h` 使用同一套 UTF-8 C API。
 MSVC 链接对应的导入库，C++Builder 通过 `GetProcAddress` 加载函数。 [Unit1.cpp](demos/CppBuilderApp/Unit1.cpp)
 
 ```cpp
-#include <windows.h>
-#include "reallink2_c.h"
+#include "RealLinkApi.h"
 
 bool check_dll(HMODULE dll)
 {
-    if (!dll) return false;
-    auto create = (decltype(&rl2_mqtt_create))GetProcAddress(dll, "rl2_mqtt_create");
-    auto destroy = (decltype(&rl2_mqtt_destroy))GetProcAddress(dll, "rl2_mqtt_destroy");
-    if (!create || !destroy) return false;
-    rl2_config config = {};
+    RealLinkApi api;
+    if (!api.load(dll)) return false;
+    rl2_config config = { 0 };
     config.client_id = "vcl-view";
-    rl2_mqtt_client *client = create(&config);
+    rl2_mqtt_client *client = api.create(&config);
     if (!client) return false;
-    destroy(client);
+    api.destroy(client);
     return true;
 }
 ```

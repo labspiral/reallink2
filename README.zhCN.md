@@ -63,7 +63,7 @@ flowchart LR
 projects/
 ├── default/
 │   ├── modules/
-│   │   └── CSharpConsoleApp/CSharpConsoleApp.exe
+│   │   └── CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
 │   ├── modules.json
 │   ├── mqtt.json
 │   ├── gateways/
@@ -254,9 +254,9 @@ sequenceDiagram
 | .NET Framework 4.8.1+ | Windows · WinForms / WPF |
 | .NET 8 / 9 / 10 | Windows · Linux (WinForms / WPF → Windows) |
 | MSVC C++ / MFC | Windows x86 / x64 · DLL + LIB |
-| C++Builder | Windows Win32 / Win64x · DLL |
+| C++Builder XE4+ | Windows Win32 / Win64 · DLL |
 | [C](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr) | Windows x86 / x64 · [C API](SpiralLab.RealLink2.CApi/include/reallink2_c.h) |
-| [VB.NET](demos/VbApp/Program.vb) | .NET 9 · `RealLinkClient` |
+| [VB.NET](demos/VbApp/Form1.vb) | WinForms · `IMqtt` · .NET Framework 4.8.1 / .NET 8, 9, 10 |
 | Web | HTTP → ASP.NET Core → MQTT |
 
 [选择示例使用的 .NET 版本](DEMOS.zhCN.md#demo-framework) · `net8.0` / `net9.0` / `net10.0` / `net481`
@@ -265,7 +265,7 @@ sequenceDiagram
 
 ## 各平台示例
 
-- [C# · 控制台 (.NET 8+)](DEMOS.zhCN.md#platform-console) · [VB.NET · 控制台 (.NET 8+)](DEMOS.zhCN.md#platform-vb) · [WinForms · C#](DEMOS.zhCN.md#platform-winforms)
+- [C# · 控制台 (.NET 8+)](DEMOS.zhCN.md#platform-console) · [VB.NET · WinForms](DEMOS.zhCN.md#platform-vb) · [WinForms · C#](DEMOS.zhCN.md#platform-winforms)
 - [WPF · C#](DEMOS.zhCN.md#platform-wpf) · [Windows 服务 · .NET Worker](DEMOS.zhCN.md#platform-service) · [MSVC C++ · 控制台](DEMOS.zhCN.md#platform-cpp)
 - [MFC · C++](DEMOS.zhCN.md#platform-mfc) · [C++Builder · VCL](DEMOS.zhCN.md#platform-builder) · [C17 · Windows](DEMOS.zhCN.md#platform-c)
 - [Python 3 · ctypes](DEMOS.zhCN.md#platform-python) · [Delphi · Win32 / Win64](DEMOS.zhCN.md#platform-delphi) · [网页 · ASP.NET Core + JavaScript](DEMOS.zhCN.md#platform-web)

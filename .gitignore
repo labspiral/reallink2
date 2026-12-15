@@ -7,6 +7,7 @@
 **/CppApp/x64/
 **/CppApp/Win32/
 **/CppBuilderApp/Win32/
+**/CppBuilderApp/Win64/
 **/CppBuilderApp/Win64x/
 *.user
 *.suo

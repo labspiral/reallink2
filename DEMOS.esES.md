@@ -31,20 +31,20 @@ Comprueba la conexión en la columna MQTT. Un programa en ejecución puede segui
 
 ```text
 bin/<Debug|Release>/projects/default/
-  modules/MelsecGatewayApp/MelsecGatewayApp.exe
-  modules/ModbusGatewayApp/ModbusGatewayApp.exe
-  modules/AdsGatewayApp/AdsGatewayApp.exe
-  modules/S7GatewayApp/S7GatewayApp.exe
-  modules/FinsGatewayApp/FinsGatewayApp.exe
-  modules/OpcUaGatewayApp/OpcUaGatewayApp.exe
-  modules/OpcUaServerGatewayApp/OpcUaServerGatewayApp.exe
-  modules/SecsGemGatewayApp/SecsGemGatewayApp.exe
-  modules/CSharpConsoleApp/CSharpConsoleApp.exe
-  modules/CSharpServiceApp/CSharpServiceApp.exe
-  modules/VbApp/VbApp.exe
-  modules/CSharpWebApp/CSharpWebApp.exe
-  modules/WinFormsApp/WinFormsApp.exe
-  modules/WpfApp/WpfApp.exe
+  modules/MelsecGatewayApp/net9.0/MelsecGatewayApp.exe
+  modules/ModbusGatewayApp/net9.0/ModbusGatewayApp.exe
+  modules/AdsGatewayApp/net9.0/AdsGatewayApp.exe
+  modules/S7GatewayApp/net9.0/S7GatewayApp.exe
+  modules/FinsGatewayApp/net9.0/FinsGatewayApp.exe
+  modules/OpcUaGatewayApp/net9.0/OpcUaGatewayApp.exe
+  modules/OpcUaServerGatewayApp/net9.0/OpcUaServerGatewayApp.exe
+  modules/SecsGemGatewayApp/net9.0/SecsGemGatewayApp.exe
+  modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
+  modules/CSharpServiceApp/net9.0-windows/CSharpServiceApp.exe
+  modules/VbApp/net9.0-windows/VbApp.exe
+  modules/CSharpWebApp/net9.0/CSharpWebApp.exe
+  modules/WinFormsApp/net9.0-windows/WinFormsApp.exe
+  modules/WpfApp/net9.0-windows/WpfApp.exe
   modules/MFCApp/x64/MFCApp.exe
   modules/CApp/x64/CApp.exe
   modules/CppApp/Win32/CppApp.exe
@@ -80,7 +80,7 @@ Instale el paquete de destino de .NET Framework 4.8.1 en Windows. `CSharpWebApp`
 
 ```powershell
 dotnet build demos/CSharpConsoleApp -c Release -f net481
-.\bin\Release\verify\net481\projects\default\modules\CSharpConsoleApp\CSharpConsoleApp.exe
+.\bin\Release\projects\default\modules\CSharpConsoleApp\net481\CSharpConsoleApp.exe
 ```
 
 Inicie el bróker en `127.0.0.1:1883` y ejecute `CSharpConsoleApp`. Con un cliente de prueba conectado, envíe el número `12.5` a `equipment/console/sequence/input`. Verá `25` en `equipment/console/sequence/output`.
@@ -89,20 +89,21 @@ Inicie el bróker en `127.0.0.1:1883` y ejecute `CSharpConsoleApp`. Con un clien
 
 ```powershell
 dotnet build gateway/ModbusGatewayApp -c Release -f net8.0
-$modules = './bin/Release/verify/net8.0/projects/default/modules'
-& "$modules/ModbusGatewayApp/ModbusGatewayApp.exe" --check
+$modules = './bin/Release/projects/default/modules'
+& "$modules/ModbusGatewayApp/net8.0/ModbusGatewayApp.exe" --check
 ```
 
 `Offline check passed.` indica que los archivos de configuración y asignación pasaron la prueba. No se establece conexión con el dispositivo.
 
-En Launcher, elija la carpeta `projects` del directorio de salida de la versión elegida. Las rutas siguientes corresponden a .NET 9.
+En Launcher, elija `bin/Release/projects` como carpeta raíz. En Detectar módulos, seleccione una versión por módulo. Los ejemplos usan .NET 9.
 
-Los ejemplos de .NET 9 y los nativos comparten el proyecto predeterminado. Las compilaciones para otras versiones de .NET se guardan por separado en `verify`.
-
-- `net8.0` → `bin/Release/verify/net8.0/projects`
-- `net9.0` → `bin/Release/projects`
-- `net10.0` → `bin/Release/verify/net10.0/projects`
-- `net481` → `bin/Release/verify/net481/projects`
+```text
+bin/Release/projects/default/modules/
+  CSharpConsoleApp/net481/CSharpConsoleApp.exe
+  CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
+  WinFormsApp/net9.0-windows/WinFormsApp.exe
+  CppBuilderApp/Win32/CppBuilderApp.exe
+```
 
 ## RealLink2 Broker · `127.0.0.1:1883`
 
@@ -230,7 +231,7 @@ Conecta ambas aplicaciones. Pulsa **Write value** para escribir en una ventana y
 | [MFCApp](demos/MFCApp/MFCApp.vcxproj) | Conecta MFCApp y WinFormsApp. Escribe en `a/test` desde MFCApp y lee el valor en WinFormsApp. Pulsa **Request WinForms** en MFCApp para comprobar la respuesta. |
 | [CSharpWebApp](demos/CSharpWebApp) | `http://127.0.0.1:5080` · Suscríbete a `equipment/#`, envía JSON y lee el valor usando el nombre exacto del tema. Inicie CSharpConsoleApp y pulse **Send request** para `consoleApp/request`. La aplicación web espera tres segundos a que llegue la respuesta de `ReplyAsync`. Si vence el plazo, el resultado es incierto. Revise el registro del módulo antes de reintentar. |
 | [CSharpServiceApp](demos/CSharpServiceApp) | Responde a `serviceApp/request` como consola o servicio de Windows. |
-| [CppBuilderApp](demos/CppBuilderApp) ↔ CSharpServiceApp | Abre `CppBuilderApp.cbproj` en RAD Studio, escribe y lee `a/test` y envía una solicitud al servicio con **Request Service**. |
+| [CppBuilderApp](demos/CppBuilderApp) | Abre `CppBuilderApp.cbproj` con C++Builder XE4 o posterior. Al compilar para Win32 o Win64, se copia la DLL junto al EXE. Conéctate, escribe y lee `a/test`. Con CSharpServiceApp en ejecución, pulsa **Request Service**. |
 
 ```powershell
 dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
@@ -247,14 +248,14 @@ Suscríbete a `equipment/demo/+/speed` en el cliente de prueba. Cada ejemplo pub
 | --- | --- |
 | [CApp](demos/CApp/main.c) | C17 · Visual Studio v143 · x64 / Win32 |
 | [PythonApp](demos/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/PythonApp/reallink.py) |
-| [VbApp](demos/VbApp/Program.vb) | .NET 9 · `TryRead` · 5 s |
+| [VbApp](demos/VbApp/Form1.vb) | WinForms · Connect → Write value → Read value · 12.5 mm/s |
 | [DelphiApp](demos/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/DelphiApp/RealLink2.pas) |
 
 ```powershell
 msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
 python demos/PythonApp/main.py --once
-dotnet run -f net9.0 --project demos/VbApp -- --once
+dotnet run -f net9.0-windows --project demos/VbApp
 ```
 
 - `/p:Platform=Win32` → `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`
@@ -371,38 +372,36 @@ internal class Program
 <a id="platform-vb"></a>
 
 <details>
-<summary>VB.NET · Consola (.NET 8+)</summary>
+<summary>VB.NET · WinForms</summary>
 
-[VbApp](demos/VbApp/Program.vb) · `ReadJson(Of Double)` → `Double`
+Abra Form1.vb en el diseñador de Visual Studio. Pulse Connect y luego Write value. Cuando aparezca 12.5 en Received, pulse Read value para ver 12.5 mm/s. El controlador de MQTT pone los mensajes en una cola y un temporizador actualiza la lista cada 100 ms. Para probar Request WinForms, conecte primero WinFormsApp.
 
-```vbnet
-Imports System
-Imports System.Threading
-Imports System.Threading.Tasks
+[Program.vb](demos/VbApp/Program.vb) · [Form1.vb](demos/VbApp/Form1.vb) · [Form1.Designer.vb](demos/VbApp/Form1.Designer.vb)
+
+```vb
+Imports System.Windows.Forms
+Imports Microsoft.Extensions.Logging
 Imports SpiralLab.RealLink2
 
 Module Program
-    Sub Main()
-        RunAsync().GetAwaiter().GetResult()
-    End Sub
+    <STAThread>
+    Public Sub Main()
+        Application.EnableVisualStyles()
+        Application.SetCompatibleTextRenderingDefault(False)
 
-    Private Async Function RunAsync() As Task
-        Const topic As String = "equipment/demo/vb/speed"
-        Using client As RealLinkClient = RealLinkFactory.Create(New RealLinkModuleConfig With {.ClientId = "guide-vb"})
-            Using timeout As New CancellationTokenSource(TimeSpan.FromSeconds(5))
-                Await client.StartAsync(timeout.Token)
-                Await client.SubscribeAsync(topic, cancellationToken:=timeout.Token)
-                Await client.PublishAsync(topic, 12.5, cancellationToken:=timeout.Token)
-
-                Dim sample As TopicValue = Nothing
-                While Not client.TryRead(topic, sample)
-                    Await Task.Delay(10, timeout.Token)
-                End While
-                Console.WriteLine(sample.ReadJson(Of Double)())
+        Dim config As New RealLinkMqttConfig With {
+            .ClientId = "VbApp",
+            .IsAutoReconnect = True,
+            .IsUseSharedMemory = False,
+            .SubscribeTopics = New String() {"a/test", "vbApp/request"}
+        }
+        Using client As IMqtt = RealLinkFactory.Create(config)
+            client.Logger.LogInformation("Opening VbApp")
+            Using window As New Form1(client)
+                Application.Run(window)
             End Using
-            Await client.StopAsync()
         End Using
-    End Function
+    End Sub
 End Module
 ```
 
@@ -413,39 +412,42 @@ End Module
 <details>
 <summary>WinForms · C#</summary>
 
-[WinForms](demos/WinFormsApp/Form1.cs) · `using System;` · `using SpiralLab.RealLink2;`
+Abre [Form1.cs](demos/WinFormsApp/Form1.cs) en el diseñador de Visual Studio. El constructor sin parámetros crea la interfaz. Main pasa IMqtt en tiempo de ejecución. Pulsa Connect y Write value. Cuando llegue a/test, pulsa Read value para ver 42.
 
-Añade los miembros siguientes y los botones `writeButton` y `readButton`. Llama a `SetupMqtt();` una vez tras `InitializeComponent();`. Escribe y espera a la recepción antes de leer.
+En Form1.cs, la devolución de llamada de MQTT guarda una vista previa en la cola de la ventana. El Windows Forms Timer muestra hasta 32 entradas cada 100 ms. Las solicitudes se responden sin esperar a la pantalla. El fragmento muestra las llamadas principales.
 
 ```csharp
-private readonly IMqtt client = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "guide-winforms" });
-private const string Topic = "equipment/axis/0/speed";
+private readonly IMqtt client;
+private const string ValueTopic = "a/test";
 
-private void SetupMqtt()
+public Form1()
 {
-    writeButton.Enabled = false;
-    Shown += async (sender, e) =>
-    {
-        try
-        {
-            await client.ConnectAsync();
-            await client.SubscribeAsync(Topic);
-            writeButton.Enabled = true;
-        }
-        catch (Exception ex) { Text = ex.Message; }
-    };
-    writeButton.Click += async (sender, e) =>
-    {
-        try { await client.PublishAsync(Topic, 12.5); }
-        catch (Exception ex) { Text = ex.Message; }
-    };
-    readButton.Click += (sender, e) =>
-    {
-        Text = client.TryRead(Topic, out var sample) ? sample.Text : "Waiting...";
-    };
-    FormClosed += (sender, e) => client.Dispose();
+    InitializeComponent();
+}
+
+public Form1(IMqtt client) : this()
+{
+    this.client = client;
+    client.OnMessageReceivedAsync += ReceivedAsync;
+    client.RequestReceivedAsync += RequestReceivedAsync;
+    // ...
+}
+
+private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
+{
+    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
+    return Task.CompletedTask;
+}
+
+private void ReadClicked(object sender, EventArgs e)
+{
+    TopicValue value;
+    if (client.TryRead(ValueTopic, out value))
+        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
 }
 ```
+
+[Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs) · [DemoLogEntry.cs](demos/Shared/DemoLogEntry.cs)
 
 </details>
 
@@ -454,37 +456,38 @@ private void SetupMqtt()
 <details>
 <summary>WPF · C#</summary>
 
-[WPF](demos/WpfApp/MainViewModel.cs) · `using System;` · `using SpiralLab.RealLink2;`
+Abre [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) en el diseñador de Visual Studio. El constructor sin parámetros crea la interfaz. Main pasa IMqtt en tiempo de ejecución. Pulsa Connect y Write value. Cuando llegue a/test, pulsa Read value para ver 42.
 
-Añade los miembros siguientes y los botones `writeButton` y `readButton`. Llama a `SetupMqtt();` una vez tras `InitializeComponent();`. Escribe y espera a la recepción antes de leer.
+En [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs), la devolución de llamada de MQTT guarda una vista previa en la cola de la ventana. El DispatcherTimer muestra hasta 32 entradas cada 100 ms. Las solicitudes se responden sin esperar a la pantalla. El fragmento muestra las llamadas principales.
 
 ```csharp
-private readonly IMqtt client = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "guide-wpf" });
-private const string Topic = "equipment/axis/0/speed";
+private readonly IMqtt client;
+private const string ValueTopic = "a/test";
 
-private void SetupMqtt()
+public MainWindow()
 {
-    writeButton.IsEnabled = false;
-    Loaded += async (sender, e) =>
-    {
-        try
-        {
-            await client.ConnectAsync();
-            await client.SubscribeAsync(Topic);
-            writeButton.IsEnabled = true;
-        }
-        catch (Exception ex) { Title = ex.Message; }
-    };
-    writeButton.Click += async (sender, e) =>
-    {
-        try { await client.PublishAsync(Topic, 12.5); }
-        catch (Exception ex) { Title = ex.Message; }
-    };
-    readButton.Click += (sender, e) =>
-    {
-        Title = client.TryRead(Topic, out var sample) ? sample.Text : "Waiting...";
-    };
-    Closed += (sender, e) => client.Dispose();
+    InitializeComponent();
+}
+
+public MainWindow(IMqtt client) : this()
+{
+    this.client = client;
+    client.OnMessageReceivedAsync += ReceivedAsync;
+    client.RequestReceivedAsync += RequestReceivedAsync;
+    // ...
+}
+
+private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
+{
+    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
+    return Task.CompletedTask;
+}
+
+private void ReadClicked(object sender, RoutedEventArgs e)
+{
+    TopicValue value;
+    if (client.TryRead(ValueTopic, out value))
+        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
 }
 ```
 
@@ -679,20 +682,17 @@ END_MESSAGE_MAP()
 C y C++ comparten la API de C en UTF-8 de `reallink2_c.h`. MSVC enlaza la biblioteca de importación correspondiente. C++Builder carga las funciones con `GetProcAddress`. [Unit1.cpp](demos/CppBuilderApp/Unit1.cpp)
 
 ```cpp
-#include <windows.h>
-#include "reallink2_c.h"
+#include "RealLinkApi.h"
 
 bool check_dll(HMODULE dll)
 {
-    if (!dll) return false;
-    auto create = (decltype(&rl2_mqtt_create))GetProcAddress(dll, "rl2_mqtt_create");
-    auto destroy = (decltype(&rl2_mqtt_destroy))GetProcAddress(dll, "rl2_mqtt_destroy");
-    if (!create || !destroy) return false;
-    rl2_config config = {};
+    RealLinkApi api;
+    if (!api.load(dll)) return false;
+    rl2_config config = { 0 };
     config.client_id = "vcl-view";
-    rl2_mqtt_client *client = create(&config);
+    rl2_mqtt_client *client = api.create(&config);
     if (!client) return false;
-    destroy(client);
+    api.destroy(client);
     return true;
 }
 ```
