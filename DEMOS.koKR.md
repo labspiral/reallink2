@@ -59,6 +59,35 @@ bin/<Debug|Release>/projects/default/
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="equipment-examples"></a>
+
+## 가상 장비를 골라 운전하기
+
+실제 장치 없이 실행합니다. HMI는 요청을 보내고 제어기는 장치의 응답을 확인해 다음 단계를 결정합니다. 먼저 EFEM에서 **5 wafers**를 골라 보세요.
+
+1. Visual Studio에서 아래 솔루션 하나를 열고 **Debug / x64**로 빌드하세요. .NET 9와 MSVC v143 C++ 도구가 필요합니다. 기본 데모와 별개로 장비별 프로젝트가 생깁니다.
+2. 브로커를 시작하세요. 런처의 프로젝트 모음 폴더로 `bin/Debug/projects`를 선택하세요. 표의 프로젝트에서 **모듈 탐색**을 누르고 각 폴더에서 실행 파일을 하나씩 등록하세요.
+3. 모션은 **C# 또는 C++ 하나만** 선택하세요. 예를 들어 `efem/modules/efem_motion/`에 있는 `net9.0/motion.exe`와 `x64/motion.exe`는 같은 ID와 토픽을 씁니다. 나머지는 .NET 9를 선택하세요. 장치, 제어기, HMI 순서로 등록하고 **장비 시작**을 누르세요.
+4. HMI에서 **Connect → Home**을 누르세요. 원점 복귀 후 **Referenced**가 표시되면 레시피를 선택하고 **Start**를 누르세요. **Stop**은 일시정지, **Resume**은 재개입니다. **Warning**은 경고를 표시하고 **Fault**는 공정을 멈춥니다. 오류 또는 배치 완료 후 **Reset → Home**으로 다시 준비하세요.
+
+| 프로젝트와 솔루션 | 모션 | 확인할 동작 |
+| --- | --- | --- |
+| [`efem`](demos/example_efem/example_efem.sln) | [C# `motion`](demos/example_efem/motion/Program.cs) · [C++](demos/example_efem/motion_cpp/motion.cpp) | 두 로드포트 사이에서 웨이퍼를 꺼내 노치를 정렬하고 빈 슬롯에 넣습니다. |
+| [`laser_marking`](demos/example_laser_marking/example_laser_marking.sln) | [C# `motion`](demos/example_laser_marking/motion/Program.cs) · [C++](demos/example_laser_marking/motion_cpp/motion.cpp) | 가상 시리얼을 정렬하고 마킹한 뒤 판독합니다. 4번은 대비가 낮습니다. |
+| [`conveyor`](demos/example_conveyor/example_conveyor.sln) | [C# `belt`](demos/example_conveyor/belt/Program.cs) · [C++](demos/example_conveyor/belt_cpp/belt.cpp) | 투입부터 배출까지 다섯 공정을 거칩니다. 폭이 큰 제품 3개를 분리합니다. |
+| [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | 모의 호스트가 로컬 게이트웨이와 HSMS로 통신합니다. SVID 101과 CEID 1001을 확인하세요. |
+| [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | 좌우 카메라가 보낸 영상에서 3번 패널의 암선과 6번의 밝은 점을 확인하세요. |
+| [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | Modbus TCP 게이트웨이가 가상 PLC의 HR0~HR2를 읽습니다. 4번은 압력 미달입니다. |
+
+통신은 프로젝트의 `topics.csv`에서 확인하세요. EFEM은 `equipment/efem/01/#`를 구독합니다. 매번 새 Id를 쓰고 Retain은 끄세요. 축은 350 ms 동안 새 지령이 없으면 멈춥니다. 실제 장비의 안전 회로를 대신할 수 없습니다.
+
+모의 GEM과 PLC는 각각 로컬 TCP 15501과 15502를 씁니다. 일반 빌드는 하위 폴더까지 복사하세요. Windows x64에서 실행 파일 하나와 편집 가능한 JSON·CSV만 배포하려면 아래처럼 게시하세요. .NET 9 런타임이 필요합니다.
+
+```powershell
+dotnet publish demos/example_gem_equipment/secsgem/secsgem.csproj -c Release -f net9.0 -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o bin/deploy/secsgem
+dotnet publish demos/example_plc_equipment/modbus/modbus.csproj -c Release -f net9.0 -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o bin/deploy/modbus
+```
+
 <a id="wafer-inspection"></a>
 
 ## 웨이퍼 한 장 검사하기

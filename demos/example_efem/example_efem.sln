@@ -1,0 +1,89 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Topics", "Topics", "{08ABC64F-4109-4049-AC4F-040456A59132}"
+	ProjectSection(SolutionItems) = preProject
+		topics.csv = topics.csv
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "loadport1", "loadport1\loadport1.csproj", "{C743B236-236A-484C-A65B-10B255760001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "loadport2", "loadport2\loadport2.csproj", "{C743B236-236A-484C-A65B-10B255760002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "aligner", "aligner\aligner.csproj", "{C743B236-236A-484C-A65B-10B255760003}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "motion_cpp", "motion_cpp\motion.vcxproj", "{70936296-AF6B-43DF-81CF-03C015DAD741}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "motion", "motion\motion.csproj", "{C743B236-236A-484C-A65B-10B255760004}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "scheduler", "scheduler\scheduler.csproj", "{C743B236-236A-484C-A65B-10B255760005}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "hmi", "hmi\hmi.csproj", "{C743B236-236A-484C-A65B-10B255760006}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Debug|Win32 = Debug|Win32
+		Release|x64 = Release|x64
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C743B236-236A-484C-A65B-10B255760001}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760001}.Debug|x64.Build.0 = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760001}.Debug|Win32.ActiveCfg = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760001}.Debug|Win32.Build.0 = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760001}.Release|x64.ActiveCfg = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760001}.Release|x64.Build.0 = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760001}.Release|Win32.ActiveCfg = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760001}.Release|Win32.Build.0 = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760002}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760002}.Debug|x64.Build.0 = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760002}.Debug|Win32.ActiveCfg = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760002}.Debug|Win32.Build.0 = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760002}.Release|x64.ActiveCfg = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760002}.Release|x64.Build.0 = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760002}.Release|Win32.ActiveCfg = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760002}.Release|Win32.Build.0 = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760003}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760003}.Debug|x64.Build.0 = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760003}.Debug|Win32.ActiveCfg = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760003}.Debug|Win32.Build.0 = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760003}.Release|x64.ActiveCfg = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760003}.Release|x64.Build.0 = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760003}.Release|Win32.ActiveCfg = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760003}.Release|Win32.Build.0 = Release|Any CPU
+		{70936296-AF6B-43DF-81CF-03C015DAD741}.Debug|x64.ActiveCfg = Debug|x64
+		{70936296-AF6B-43DF-81CF-03C015DAD741}.Debug|x64.Build.0 = Debug|x64
+		{70936296-AF6B-43DF-81CF-03C015DAD741}.Debug|Win32.ActiveCfg = Debug|Win32
+		{70936296-AF6B-43DF-81CF-03C015DAD741}.Debug|Win32.Build.0 = Debug|Win32
+		{70936296-AF6B-43DF-81CF-03C015DAD741}.Release|x64.ActiveCfg = Release|x64
+		{70936296-AF6B-43DF-81CF-03C015DAD741}.Release|x64.Build.0 = Release|x64
+		{70936296-AF6B-43DF-81CF-03C015DAD741}.Release|Win32.ActiveCfg = Release|Win32
+		{70936296-AF6B-43DF-81CF-03C015DAD741}.Release|Win32.Build.0 = Release|Win32
+		{C743B236-236A-484C-A65B-10B255760004}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760004}.Debug|x64.Build.0 = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760004}.Debug|Win32.ActiveCfg = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760004}.Debug|Win32.Build.0 = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760004}.Release|x64.ActiveCfg = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760004}.Release|x64.Build.0 = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760004}.Release|Win32.ActiveCfg = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760004}.Release|Win32.Build.0 = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760005}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760005}.Debug|x64.Build.0 = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760005}.Debug|Win32.ActiveCfg = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760005}.Debug|Win32.Build.0 = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760005}.Release|x64.ActiveCfg = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760005}.Release|x64.Build.0 = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760005}.Release|Win32.ActiveCfg = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760005}.Release|Win32.Build.0 = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760006}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760006}.Debug|x64.Build.0 = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760006}.Debug|Win32.ActiveCfg = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760006}.Debug|Win32.Build.0 = Debug|Any CPU
+		{C743B236-236A-484C-A65B-10B255760006}.Release|x64.ActiveCfg = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760006}.Release|x64.Build.0 = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760006}.Release|Win32.ActiveCfg = Release|Any CPU
+		{C743B236-236A-484C-A65B-10B255760006}.Release|Win32.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

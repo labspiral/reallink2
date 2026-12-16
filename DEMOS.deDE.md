@@ -61,6 +61,35 @@ Ordnen Sie die Module in einer Liste durch Ziehen der ersten Spalte. Der Launche
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="equipment-examples"></a>
+
+## Eine simulierte Anlage starten
+
+Sie brauchen keine Hardware. Das HMI stellt Anfragen. Die Steuerung prüft die Antworten der Geräte und legt den nächsten Schritt fest. Beginnen Sie beim EFEM mit **5 wafers**.
+
+1. Öffnen Sie eine Lösung aus der Tabelle in Visual Studio. Erstellen Sie **Debug / x64** mit .NET 9 und den MSVC-v143-Tools für C++. Jede Anlage erhält ein eigenes Projekt.
+2. Starten Sie den Broker. Wählen Sie im Launcher `bin/Debug/projects` als Projektordner. Wählen Sie das Projekt und klicken Sie auf **Detect modules**. Registrieren Sie je Ordner eine ausführbare Datei.
+3. Wählen Sie für die Achse **entweder C# oder C++**. Unter `efem/modules/efem_motion/` verwenden `net9.0/motion.exe` und `x64/motion.exe` dieselbe ID und dieselben Topics. Wählen Sie für die anderen Module .NET 9. Registrieren Sie zuerst die Geräte, dann die Steuerung und das HMI. Klicken Sie auf **Equipment Start**.
+4. Klicken Sie im HMI auf **Connect → Home**. Sobald **Referenced** erscheint, wählen Sie ein Rezept und klicken auf **Start**. **Stop** pausiert den Ablauf, **Resume** setzt ihn fort. **Warning** zeigt eine Warnung und **Fault** hält den Prozess an. Nach einer Störung oder einem fertigen Los wählen Sie **Reset → Home**.
+
+| Projekt und Lösung | Achse | Was Sie beobachten können |
+| --- | --- | --- |
+| [`efem`](demos/example_efem/example_efem.sln) | [C# `motion`](demos/example_efem/motion/Program.cs) · [C++](demos/example_efem/motion_cpp/motion.cpp) | Wafer werden zwischen zwei Ladeports transportiert und an der Kerbe ausgerichtet. |
+| [`laser_marking`](demos/example_laser_marking/example_laser_marking.sln) | [C# `motion`](demos/example_laser_marking/motion/Program.cs) · [C++](demos/example_laser_marking/motion_cpp/motion.cpp) | Eine Seriennummer wird virtuell markiert und geprüft. Teil 4 hat zu wenig Kontrast. |
+| [`conveyor`](demos/example_conveyor/example_conveyor.sln) | [C# `belt`](demos/example_conveyor/belt/Program.cs) · [C++](demos/example_conveyor/belt_cpp/belt.cpp) | Fünf Stationen schleusen drei zu breite Teile aus. |
+| [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | Ein simulierter Host kommuniziert über HSMS mit dem lokalen Gateway. Prüfen Sie SVID 101 und CEID 1001. |
+| [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | Die Kameras zeigen einen dunklen Streifen auf Panel 3 und einen hellen Punkt auf Panel 6. |
+| [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | Das Modbus-TCP-Gateway liest HR0–HR2 der virtuellen SPS. Bei Teil 4 ist der Druck zu niedrig. |
+
+Die Topics stehen in `topics.csv`. Abonnieren Sie für das EFEM `equipment/efem/01/#`. Verwenden Sie pro Befehl eine neue Id und lassen Sie Retain aus. Ohne neuen Sollwert hält die Achse nach 350 ms an. Die Simulation ersetzt keine Sicherheitseinrichtungen.
+
+GEM und SPS verwenden die lokalen TCP-Ports 15501 und 15502. Kopieren Sie bei einem normalen Build alle Unterordner mit. Mit den folgenden Befehlen erhalten Sie unter Windows x64 je eine EXE mit bearbeitbaren JSON- und CSV-Dateien. Die .NET-9-Laufzeit ist erforderlich.
+
+```powershell
+dotnet publish demos/example_gem_equipment/secsgem/secsgem.csproj -c Release -f net9.0 -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o bin/deploy/secsgem
+dotnet publish demos/example_plc_equipment/modbus/modbus.csproj -c Release -f net9.0 -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o bin/deploy/modbus
+```
+
 <a id="wafer-inspection"></a>
 
 ## Einen Wafer prüfen

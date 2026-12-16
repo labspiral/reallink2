@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworks>net9.0-windows;net8.0-windows;net481</TargetFrameworks>
+    <TargetFrameworks Condition="'$(NETCoreAppMaximumVersion)' &gt;= '10.0'">$(TargetFrameworks);net10.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <StartupObject>Equipment.Program</StartupObject>
+    <StationPath>..\..\..\bin\$(Configuration)\projects\efem\</StationPath>
+    <OutputPath>$(StationPath)modules\efem_hmi\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
+    <Compile Include="..\Station.cs" Link="Station.cs" />
+    <Compile Include="..\..\Equipment\Contract.cs" Link="Contract.cs" />
+    <Compile Include="..\..\Equipment\Program.cs" Link="Program.cs" />
+    <Compile Include="..\..\Equipment\OperatorWindow.xaml.cs" Link="OperatorWindow.xaml.cs" />
+    <Compile Include="..\..\Equipment\Drawing.cs" Link="Drawing.cs" />
+    <Page Include="..\..\Equipment\OperatorWindow.xaml" Link="OperatorWindow.xaml" />
+  </ItemGroup>
+</Project>

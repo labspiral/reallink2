@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net9.0;net8.0;net481</TargetFrameworks>
+    <TargetFrameworks Condition="'$(NETCoreAppMaximumVersion)' &gt;= '10.0'">$(TargetFrameworks);net10.0</TargetFrameworks>
+    <StationPath>..\..\..\bin\$(Configuration)\projects\efem\</StationPath>
+    <OutputPath>$(StationPath)modules\efem_aligner\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
+    <Compile Include="..\Station.cs" Link="Station.cs" />
+    <Compile Include="..\..\Equipment\Contract.cs" Link="Contract.cs" />
+    <Compile Include="..\..\Equipment\Device.cs" Link="Device.cs" />
+  </ItemGroup>
+</Project>

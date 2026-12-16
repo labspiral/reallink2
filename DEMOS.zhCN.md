@@ -63,6 +63,35 @@ bin/<Debug|Release>/projects/default/
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="equipment-examples"></a>
+
+## 运行虚拟设备
+
+无需实际硬件。HMI 发送请求，控制器检查各模块的响应并决定下一步。建议先在 EFEM 上选择 **5 wafers**。
+
+1. 在 Visual Studio 中打开下表中的一个解决方案，使用 .NET 9 和 MSVC v143 C++ 工具生成 **Debug / x64**。每台设备都有独立的项目。
+2. 启动代理。在启动器中将项目集合目录设为 `bin/Debug/projects`，选择下表中的项目，点击 **Detect modules**，每个文件夹注册一个可执行文件。
+3. 每个运动轴只能选 **C# 或 C++** 中的一个。例如 `efem/modules/efem_motion/` 下的 `net9.0/motion.exe` 和 `x64/motion.exe` 使用同一 ID 和主题。其余模块选 .NET 9。按设备、控制器、HMI 的顺序注册，然后点击 **Equipment Start**。
+4. 在 HMI 点击 **Connect → Home**。显示 **Referenced** 后选择配方并点击 **Start**。**Stop** 暂停，**Resume** 继续。**Warning** 显示警告，**Fault** 停止流程。发生故障或批次完成后点击 **Reset → Home**。
+
+| 项目与解决方案 | 运动轴 | 观察内容 |
+| --- | --- | --- |
+| [`efem`](demos/example_efem/example_efem.sln) | [C# `motion`](demos/example_efem/motion/Program.cs) · [C++](demos/example_efem/motion_cpp/motion.cpp) | 在两个装载口之间搬运晶圆并对准缺口。 |
+| [`laser_marking`](demos/example_laser_marking/example_laser_marking.sln) | [C# `motion`](demos/example_laser_marking/motion/Program.cs) · [C++](demos/example_laser_marking/motion_cpp/motion.cpp) | 模拟定位、打标和读取序列号。第 4 件对比度低。 |
+| [`conveyor`](demos/example_conveyor/example_conveyor.sln) | [C# `belt`](demos/example_conveyor/belt/Program.cs) · [C++](demos/example_conveyor/belt_cpp/belt.cpp) | 从上料到出料共五站，分出三件宽度超差的产品。 |
+| [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | 模拟主机通过 HSMS 与本地网关通信。查看 SVID 101 和 CEID 1001。 |
+| [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | 两台相机发送图像。查看 3 号面板的暗线和 6 号的亮点。 |
+| [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | Modbus TCP 网关读取虚拟 PLC 的 HR0–HR2。第 4 件压力不足。 |
+
+主题见项目的 `topics.csv`。EFEM 示例可订阅 `equipment/efem/01/#`。每次命令用新的 Id，关闭 Retain。350 ms 未收到新指令时轴停止。模拟器不能替代设备安全系统。
+
+GEM 和 PLC 分别使用本地 TCP 端口 15501 和 15502。普通生成请连同子目录一起复制。如下发布可在 Windows x64 仅部署一个可执行文件和可编辑的 JSON、CSV。需要 .NET 9 运行时。
+
+```powershell
+dotnet publish demos/example_gem_equipment/secsgem/secsgem.csproj -c Release -f net9.0 -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o bin/deploy/secsgem
+dotnet publish demos/example_plc_equipment/modbus/modbus.csproj -c Release -f net9.0 -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o bin/deploy/modbus
+```
+
 <a id="wafer-inspection"></a>
 
 ## 检查一片晶圆

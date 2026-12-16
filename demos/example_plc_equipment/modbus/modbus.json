@@ -1,0 +1,9 @@
+{
+  "ClientId": "plc_equipment_modbus",
+  "Broker": "127.0.0.1",
+  "BrokerPort": 1883,
+  "Interval": "00:00:00.150",
+  "Modbus": "127.0.0.1",
+  "ModbusPort": 15502,
+  "UnitId": 1
+}

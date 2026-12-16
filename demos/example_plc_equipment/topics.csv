@@ -1,0 +1,16 @@
+Topic,Publisher,Subscribers,Format,PayloadSpec,Example,Unit,QoS,Retain,Description
+equipment/plc_equipment/01/control/cmd,plc_equipment_hmi,plc_equipment_controller,JSON,Home | Start | Stop | Reset | Fault | Warning (Value 1/0),"{""Id"":""h01"",""Name"":""Start"",""Recipe"":""60 kPa""}",,1,false,Operator request · 운전 요청
+equipment/plc_equipment/01/control/ack,plc_equipment_controller,plc_equipment_hmi,JSON,"Id, Name, Accepted, Phase","{""Id"":""h01"",""Name"":""Start"",""Accepted"":true,""Phase"":""Running""}",,1,false,Command decision · 요청 처리 결과
+equipment/plc_equipment/01/state,plc_equipment_controller,plc_equipment_hmi,JSON,Snapshot (excerpt),"{""Phase"":""Running"",""Lamp"":""Green"",""Done"":1,""Total"":5}",,1,false,Current step and progress · 현재 단계와 진행 상태
+equipment/plc_equipment/01/result,plc_equipment_controller,plc_equipment_hmi,JSON,Final snapshot (excerpt),"{""Phase"":""Complete"",""Done"":5,""Rejected"":0}",,1,false,Batch complete · 작업 완료
+equipment/plc_equipment/01/alarm,plc_equipment_controller,plc_equipment_hmi,JSON,"Fault and Warning, null when clear","{""Fault"":null,""Warning"":null}",,1,false,Alarm change · 알람 변경
+equipment/plc_equipment/01/plc/ready,plc_equipment_plc,plc_equipment_controller,Number,1 = ready,1,,0,false,Device heartbeat · 동작 확인
+equipment/plc_equipment/01/plc/cmd,plc_equipment_controller,plc_equipment_plc,JSON,Press | Cancel,"{""Id"":""d01"",""Name"":""Press"",""Number"":1,""Recipe"":""60 kPa"",""Value"":1}",,1,false,Device request · 장치 요청
+equipment/plc_equipment/01/plc/result,plc_equipment_plc,plc_equipment_controller,JSON,"Id, Number, Value, Text, Error","{""Id"":""d01"",""Number"":1,""Value"":1}",,1,false,Match Id before use · 작업 ID 일치 확인
+equipment/plc_equipment/01/motion/ready,plc_equipment_motion,plc_equipment_controller,Number,1 = ready,1,,0,false,Device heartbeat · 동작 확인
+equipment/plc_equipment/01/motion/order,plc_equipment_controller,plc_equipment_motion,Number,"ticket × 1000 + destination in mm, -1 = clear, 0 = hold, 999 = home",1999,,0,false,Valid for 350 ms · 350 ms 유효
+equipment/plc_equipment/01/motion/done,plc_equipment_motion,plc_equipment_controller,Number,"Completed order, 0 = not reached",1999,,0,false,Arrival confirmation · 도착 확인
+equipment/plc_equipment/01/motion/position,plc_equipment_motion,plc_equipment_controller,Number,X position,0,mm,0,false,Axis position · 축 위치
+equipment/plc_equipment/01/motion/homed,plc_equipment_motion,plc_equipment_controller,Number,1 = referenced,1,,0,false,Reference status · 원점 확인
+equipment/plc_equipment/01/feedback/sample,plc_equipment_modbus,plc_equipment_controller,JSON,"HR0 cycle, HR1 kPa","{""value"":65596,""quality"":""Good""}",,1,false,Modbus read · 레지스터 수신
+equipment/plc_equipment/01/feedback/status,plc_equipment_modbus,plc_equipment_controller,JSON,HR2 ready,"{""value"":1,""quality"":""Good""}",,1,false,Modbus read · 레지스터 수신

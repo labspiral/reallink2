@@ -61,6 +61,35 @@ Drag the first column to order modules in one list. Launcher starts enabled entr
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="equipment-examples"></a>
+
+## Run a simulated machine
+
+No hardware is needed. The HMI sends requests. The controller checks the device replies and chooses the next step. Try **5 wafers** on the EFEM first.
+
+1. Open one solution below in Visual Studio. Build **Debug / x64** with .NET 9 and MSVC v143 C++ tools. Each machine has its own project outside the default demos.
+2. Start the broker. In Launcher select `bin/Debug/projects` as the projects folder. Choose the project in the table, click **Detect modules** and register one executable per folder.
+3. Choose **either C# or C++** for the axis. For example, `net9.0/motion.exe` and `x64/motion.exe` under `efem/modules/efem_motion/` use the same ID and topics. Choose .NET 9 for the other modules. Register devices first, then the controller and HMI. Click **Equipment Start**.
+4. On the HMI click **Connect → Home**. When the axis shows **Referenced**, select a recipe and click **Start**. Use **Stop** to pause and **Resume** to continue. **Warning** shows a warning. **Fault** stops the process. After a fault or completed batch, use **Reset → Home**.
+
+| Project and solution | Axis | What to look for |
+| --- | --- | --- |
+| [`efem`](demos/example_efem/example_efem.sln) | [C# `motion`](demos/example_efem/motion/Program.cs) · [C++](demos/example_efem/motion_cpp/motion.cpp) | Transfer wafers between two load ports via a notch aligner. |
+| [`laser_marking`](demos/example_laser_marking/example_laser_marking.sln) | [C# `motion`](demos/example_laser_marking/motion/Program.cs) · [C++](demos/example_laser_marking/motion_cpp/motion.cpp) | Align, virtually mark and read a serial. Part 4 has low contrast. |
+| [`conveyor`](demos/example_conveyor/example_conveyor.sln) | [C# `belt`](demos/example_conveyor/belt/Program.cs) · [C++](demos/example_conveyor/belt_cpp/belt.cpp) | Follow five stations from loading to discharge. Three wide parts are diverted. |
+| [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | A simulated host talks to a local HSMS gateway. Check SVID 101 and CEID 1001. |
+| [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | Both cameras send images. Find a dark line on panel 3 and a bright spot on panel 6. |
+| [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | A Modbus TCP gateway reads HR0–HR2 on a simulated PLC. Part 4 has low pressure. |
+
+See the project’s `topics.csv`. For EFEM, subscribe to `equipment/efem/01/#`. Use a fresh Id for each command and leave Retain off. The axis stops after 350 ms without a new setpoint. This simulator cannot replace machine safety controls.
+
+GEM and PLC use local TCP ports 15501 and 15502 respectively. Copy all subfolders of a regular build. To deploy one executable plus editable JSON and CSV files on Windows x64, publish as shown below. The .NET 9 runtime is required.
+
+```powershell
+dotnet publish demos/example_gem_equipment/secsgem/secsgem.csproj -c Release -f net9.0 -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o bin/deploy/secsgem
+dotnet publish demos/example_plc_equipment/modbus/modbus.csproj -c Release -f net9.0 -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o bin/deploy/modbus
+```
+
 <a id="wafer-inspection"></a>
 
 ## Inspect a wafer

@@ -1,0 +1,3 @@
+Adapter,Address,Type,Topic,Scale,Offset,Unit
+Modbus,HR0,UInt32,equipment/plc_equipment/01/feedback/sample,,,
+Modbus,HR2,UInt16,equipment/plc_equipment/01/feedback/status,,,

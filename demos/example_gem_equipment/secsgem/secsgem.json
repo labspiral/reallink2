@@ -1,0 +1,11 @@
+{
+  "ClientId": "gem_equipment_secsgem",
+  "Broker": "127.0.0.1",
+  "BrokerPort": 1883,
+  "Interval": "00:00:00.150",
+  "GemBind": "127.0.0.1",
+  "GemPort": 15501,
+  "DeviceId": 0,
+  "T3": "00:00:04",
+  "MaxAge": "00:00:05"
+}

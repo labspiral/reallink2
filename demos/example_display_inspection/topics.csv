@@ -1,0 +1,19 @@
+Topic,Publisher,Subscribers,Format,PayloadSpec,Example,Unit,QoS,Retain,Description
+equipment/display_inspection/01/control/cmd,display_inspection_hmi,display_inspection_controller,JSON,Home | Start | Stop | Reset | Fault | Warning (Value 1/0),"{""Id"":""h01"",""Name"":""Start"",""Recipe"":""RGB panel""}",,1,false,Operator request · 운전 요청
+equipment/display_inspection/01/control/ack,display_inspection_controller,display_inspection_hmi,JSON,"Id, Name, Accepted, Phase","{""Id"":""h01"",""Name"":""Start"",""Accepted"":true,""Phase"":""Running""}",,1,false,Command decision · 요청 처리 결과
+equipment/display_inspection/01/state,display_inspection_controller,display_inspection_hmi,JSON,Snapshot (excerpt),"{""Phase"":""Running"",""Lamp"":""Green"",""Done"":1,""Total"":8}",,1,false,Current step and progress · 현재 단계와 진행 상태
+equipment/display_inspection/01/result,display_inspection_controller,display_inspection_hmi,JSON,Final snapshot (excerpt),"{""Phase"":""Complete"",""Done"":8,""Rejected"":0}",,1,false,Batch complete · 작업 완료
+equipment/display_inspection/01/alarm,display_inspection_controller,display_inspection_hmi,JSON,"Fault and Warning, null when clear","{""Fault"":null,""Warning"":null}",,1,false,Alarm change · 알람 변경
+equipment/display_inspection/01/stage/ready,display_inspection_stage,display_inspection_controller,Number,1 = ready,1,,0,false,Device heartbeat · 동작 확인
+equipment/display_inspection/01/stage/order,display_inspection_controller,display_inspection_stage,Number,"ticket × 1000 + destination in mm, -1 = clear, 0 = hold, 999 = home",1999,,0,false,Valid for 350 ms · 350 ms 유효
+equipment/display_inspection/01/stage/done,display_inspection_stage,display_inspection_controller,Number,"Completed order, 0 = not reached",1999,,0,false,Arrival confirmation · 도착 확인
+equipment/display_inspection/01/stage/position,display_inspection_stage,display_inspection_controller,Number,X position,0,mm,0,false,Axis position · 축 위치
+equipment/display_inspection/01/stage/homed,display_inspection_stage,display_inspection_controller,Number,1 = referenced,1,,0,false,Reference status · 원점 확인
+equipment/display_inspection/01/left/ready,display_inspection_left,display_inspection_controller,Number,1 = ready,1,,0,false,Device heartbeat · 동작 확인
+equipment/display_inspection/01/left/cmd,display_inspection_controller,display_inspection_left,JSON,Capture | Cancel,"{""Id"":""d01"",""Name"":""Capture"",""Number"":1,""Recipe"":""RGB panel"",""Value"":1}",,1,false,Device request · 장치 요청
+equipment/display_inspection/01/left/result,display_inspection_left,display_inspection_controller,JSON,"Id, Number, Value, Text, Error","{""Id"":""d01"",""Number"":1,""Value"":1}",,1,false,Match Id before use · 작업 ID 일치 확인
+equipment/display_inspection/01/left/image,display_inspection_left,display_inspection_hmi,JSON,Base64 PNG (excerpt),"{""Id"":""d01"",""Number"":1,""image"":{""format"":""png"",""data"":""...""}}",,0,false,Camera frame · 카메라 영상
+equipment/display_inspection/01/right/ready,display_inspection_right,display_inspection_controller,Number,1 = ready,1,,0,false,Device heartbeat · 동작 확인
+equipment/display_inspection/01/right/cmd,display_inspection_controller,display_inspection_right,JSON,Capture | Cancel,"{""Id"":""d01"",""Name"":""Capture"",""Number"":1,""Recipe"":""RGB panel"",""Value"":1}",,1,false,Device request · 장치 요청
+equipment/display_inspection/01/right/result,display_inspection_right,display_inspection_controller,JSON,"Id, Number, Value, Text, Error","{""Id"":""d01"",""Number"":1,""Value"":1}",,1,false,Match Id before use · 작업 ID 일치 확인
+equipment/display_inspection/01/right/image,display_inspection_right,display_inspection_hmi,JSON,Base64 PNG (excerpt),"{""Id"":""d01"",""Number"":1,""image"":{""format"":""png"",""data"":""...""}}",,0,false,Camera frame · 카메라 영상

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net9.0;net8.0;net481</TargetFrameworks>
+    <TargetFrameworks Condition="'$(NETCoreAppMaximumVersion)' &gt;= '10.0'">$(TargetFrameworks);net10.0</TargetFrameworks>
+    <StationPath>..\..\..\bin\$(Configuration)\projects\gem_equipment\</StationPath>
+    <OutputPath>$(StationPath)modules\gem_equipment_equipment\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
+    <Compile Include="..\Station.cs" Link="Station.cs" />
+    <Compile Include="..\..\Equipment\Contract.cs" Link="Contract.cs" />
+    <Compile Include="..\..\Equipment\Controller.cs" Link="Controller.cs" />
+    <None Include="..\topics.csv" Link="topics.csv" />
+  </ItemGroup>
+
+  <!-- Preserve edits made in Launcher. / 런처에서 편집한 규약을 보존합니다. -->
+  <Target Name="SeedTopicSchema" AfterTargets="Build" Condition="!Exists('$(StationPath)topics.csv')">
+    <Copy SourceFiles="..\topics.csv" DestinationFolder="$(StationPath)" />
+  </Target>
+</Project>

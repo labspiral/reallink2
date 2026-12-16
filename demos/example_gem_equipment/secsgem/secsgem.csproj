@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net9.0;net8.0;net481</TargetFrameworks>
+    <TargetFrameworks Condition="'$(NETCoreAppMaximumVersion)' &gt;= '10.0'">$(TargetFrameworks);net10.0</TargetFrameworks>
+    <StationPath>..\..\..\bin\$(Configuration)\projects\gem_equipment\</StationPath>
+    <OutputPath>$(StationPath)modules\gem_equipment_secsgem\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SpiralLab.RealLink2.Gateway" Version="1.*" />
+    <None Update="secsgem.csv;secsgem.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

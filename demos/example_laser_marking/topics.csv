@@ -1,0 +1,20 @@
+Topic,Publisher,Subscribers,Format,PayloadSpec,Example,Unit,QoS,Retain,Description
+equipment/laser_marking/01/control/cmd,laser_marking_hmi,laser_marking_controller,JSON,Home | Start | Stop | Reset | Fault | Warning (Value 1/0),"{""Id"":""h01"",""Name"":""Start"",""Recipe"":""Serial A""}",,1,false,Operator request · 운전 요청
+equipment/laser_marking/01/control/ack,laser_marking_controller,laser_marking_hmi,JSON,"Id, Name, Accepted, Phase","{""Id"":""h01"",""Name"":""Start"",""Accepted"":true,""Phase"":""Running""}",,1,false,Command decision · 요청 처리 결과
+equipment/laser_marking/01/state,laser_marking_controller,laser_marking_hmi,JSON,Snapshot (excerpt),"{""Phase"":""Running"",""Lamp"":""Green"",""Done"":1,""Total"":6}",,1,false,Current step and progress · 현재 단계와 진행 상태
+equipment/laser_marking/01/result,laser_marking_controller,laser_marking_hmi,JSON,Final snapshot (excerpt),"{""Phase"":""Complete"",""Done"":6,""Rejected"":0}",,1,false,Batch complete · 작업 완료
+equipment/laser_marking/01/alarm,laser_marking_controller,laser_marking_hmi,JSON,"Fault and Warning, null when clear","{""Fault"":null,""Warning"":null}",,1,false,Alarm change · 알람 변경
+equipment/laser_marking/01/recipe/ready,laser_marking_recipe,laser_marking_controller,Number,1 = ready,1,,0,false,Device heartbeat · 동작 확인
+equipment/laser_marking/01/recipe/cmd,laser_marking_controller,laser_marking_recipe,JSON,Load | Cancel,"{""Id"":""d01"",""Name"":""Load"",""Number"":1,""Recipe"":""Serial A"",""Value"":1}",,1,false,Device request · 장치 요청
+equipment/laser_marking/01/recipe/result,laser_marking_recipe,laser_marking_controller,JSON,"Id, Number, Value, Text, Error","{""Id"":""d01"",""Number"":1,""Value"":1}",,1,false,Match Id before use · 작업 ID 일치 확인
+equipment/laser_marking/01/motion/ready,laser_marking_motion,laser_marking_controller,Number,1 = ready,1,,0,false,Device heartbeat · 동작 확인
+equipment/laser_marking/01/motion/order,laser_marking_controller,laser_marking_motion,Number,"ticket × 1000 + destination in mm, -1 = clear, 0 = hold, 999 = home",1999,,0,false,Valid for 350 ms · 350 ms 유효
+equipment/laser_marking/01/motion/done,laser_marking_motion,laser_marking_controller,Number,"Completed order, 0 = not reached",1999,,0,false,Arrival confirmation · 도착 확인
+equipment/laser_marking/01/motion/position,laser_marking_motion,laser_marking_controller,Number,X position,0,mm,0,false,Axis position · 축 위치
+equipment/laser_marking/01/motion/homed,laser_marking_motion,laser_marking_controller,Number,1 = referenced,1,,0,false,Reference status · 원점 확인
+equipment/laser_marking/01/vision/ready,laser_marking_vision,laser_marking_controller,Number,1 = ready,1,,0,false,Device heartbeat · 동작 확인
+equipment/laser_marking/01/vision/cmd,laser_marking_controller,laser_marking_vision,JSON,Align | Verify | Cancel,"{""Id"":""d01"",""Name"":""Align"",""Number"":1,""Recipe"":""Serial A"",""Value"":1}",,1,false,Device request · 장치 요청
+equipment/laser_marking/01/vision/result,laser_marking_vision,laser_marking_controller,JSON,"Id, Number, Value, Text, Error","{""Id"":""d01"",""Number"":1,""Value"":1}",,1,false,Match Id before use · 작업 ID 일치 확인
+equipment/laser_marking/01/marker/ready,laser_marking_marker,laser_marking_controller,Number,1 = ready,1,,0,false,Device heartbeat · 동작 확인
+equipment/laser_marking/01/marker/cmd,laser_marking_controller,laser_marking_marker,JSON,Mark | Cancel,"{""Id"":""d01"",""Name"":""Mark"",""Number"":1,""Recipe"":""Serial A"",""Value"":1}",,1,false,Device request · 장치 요청
+equipment/laser_marking/01/marker/result,laser_marking_marker,laser_marking_controller,JSON,"Id, Number, Value, Text, Error","{""Id"":""d01"",""Number"":1,""Value"":1}",,1,false,Match Id before use · 작업 ID 일치 확인

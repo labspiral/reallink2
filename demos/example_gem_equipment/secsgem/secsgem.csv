@@ -1,0 +1,6 @@
+Adapter,Address,Type,Topic,Scale,Offset,Unit
+Svid,101,UInt32,equipment/gem_equipment/01/gem/count,,,pcs
+Svid,102,Ascii,equipment/gem_equipment/01/gem/state,,,
+Svid,103,Boolean,equipment/gem_equipment/01/gem/remote,,,
+Event,1001,Ascii,equipment/gem_equipment/01/gem/finished,,,
+Alarm,201,Boolean,equipment/gem_equipment/01/gem/alarm,,,

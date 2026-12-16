@@ -63,6 +63,35 @@ bin/<Debug|Release>/projects/default/
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="equipment-examples"></a>
+
+## 仮想装置を動かす
+
+実機は不要です。HMI が要求を送り、制御モジュールが各装置の応答を確認して次の工程を決めます。まず EFEM の **5 wafers** を試してください。
+
+1. 下表からソリューションを一つ選び、Visual Studio で .NET 9 と MSVC v143 C++ ツールを使って **Debug / x64** をビルドします。装置ごとに専用のプロジェクトができます。
+2. ブローカーを起動します。ランチャーのプロジェクト一覧のフォルダーに `bin/Debug/projects` を指定し、表のプロジェクトで **Detect modules** を押します。各フォルダーから実行ファイルを一つずつ登録します。
+3. 軸は **C# と C++ のどちらか一方** を選びます。`efem/modules/efem_motion/` の `net9.0/motion.exe` と `x64/motion.exe` は同じ ID とトピックを使います。他は .NET 9 を選び、装置、制御、HMI の順で登録して **Equipment Start** を押します。
+4. HMI で **Connect → Home** を押します。原点復帰後に **Referenced** と表示されたらレシピを選び **Start** を押します。**Stop** で一時停止、**Resume** で再開します。**Warning** で警告を表示し、**Fault** で工程を停止します。異常時やロット完了後は **Reset → Home** で準備します。
+
+| プロジェクトとソリューション | 軸 | 確認する動作 |
+| --- | --- | --- |
+| [`efem`](demos/example_efem/example_efem.sln) | [C# `motion`](demos/example_efem/motion/Program.cs) · [C++](demos/example_efem/motion_cpp/motion.cpp) | 二つのロードポートの間でウェーハを搬送し、ノッチを合わせます。 |
+| [`laser_marking`](demos/example_laser_marking/example_laser_marking.sln) | [C# `motion`](demos/example_laser_marking/motion/Program.cs) · [C++](demos/example_laser_marking/motion_cpp/motion.cpp) | 位置合わせ、仮想印字、シリアル照合を行います。4 番は低コントラストです。 |
+| [`conveyor`](demos/example_conveyor/example_conveyor.sln) | [C# `belt`](demos/example_conveyor/belt/Program.cs) · [C++](demos/example_conveyor/belt_cpp/belt.cpp) | 投入から排出までの 5 工程を通し、幅が広すぎる 3 個を振り分けます。 |
+| [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | 模擬ホストとローカルゲートウェイが HSMS で通信します。SVID 101 と CEID 1001 を確認します。 |
+| [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | 左右のカメラ画像でパネル 3 の暗線とパネル 6 の輝点を確認します。 |
+| [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | Modbus TCP ゲートウェイが仮想 PLC の HR0～HR2 を読みます。4 番は圧力不足です。 |
+
+通信内容は各プロジェクトの `topics.csv` にあります。EFEM では `equipment/efem/01/#` を購読します。毎回新しい Id を使い、Retain はオフにします。指令が 350 ms 途切れると軸は停止します。実機の安全回路としては使用できません。
+
+GEM と PLC はローカル TCP ポート 15501 と 15502 を使用します。通常のビルドはサブフォルダーごとコピーします。Windows x64 で実行ファイルと編集用 JSON、CSV だけを配布するには、次の手順で発行します。.NET 9 ランタイムが必要です。
+
+```powershell
+dotnet publish demos/example_gem_equipment/secsgem/secsgem.csproj -c Release -f net9.0 -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o bin/deploy/secsgem
+dotnet publish demos/example_plc_equipment/modbus/modbus.csproj -c Release -f net9.0 -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o bin/deploy/modbus
+```
+
 <a id="wafer-inspection"></a>
 
 ## ウェーハを1枚検査する
