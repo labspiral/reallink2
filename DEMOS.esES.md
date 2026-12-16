@@ -67,6 +67,8 @@ Arrastra la primera columna para ordenar los módulos en una lista. Launcher ini
 
 No necesita dispositivos físicos. La HMI envía solicitudes. El controlador comprueba las respuestas y decide el siguiente paso. Empiece con **5 wafers** en el EFEM.
 
+Cada ejemplo contiene su propio código fuente. Si solo copia el EFEM, conserve `demos/example_efem/` y `SpiralLab.RealLink2.CApi/` bajo la misma carpeta raíz. El proyecto de C++ usa los archivos de cabecera y las bibliotecas de la segunda carpeta.
+
 1. Abra una solución de la tabla en Visual Studio. Compile **Debug / x64** con .NET 9 y las herramientas de C++ de MSVC v143. Cada máquina tiene su propio proyecto.
 2. Inicie el bróker. En Launcher seleccione `bin/Debug/projects` como carpeta de proyectos. Elija el proyecto, pulse **Detect modules** y registre un ejecutable por carpeta.
 3. Para el eje elija **C# o C++**, solo uno. En `efem/modules/efem_motion/`, los archivos `net9.0/motion.exe` y `x64/motion.exe` usan el mismo ID y los mismos temas. Elija .NET 9 para los demás módulos. Registre primero los dispositivos, luego el controlador y la HMI. Pulse **Equipment Start**.
@@ -80,6 +82,10 @@ No necesita dispositivos físicos. La HMI envía solicitudes. El controlador com
 | [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | Un host simulado se comunica con la pasarela local por HSMS. Compruebe SVID 101 y CEID 1001. |
 | [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | Observe la línea oscura del panel 3 y el punto brillante del panel 6 en las dos cámaras. |
 | [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | La pasarela Modbus TCP lee HR0–HR2 del PLC virtual. La pieza 4 tiene poca presión. |
+
+<a id="gem-start"></a>
+
+En el ejemplo GEM, seleccione **Home → Remote → Host start**. La HMI debe indicar **Online Remote**. Cuando la pasarela responde a `S2F41 START` con `S2F42 / HCACK 0`, el host simulado publica `{"Id":"d01","Name":"START","HCACK":0}` en `equipment/gem_equipment/01/gem/remote/start` sin Retain. El controlador comprueba el ID de la solicitud pendiente y las condiciones de arranque. Al reconectar el host, vuelve a **Online Local**.
 
 Consulte `topics.csv` en el proyecto. Para EFEM suscríbase a `equipment/efem/01/#`. Use un Id nuevo por orden y desactive Retain. El eje se para si no recibe una consigna en 350 ms. La simulación no sustituye los sistemas de seguridad de la máquina.
 

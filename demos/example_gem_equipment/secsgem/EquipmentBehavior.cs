@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using Secs4Net;
@@ -12,12 +13,18 @@ namespace Equipment
     internal sealed class EquipmentBehavior : GatewayBehavior
     {
         private long remoteUntil;
+        private long startUntil;
 
         public override string NormalizeInput(string topic, string text)
         {
+            // Control mode and permission to start are separate, short-lived signals.
+            // 원격 제어 상태와 시작 허가는 별개입니다. 갱신이 끊긴 값은 사용하지 않습니다.
+            long until = string.Equals(text, "true", StringComparison.OrdinalIgnoreCase)
+                ? Stopwatch.GetTimestamp() + 2 * Stopwatch.Frequency : 0;
             if (topic.EndsWith("/gem/remote", StringComparison.Ordinal))
-                Interlocked.Exchange(ref remoteUntil, string.Equals(text, "true", StringComparison.OrdinalIgnoreCase)
-                    ? DateTime.UtcNow.AddSeconds(2).Ticks : 0);
+                Interlocked.Exchange(ref remoteUntil, until);
+            if (topic.EndsWith("/gem/startEnabled", StringComparison.Ordinal))
+                Interlocked.Exchange(ref startUntil, until);
             return text;
         }
 
@@ -28,7 +35,11 @@ namespace Equipment
             bool valid = data != null && data.Format == SecsFormat.List && data.Count == 2 &&
                 data[0].Format == SecsFormat.ASCII && data[0].GetString() == "START" &&
                 data[1].Format == SecsFormat.List && data[1].Count == 0;
-            byte code = valid && Interlocked.Read(ref remoteUntil) > DateTime.UtcNow.Ticks ? (byte)0 : (byte)1;
+            token.ThrowIfCancellationRequested();
+            long now = Stopwatch.GetTimestamp();
+            bool allowed = valid && Interlocked.Read(ref remoteUntil) > now &&
+                Interlocked.Exchange(ref startUntil, 0) > now;
+            byte code = allowed ? (byte)0 : valid ? (byte)2 : (byte)1;
             return new ValueTask<SecsMessage>(new SecsMessage(2, 42, false) { SecsItem = L(B(code), L()) });
         }
     }

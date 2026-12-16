@@ -69,6 +69,8 @@ bin/<Debug|Release>/projects/default/
 
 无需实际硬件。HMI 发送请求，控制器检查各模块的响应并决定下一步。建议先在 EFEM 上选择 **5 wafers**。
 
+每个示例都包含自己的源代码。如果只复制 EFEM，请将 `demos/example_efem/` 和 `SpiralLab.RealLink2.CApi/` 放在同一根目录下。C++ 项目使用第二个文件夹中的头文件和库。
+
 1. 在 Visual Studio 中打开下表中的一个解决方案，使用 .NET 9 和 MSVC v143 C++ 工具生成 **Debug / x64**。每台设备都有独立的项目。
 2. 启动代理。在启动器中将项目集合目录设为 `bin/Debug/projects`，选择下表中的项目，点击 **Detect modules**，每个文件夹注册一个可执行文件。
 3. 每个运动轴只能选 **C# 或 C++** 中的一个。例如 `efem/modules/efem_motion/` 下的 `net9.0/motion.exe` 和 `x64/motion.exe` 使用同一 ID 和主题。其余模块选 .NET 9。按设备、控制器、HMI 的顺序注册，然后点击 **Equipment Start**。
@@ -82,6 +84,10 @@ bin/<Debug|Release>/projects/default/
 | [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | 模拟主机通过 HSMS 与本地网关通信。查看 SVID 101 和 CEID 1001。 |
 | [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | 两台相机发送图像。查看 3 号面板的暗线和 6 号的亮点。 |
 | [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | Modbus TCP 网关读取虚拟 PLC 的 HR0–HR2。第 4 件压力不足。 |
+
+<a id="gem-start"></a>
+
+在 GEM 示例中，依次选择 **Home → Remote → Host start**，确认 HMI 显示 **Online Remote**。网关收到 `S2F41 START` 并回复 `S2F42 / HCACK 0` 后，模拟主机向 `equipment/gem_equipment/01/gem/remote/start` 发布 `{"Id":"d01","Name":"START","HCACK":0}`，不设 Retain。控制器核对等待中的请求 ID 和运行条件后才启动。主机重新连接后恢复到 **Online Local**。
 
 主题见项目的 `topics.csv`。EFEM 示例可订阅 `equipment/efem/01/#`。每次命令用新的 Id，关闭 Retain。350 ms 未收到新指令时轴停止。模拟器不能替代设备安全系统。
 

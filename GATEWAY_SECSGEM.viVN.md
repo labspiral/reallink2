@@ -166,7 +166,7 @@ Các thuộc tính là ví dụ riêng cho từng dự án.
 
 Cổng kết nối chưa hỗ trợ chuyển trạng thái GEM300, tạo công việc hay thực thi công thức.
 
-Ví dụ tùy chỉnh chỉ chấp nhận lệnh chẩn đoán từ xa `DEMO_LOG`.
+Ví dụ tùy chỉnh chỉ chấp nhận lệnh chẩn đoán từ xa `DEMO_LOG`. Thử `START` trong [ví dụ thiết bị GEM](DEMOS.viVN.md#gem-start).
 
 Host mô phỏng · [SEMI E30](https://store-us.semi.org/products/e03000-semi-e30-specification-for-the-generic-model-for-communications-and-control-of-manufacturing-equipment-gem) · [GEM300](https://kontron-ais.com/en/resources/semi-standards/gem300) · [SECS-II](https://secsgem.readthedocs.io/en/latest/reference/secs/functions.html) · [PRGetAllJobs](https://www.secsgem.net/secs_gem_specification.php)
 

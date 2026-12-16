@@ -170,7 +170,7 @@ S2F43으로 전송 보류를 설정하면 오프라인 중 발생한 S5F1과 S6F
 
 GEM300 상태 전이, 작업 생성, 레시피 실행은 지원하지 않습니다.
 
-사용자 정의 데모에서 처리하는 원격 명령은 진단용 `DEMO_LOG`뿐입니다.
+사용자 정의 데모에서 처리하는 원격 명령은 진단용 `DEMO_LOG`뿐입니다. `START`는 [GEM 장비 예제](DEMOS.koKR.md#gem-start)에서 시험하세요.
 
 모의 호스트 · [SEMI E30](https://store-us.semi.org/products/e03000-semi-e30-specification-for-the-generic-model-for-communications-and-control-of-manufacturing-equipment-gem) · [GEM300](https://kontron-ais.com/en/resources/semi-standards/gem300) · [SECS-II](https://secsgem.readthedocs.io/en/latest/reference/secs/functions.html) · [PRGetAllJobs](https://www.secsgem.net/secs_gem_specification.php)
 

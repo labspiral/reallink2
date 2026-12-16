@@ -67,6 +67,8 @@ Kéo cột đầu tiên để sắp xếp mô-đun trong một danh sách. Launc
 
 Không cần thiết bị thật. HMI gửi yêu cầu. Bộ điều khiển kiểm tra phản hồi của từng thiết bị rồi chọn bước tiếp theo. Hãy thử **5 wafers** trên EFEM trước.
 
+Mỗi ví dụ có đầy đủ mã nguồn riêng. Nếu chỉ sao chép ví dụ EFEM, hãy giữ `demos/example_efem/` và `SpiralLab.RealLink2.CApi/` trong cùng một thư mục gốc. Dự án C++ dùng các tệp tiêu đề và thư viện trong thư mục thứ hai.
+
 1. Mở một giải pháp trong bảng bằng Visual Studio. Biên dịch **Debug / x64** với .NET 9 và bộ công cụ C++ MSVC v143. Mỗi máy có một dự án riêng.
 2. Khởi động broker. Trong Launcher, chọn `bin/Debug/projects` làm thư mục chứa các dự án. Chọn dự án, nhấn **Detect modules** và đăng ký một tệp thực thi trong mỗi thư mục.
 3. Chỉ chọn **C# hoặc C++** cho trục. Trong `efem/modules/efem_motion/`, hai tệp `net9.0/motion.exe` và `x64/motion.exe` dùng chung ID và chủ đề. Chọn .NET 9 cho các mô-đun khác. Đăng ký thiết bị, bộ điều khiển rồi HMI. Nhấn **Equipment Start**.
@@ -80,6 +82,10 @@ Không cần thiết bị thật. HMI gửi yêu cầu. Bộ điều khiển ki�
 | [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | Máy chủ mô phỏng trao đổi qua HSMS với gateway cục bộ. Kiểm tra SVID 101 và CEID 1001. |
 | [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | Hai camera hiển thị vạch tối trên tấm số 3 và điểm sáng trên tấm số 6. |
 | [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | Gateway Modbus TCP đọc HR0–HR2 của PLC ảo. Sản phẩm 4 có áp suất thấp. |
+
+<a id="gem-start"></a>
+
+Trong ví dụ GEM, chọn **Home → Remote → Host start**. HMI phải hiển thị **Online Remote**. Khi gateway trả lời `S2F41 START` bằng `S2F42 / HCACK 0`, máy chủ mô phỏng gửi `{"Id":"d01","Name":"START","HCACK":0}` đến `equipment/gem_equipment/01/gem/remote/start` với Retain tắt. Bộ điều khiển kiểm tra ID yêu cầu đang chờ và điều kiện vận hành trước khi chạy. Khi máy chủ kết nối lại, trạng thái trở về **Online Local**.
 
 Xem `topics.csv` trong dự án. Với EFEM, đăng ký `equipment/efem/01/#`. Dùng Id mới cho từng lệnh và tắt Retain. Trục dừng sau 350 ms nếu không nhận lệnh mới. Mô phỏng không thay thế hệ thống an toàn của máy.
 

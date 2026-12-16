@@ -10,8 +10,7 @@
   <ItemGroup>
     <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
     <Compile Include="..\Station.cs" Link="Station.cs" />
-    <Compile Include="..\..\Equipment\Contract.cs" Link="Contract.cs" />
-    <Compile Include="..\..\Equipment\Controller.cs" Link="Controller.cs" />
+    <Compile Include="..\Contract.cs" Link="Contract.cs" />
     <None Include="..\topics.csv" Link="topics.csv" />
   </ItemGroup>
 

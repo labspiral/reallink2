@@ -12,10 +12,6 @@
   <ItemGroup>
     <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
     <Compile Include="..\Station.cs" Link="Station.cs" />
-    <Compile Include="..\..\Equipment\Contract.cs" Link="Contract.cs" />
-    <Compile Include="..\..\Equipment\Program.cs" Link="Program.cs" />
-    <Compile Include="..\..\Equipment\OperatorWindow.xaml.cs" Link="OperatorWindow.xaml.cs" />
-    <Compile Include="..\..\Equipment\Drawing.cs" Link="Drawing.cs" />
-    <Page Include="..\..\Equipment\OperatorWindow.xaml" Link="OperatorWindow.xaml" />
+    <Compile Include="..\Contract.cs" Link="Contract.cs" />
   </ItemGroup>
 </Project>

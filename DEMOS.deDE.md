@@ -67,6 +67,8 @@ Ordnen Sie die Module in einer Liste durch Ziehen der ersten Spalte. Der Launche
 
 Sie brauchen keine Hardware. Das HMI stellt Anfragen. Die Steuerung prüft die Antworten der Geräte und legt den nächsten Schritt fest. Beginnen Sie beim EFEM mit **5 wafers**.
 
+Jedes Beispiel enthält seinen eigenen Quellcode. Wenn Sie nur das EFEM kopieren, legen Sie `demos/example_efem/` und `SpiralLab.RealLink2.CApi/` unter demselben Stammverzeichnis ab. Das C++-Projekt verwendet die Header und Bibliotheken aus dem zweiten Ordner.
+
 1. Öffnen Sie eine Lösung aus der Tabelle in Visual Studio. Erstellen Sie **Debug / x64** mit .NET 9 und den MSVC-v143-Tools für C++. Jede Anlage erhält ein eigenes Projekt.
 2. Starten Sie den Broker. Wählen Sie im Launcher `bin/Debug/projects` als Projektordner. Wählen Sie das Projekt und klicken Sie auf **Detect modules**. Registrieren Sie je Ordner eine ausführbare Datei.
 3. Wählen Sie für die Achse **entweder C# oder C++**. Unter `efem/modules/efem_motion/` verwenden `net9.0/motion.exe` und `x64/motion.exe` dieselbe ID und dieselben Topics. Wählen Sie für die anderen Module .NET 9. Registrieren Sie zuerst die Geräte, dann die Steuerung und das HMI. Klicken Sie auf **Equipment Start**.
@@ -80,6 +82,10 @@ Sie brauchen keine Hardware. Das HMI stellt Anfragen. Die Steuerung prüft die A
 | [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | Ein simulierter Host kommuniziert über HSMS mit dem lokalen Gateway. Prüfen Sie SVID 101 und CEID 1001. |
 | [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | Die Kameras zeigen einen dunklen Streifen auf Panel 3 und einen hellen Punkt auf Panel 6. |
 | [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | Das Modbus-TCP-Gateway liest HR0–HR2 der virtuellen SPS. Bei Teil 4 ist der Druck zu niedrig. |
+
+<a id="gem-start"></a>
+
+Wählen Sie im GEM-Beispiel **Home → Remote → Host start**. Das HMI muss **Online Remote** anzeigen. Antwortet das Gateway auf `S2F41 START` mit `S2F42 / HCACK 0`, veröffentlicht der simulierte Host `{"Id":"d01","Name":"START","HCACK":0}` auf `equipment/gem_equipment/01/gem/remote/start` ohne Retain. Die Steuerung prüft die ID der offenen Anfrage und die Startbedingungen. Nach einer erneuten Hostverbindung gilt wieder **Online Local**.
 
 Die Topics stehen in `topics.csv`. Abonnieren Sie für das EFEM `equipment/efem/01/#`. Verwenden Sie pro Befehl eine neue Id und lassen Sie Retain aus. Ohne neuen Sollwert hält die Achse nach 350 ms an. Die Simulation ersetzt keine Sicherheitseinrichtungen.
 

@@ -65,6 +65,8 @@ bin/<Debug|Release>/projects/default/
 
 실제 장치 없이 실행합니다. HMI는 요청을 보내고 제어기는 장치의 응답을 확인해 다음 단계를 결정합니다. 먼저 EFEM에서 **5 wafers**를 골라 보세요.
 
+장비별 예제는 각 폴더에 필요한 소스 코드를 모두 담고 있습니다. EFEM만 따로 복사할 때는 같은 루트 아래에 `demos/example_efem/`과 `SpiralLab.RealLink2.CApi/`를 두세요. C++ 프로젝트는 두 번째 폴더의 헤더와 라이브러리를 사용합니다.
+
 1. Visual Studio에서 아래 솔루션 하나를 열고 **Debug / x64**로 빌드하세요. .NET 9와 MSVC v143 C++ 도구가 필요합니다. 기본 데모와 별개로 장비별 프로젝트가 생깁니다.
 2. 브로커를 시작하세요. 런처의 프로젝트 모음 폴더로 `bin/Debug/projects`를 선택하세요. 표의 프로젝트에서 **모듈 탐색**을 누르고 각 폴더에서 실행 파일을 하나씩 등록하세요.
 3. 모션은 **C# 또는 C++ 하나만** 선택하세요. 예를 들어 `efem/modules/efem_motion/`에 있는 `net9.0/motion.exe`와 `x64/motion.exe`는 같은 ID와 토픽을 씁니다. 나머지는 .NET 9를 선택하세요. 장치, 제어기, HMI 순서로 등록하고 **장비 시작**을 누르세요.
@@ -78,6 +80,10 @@ bin/<Debug|Release>/projects/default/
 | [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | 모의 호스트가 로컬 게이트웨이와 HSMS로 통신합니다. SVID 101과 CEID 1001을 확인하세요. |
 | [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | 좌우 카메라가 보낸 영상에서 3번 패널의 암선과 6번의 밝은 점을 확인하세요. |
 | [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | Modbus TCP 게이트웨이가 가상 PLC의 HR0~HR2를 읽습니다. 4번은 압력 미달입니다. |
+
+<a id="gem-start"></a>
+
+GEM 예제에서는 **Home → Remote → Host start**를 누르세요. HMI에 **Online Remote**가 표시되어야 합니다. 게이트웨이가 `S2F41 START`에 `S2F42 / HCACK 0`으로 응답하면 모의 호스트가 `equipment/gem_equipment/01/gem/remote/start`에 `{"Id":"d01","Name":"START","HCACK":0}`을 발행합니다. Retain은 꺼져 있습니다. 장비 제어기는 대기 중인 요청 ID와 운전 조건을 확인한 뒤 움직입니다. 호스트가 재접속하면 **Online Local**로 돌아갑니다.
 
 통신은 프로젝트의 `topics.csv`에서 확인하세요. EFEM은 `equipment/efem/01/#`를 구독합니다. 매번 새 Id를 쓰고 Retain은 끄세요. 축은 350 ms 동안 새 지령이 없으면 멈춥니다. 실제 장비의 안전 회로를 대신할 수 없습니다.
 

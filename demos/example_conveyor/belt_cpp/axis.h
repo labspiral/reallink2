@@ -1,5 +1,5 @@
 #pragma once
-#include "../Shared/ConsoleModuleHost.h"
+#include "ConsoleModuleHost.h"
 #include <math.h>
 #include <stdio.h>
 

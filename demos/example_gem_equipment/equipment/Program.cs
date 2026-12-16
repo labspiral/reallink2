@@ -18,7 +18,8 @@ namespace Equipment
     // 장비가 공정을 결정합니다. 호스트는 HSMS를 통해 원격 시작과 수량 조회를 시험합니다.
     internal sealed class Sequence : Controller
     {
-        private bool authorize;
+        private bool lastRemote;
+        private bool lastWaiting;
         private bool sent;
         private bool indexed;
         private readonly System.Diagnostics.Stopwatch timer = new System.Diagnostics.Stopwatch();
@@ -33,7 +34,6 @@ namespace Equipment
 
         protected override void ResetProcess()
         {
-            authorize = S.Recipe == "Remote lot";
             sent = indexed = false;
             timer.Reset();
             heartbeat.Reset();
@@ -43,14 +43,22 @@ namespace Equipment
 
         protected override async Task MonitorAsync(CancellationToken token)
         {
-            if (heartbeat.IsRunning && heartbeat.ElapsedMilliseconds < 300) return;
+            // Withdraw permission on a mode change or cancellation without waiting for the next heartbeat.
+            // 모드 전환이나 취소 시 다음 주기까지 기다리지 않고 허가를 해제합니다.
+            bool remote = S.GemControl == "Online Remote";
+            if (lastRemote == remote && lastWaiting == S.WaitingForStart &&
+                heartbeat.IsRunning && heartbeat.ElapsedMilliseconds < 300) return;
+            lastRemote = remote;
+            lastWaiting = S.WaitingForStart;
             heartbeat.Restart();
             double number;
             if (TryRead(Root + "feedback/event", TimeSpan.FromHours(1), out number)) S.Positions[1] = number;
             if (TryRead(Root + "feedback/alarm", TimeSpan.FromHours(1), out number)) S.Positions[2] = number;
             await PublishAsync(Root + "gem/count", sent ? S.Done + 1 : S.Done, Qos, cancellationToken: token);
             await PublishAsync(Root + "gem/state", S.Phase, Qos, cancellationToken: token);
-            await PublishAsync(Root + "gem/remote", authorize && S.Phase == "Running", Qos, cancellationToken: token);
+            await PublishAsync(Root + "gem/remote", remote, Qos, cancellationToken: token);
+            if (!S.WaitingForStart)
+                await PublishAsync(Root + "gem/startEnabled", false, Qos, cancellationToken: token);
             await PublishAsync(Root + "gem/alarm", S.Fault != null, Qos, cancellationToken: token);
         }
 
@@ -64,19 +72,6 @@ namespace Equipment
         protected override async Task AdvanceAsync(CancellationToken token)
         {
             if (!timer.IsRunning) { timer.Start(); heartbeat.Reset(); return; }
-            if (authorize)
-            {
-                S.Step = "S2F41   /   Remote start";
-                if (timer.ElapsedMilliseconds < 500) return;
-                var ack = await Ask("host", "Start", 1, token);
-                if (ack == null) return;
-                S.Labels[0] = ack.Text;
-                authorize = false;
-                timer.Restart();
-                heartbeat.Reset();
-                return;
-            }
-
             // Keep the displayed count tied to S1F4, not to the last value we published.
             // 화면의 호스트 수량은 마지막 발행값이 아니라 S1F4에서 읽은 값입니다.
             if (!indexed)

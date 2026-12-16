@@ -6,6 +6,7 @@ using static Secs4Net.Item;
 using System;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using MQTTnet.Protocol;
 namespace Equipment
 {
     internal static class Program
@@ -22,6 +23,13 @@ namespace Equipment
     internal sealed class Simulator : Device
     {
         internal Simulator() : base("host", "Act as the local factory host and acknowledge equipment reports.", 120) { }
+
+        // Give the operator time to cancel a pending host request in this simulation.
+        // 모의 호스트가 응답하기 전에 운전자가 취소할 시간을 줍니다.
+        protected override int Duration(Command request)
+        {
+            return request.Name == "Start" ? 650 : base.Duration(request);
+        }
 
         protected override Reply Measure(Command request)
         {
@@ -53,7 +61,9 @@ namespace Equipment
                     using var ack = await host.SendAsync(establish, token);
                     using var online = new SecsMessage(1, 17, true);
                     using var response = await host.SendAsync(online, token);
-                    if (ack.F != 14 || response.F != 18) throw new InvalidOperationException("GEM offline");
+                    if (ack.S != 1 || ack.F != 14 || ack.SecsItem[0].FirstValue<byte>() != 0 ||
+                        response.S != 1 || response.F != 18 || response.SecsItem.FirstValue<byte>() != 0)
+                        throw new InvalidOperationException("GEM offline");
                     Task listen = ReceiveAsync(cycle.Token);
                     Task commands = base.ExecuteAsync(cycle.Token);
                     try
@@ -76,8 +86,20 @@ namespace Equipment
                 {
                     Logger.LogWarning(ex, "Host session lost");
                 }
+                // Withdraw the heartbeat on a lost HSMS session. The controller also checks its age.
+                // HSMS 연결을 잃으면 즉시 알립니다. 제어기에서도 신호 유효 시간을 확인합니다.
+                if (IsConnected && !token.IsCancellationRequested)
+                    await PublishAsync(Link.Root + "feedback/online", 0, cancellationToken: token);
                 await Task.Delay(600, token);
             }
+        }
+
+        protected override async Task OnStoppingAsync(CancellationToken token)
+        {
+            // Report a normal shutdown before disconnecting. A lost process expires by heartbeat.
+            // 정상 종료는 연결 해제 전에 알리고, 비정상 종료는 상태 신호 만료로 판단합니다.
+            if (IsConnected)
+                await PublishAsync(Link.Root + "feedback/online", 0, cancellationToken: token);
         }
 
         private async Task ReceiveAsync(CancellationToken token)
@@ -108,8 +130,22 @@ namespace Equipment
             {
                 using var start = new SecsMessage(2, 41, true) { SecsItem = L(Item.A("START"), L()) };
                 using var result = await host.SendAsync(start, token);
-                if (result.F != 42 || result.SecsItem[0].FirstValue<byte>() != 0) reply.Error = "START rejected";
-                else reply.Text = "S2F42  ·  HCACK 0";
+                Item data = result.SecsItem;
+                if (result.S != 2 || result.F != 42 || data == null || data.Format != SecsFormat.List ||
+                    data.Count != 2 || data[0].Format != SecsFormat.Binary || data[0].Count != 1 ||
+                    data[1].Format != SecsFormat.List || data[1].Count != 0 || data[0].FirstValue<byte>() != 0)
+                {
+                    reply.Error = "START rejected";
+                    return;
+                }
+
+                // The simulated host forwards S2F42 approval once. Never retain or retry a start.
+                // 모의 호스트가 S2F42 승인 후 한 번만 전달합니다. 시작 명령은 보존하거나 재시도하지 않습니다.
+                var command = new RemoteStart { Id = request.Id, Name = "START", HCACK = 0 };
+                bool sent = await PublishAsync(Link.Root + "gem/remote/start", command,
+                    MqttQualityOfServiceLevel.AtLeastOnce, isRetain: false, cancellationToken: token);
+                if (sent) reply.Text = "S2F42  ·  HCACK 0";
+                else reply.Error = "START delivery uncertain";
             }
             else if (request.Name == "Query")
             {

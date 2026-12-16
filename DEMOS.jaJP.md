@@ -69,6 +69,8 @@ bin/<Debug|Release>/projects/default/
 
 実機は不要です。HMI が要求を送り、制御モジュールが各装置の応答を確認して次の工程を決めます。まず EFEM の **5 wafers** を試してください。
 
+各装置のサンプルには必要なソースコードがすべて含まれています。EFEM だけをコピーする場合は、同じルートに `demos/example_efem/` と `SpiralLab.RealLink2.CApi/` を配置してください。C++ プロジェクトは後者のヘッダーとライブラリを使います。
+
 1. 下表からソリューションを一つ選び、Visual Studio で .NET 9 と MSVC v143 C++ ツールを使って **Debug / x64** をビルドします。装置ごとに専用のプロジェクトができます。
 2. ブローカーを起動します。ランチャーのプロジェクト一覧のフォルダーに `bin/Debug/projects` を指定し、表のプロジェクトで **Detect modules** を押します。各フォルダーから実行ファイルを一つずつ登録します。
 3. 軸は **C# と C++ のどちらか一方** を選びます。`efem/modules/efem_motion/` の `net9.0/motion.exe` と `x64/motion.exe` は同じ ID とトピックを使います。他は .NET 9 を選び、装置、制御、HMI の順で登録して **Equipment Start** を押します。
@@ -82,6 +84,10 @@ bin/<Debug|Release>/projects/default/
 | [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | 模擬ホストとローカルゲートウェイが HSMS で通信します。SVID 101 と CEID 1001 を確認します。 |
 | [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | 左右のカメラ画像でパネル 3 の暗線とパネル 6 の輝点を確認します。 |
 | [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | Modbus TCP ゲートウェイが仮想 PLC の HR0～HR2 を読みます。4 番は圧力不足です。 |
+
+<a id="gem-start"></a>
+
+GEM の例では **Home → Remote → Host start** を選び、HMI に **Online Remote** と表示されることを確認します。ゲートウェイが `S2F41 START` に `S2F42 / HCACK 0` を返すと、模擬ホストが `equipment/gem_equipment/01/gem/remote/start` に `{"Id":"d01","Name":"START","HCACK":0}` を Retain なしで送ります。制御モジュールは待機中の要求 ID と運転条件を確認してから動作を開始します。ホストの再接続後は **Online Local** に戻ります。
 
 通信内容は各プロジェクトの `topics.csv` にあります。EFEM では `equipment/efem/01/#` を購読します。毎回新しい Id を使い、Retain はオフにします。指令が 350 ms 途切れると軸は停止します。実機の安全回路としては使用できません。
 

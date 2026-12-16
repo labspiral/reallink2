@@ -179,7 +179,7 @@ S2F43 で送信保留を有効にすると、オフライン中の S5F1 と S6F1
 
 GEM300 の状態遷移、ジョブ作成、レシピ実行には対応していません。
 
-カスタムデモで受け付けるリモートコマンドは診断用の `DEMO_LOG` のみです。
+カスタムデモで受け付けるリモートコマンドは診断用の `DEMO_LOG` のみです。 `START` は [GEM 装置の例](DEMOS.jaJP.md#gem-start)で試せます。
 
 模擬ホスト · [SEMI E30](https://store-us.semi.org/products/e03000-semi-e30-specification-for-the-generic-model-for-communications-and-control-of-manufacturing-equipment-gem) · [GEM300](https://kontron-ais.com/en/resources/semi-standards/gem300) · [SECS-II](https://secsgem.readthedocs.io/en/latest/reference/secs/functions.html) · [PRGetAllJobs](https://www.secsgem.net/secs_gem_specification.php)
 

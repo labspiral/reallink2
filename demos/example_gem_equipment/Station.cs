@@ -13,7 +13,6 @@ namespace Equipment
         internal const string Fault = "E401 · Vacuum lost";
         internal const string Warning = "W401 · Chamber service due";
         internal const int Total = 5;
-        internal static readonly string[] Recipes = { "Remote lot", "Local lot" };
         internal static readonly string[] Devices = { "secsgem", "host", "motion" };
     }
 }

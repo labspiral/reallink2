@@ -170,7 +170,7 @@ Los atributos son ejemplos propios del proyecto.
 
 La pasarela no admite transiciones de estado GEM300, creación de trabajos ni ejecución de recetas.
 
-El ejemplo personalizado solo acepta el comando remoto de diagnóstico `DEMO_LOG`.
+El ejemplo personalizado solo acepta el comando remoto de diagnóstico `DEMO_LOG`. Pruebe `START` en el [ejemplo de equipo GEM](DEMOS.esES.md#gem-start).
 
 Host de prueba · [SEMI E30](https://store-us.semi.org/products/e03000-semi-e30-specification-for-the-generic-model-for-communications-and-control-of-manufacturing-equipment-gem) · [GEM300](https://kontron-ais.com/en/resources/semi-standards/gem300) · [SECS-II](https://secsgem.readthedocs.io/en/latest/reference/secs/functions.html) · [PRGetAllJobs](https://www.secsgem.net/secs_gem_specification.php)
 

@@ -67,6 +67,8 @@ Drag the first column to order modules in one list. Launcher starts enabled entr
 
 No hardware is needed. The HMI sends requests. The controller checks the device replies and chooses the next step. Try **5 wafers** on the EFEM first.
 
+Each example contains its own source code. To copy just the EFEM, keep `demos/example_efem/` and `SpiralLab.RealLink2.CApi/` under the same root. The C++ project uses the headers and libraries in the second folder.
+
 1. Open one solution below in Visual Studio. Build **Debug / x64** with .NET 9 and MSVC v143 C++ tools. Each machine has its own project outside the default demos.
 2. Start the broker. In Launcher select `bin/Debug/projects` as the projects folder. Choose the project in the table, click **Detect modules** and register one executable per folder.
 3. Choose **either C# or C++** for the axis. For example, `net9.0/motion.exe` and `x64/motion.exe` under `efem/modules/efem_motion/` use the same ID and topics. Choose .NET 9 for the other modules. Register devices first, then the controller and HMI. Click **Equipment Start**.
@@ -80,6 +82,10 @@ No hardware is needed. The HMI sends requests. The controller checks the device 
 | [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | A simulated host talks to a local HSMS gateway. Check SVID 101 and CEID 1001. |
 | [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | Both cameras send images. Find a dark line on panel 3 and a bright spot on panel 6. |
 | [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | A Modbus TCP gateway reads HR0–HR2 on a simulated PLC. Part 4 has low pressure. |
+
+<a id="gem-start"></a>
+
+For GEM, select **Home → Remote → Host start**. The HMI must show **Online Remote**. After the gateway accepts `S2F41 START` with `S2F42 / HCACK 0`, the simulated host publishes `{"Id":"d01","Name":"START","HCACK":0}` to `equipment/gem_equipment/01/gem/remote/start` without Retain. The controller checks the pending ID and machine conditions before moving. Reconnecting the host restores **Online Local**.
 
 See the project’s `topics.csv`. For EFEM, subscribe to `equipment/efem/01/#`. Use a fresh Id for each command and leave Retain off. The axis stops after 350 ms without a new setpoint. This simulator cannot replace machine safety controls.
 

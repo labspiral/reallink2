@@ -11,8 +11,8 @@
   <ItemGroup>
     <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
     <Compile Include="..\Station.cs" Link="Station.cs" />
-    <Compile Include="..\..\Equipment\Contract.cs" Link="Contract.cs" />
-    <Compile Include="..\..\Equipment\Device.cs" Link="Device.cs" />
+    <Compile Include="..\Contract.cs" Link="Contract.cs" />
+    <Compile Include="..\Device.cs" Link="Device.cs" />
     <Compile Include="..\Camera.cs" Link="Camera.cs" />
   </ItemGroup>
 </Project>

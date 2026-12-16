@@ -170,7 +170,7 @@ ID 为 0 至 4294967295 的整数。
 
 网关不支持 GEM300 状态转换、作业创建和配方执行。
 
-自定义示例只接受远程诊断命令 `DEMO_LOG`。
+自定义示例只接受远程诊断命令 `DEMO_LOG`。 请在 [GEM 设备示例](DEMOS.zhCN.md#gem-start)中测试 `START`。
 
 模拟主机 · [SEMI E30](https://store-us.semi.org/products/e03000-semi-e30-specification-for-the-generic-model-for-communications-and-control-of-manufacturing-equipment-gem) · [GEM300](https://kontron-ais.com/en/resources/semi-standards/gem300) · [SECS-II](https://secsgem.readthedocs.io/en/latest/reference/secs/functions.html) · [PRGetAllJobs](https://www.secsgem.net/secs_gem_specification.php)
 

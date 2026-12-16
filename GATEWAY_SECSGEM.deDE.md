@@ -176,7 +176,7 @@ Die Attribute sind projektspezifische Beispiele.
 
 Das Gateway unterstützt weder GEM300-Zustandsübergänge noch das Erstellen von Aufträgen oder das Ausführen von Rezepten.
 
-Die angepasste Demo akzeptiert nur den Diagnosebefehl `DEMO_LOG` als Fernbefehl.
+Die angepasste Demo akzeptiert nur den Diagnosebefehl `DEMO_LOG` als Fernbefehl. Testen Sie `START` im [GEM-Anlagenbeispiel](DEMOS.deDE.md#gem-start).
 
 Testhost · [SEMI E30](https://store-us.semi.org/products/e03000-semi-e30-specification-for-the-generic-model-for-communications-and-control-of-manufacturing-equipment-gem) · [GEM300](https://kontron-ais.com/en/resources/semi-standards/gem300) · [SECS-II](https://secsgem.readthedocs.io/en/latest/reference/secs/functions.html) · [PRGetAllJobs](https://www.secsgem.net/secs_gem_specification.php)
 

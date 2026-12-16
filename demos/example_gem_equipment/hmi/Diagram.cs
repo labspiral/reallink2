@@ -13,7 +13,7 @@ namespace Equipment
             // Show the HSMS host's own observations separately from the equipment values.
             // 호스트가 HSMS로 확인한 값을 장비 자체 수량과 분리해서 표시합니다.
             string[] systems = { "Factory host", "SECS/GEM", "Equipment" };
-            string[] roles = { "Active", "Passive", s.Recipe };
+            string[] roles = { s.GemControl == "Offline" ? "Offline" : "HSMS active", s.GemControl, s.Recipe };
             for (int i = 0; i < 3; i++)
             {
                 int x = 12 + i * 246;

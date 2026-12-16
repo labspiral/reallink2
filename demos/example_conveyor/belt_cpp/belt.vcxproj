@@ -151,8 +151,8 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\Shared\ConsoleModuleHost.h" />
-    <ClInclude Include="..\..\Equipment\axis.h" />
+    <ClInclude Include="ConsoleModuleHost.h" />
+    <ClInclude Include="axis.h" />
     <ClCompile Include="belt.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

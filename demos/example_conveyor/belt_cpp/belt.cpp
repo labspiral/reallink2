@@ -9,7 +9,7 @@ static bool valid_target(int mm)
     return mm >= 75 && mm <= 900 && mm % 75 == 0;
 }
 
-#include "../../Equipment/axis.h"
+#include "axis.h"
 
 int main()
 {
