@@ -59,6 +59,58 @@ bin/<Debug|Release>/projects/default/
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="motion-demo"></a>
+
+## X축 모의 이동 따라 하기
+
+데스크톱 데모에서 Connect → Subscribe → Request를 누르면 serviceApp/request로 CSharpServiceApp의 상태를 조회합니다. 이동할 때는 Publish를 누르고 motion/x/result에서 같은 명령 ID를 확인하세요. MFCApp.cpp에서 C API를 직접 호출합니다.
+
+1. 브로커를 시작하고 **CSharpServiceApp**을 실행하세요. 실제 장치 없이 매번 0에서 시작하는 X축 이동을 보여 줍니다.
+
+   ```powershell
+   dotnet run -f net9.0-windows --project demos/CSharpServiceApp
+   ```
+
+2. **WinFormsApp**, **VbApp**, **WpfApp**, **MFCApp**, **CppBuilderApp** 중 하나를 여세요. **Connect**를 누른 뒤 **Subscribe**로 상태·위치·결과를 먼저 구독하세요.
+3. 목표 위치를 100으로 두고 **Publish**를 한 번 누르세요. 명령마다 새 ID를 쓰고 Retain은 끕니다. 아래에서는 ID를 `m01`로 표시했습니다.
+
+```json
+{"id":"m01","command":"Move","position":100}
+```
+
+```mermaid
+sequenceDiagram
+    participant App as WinFormsApp
+    participant Broker
+    participant Service as CSharpServiceApp
+    App->>Broker: motion/x/cmd · Move 100 (m01)
+    Broker->>Service: Move 100 (m01)
+    Service->>Broker: Moving
+    Broker->>App: motion/x/state · Moving
+    Service->>Broker: 25.0
+    Broker->>App: motion/x/position · 25.0
+    Service->>Broker: 60.0
+    Broker->>App: motion/x/position · 60.0
+    Service->>Broker: 100.0
+    Broker->>App: motion/x/position · 100.0
+    Service->>Broker: Ready
+    Broker->>App: motion/x/state · Ready
+    Service->>Broker: Completed (m01)
+    Broker->>App: motion/x/result · Completed (m01)
+```
+
+**Auto read**를 켜면 100ms마다 최신값을 확인합니다. 한 번만 보려면 **Read**를 누르세요. 보낸 ID와 같은 결과에 `Completed`가 표시되면 성공입니다. `Ready`만으로는 어떤 명령이 끝났는지 알 수 없습니다.
+
+```json
+{"id":"m01","status":"Completed","position":100.0}
+```
+
+화면은 마지막으로 수신한 값을 읽으므로 중간 위치를 건너뛸 수 있습니다. 각 메시지는 브로커의 통신 이력에서 확인하세요. 이동 중 다른 명령을 보내면 `Busy`, 목표 위치가 0~1000을 벗어나면 `Rejected`가 돌아옵니다. 연결이 끊겼다면 다음 명령을 보내기 전에 축 상태를 확인하세요.
+
+**CSharpWebApp**에서도 `http://127.0.0.1:5080`을 열어 같은 순서로 실습할 수 있습니다. **Send request**는 `serviceApp/request`로 서비스 상태를 묻고 최대 3초간 답을 기다립니다. 이동 중에도 조회할 수 있습니다. 이동 완료는 `motion/x/result`에서 확인하세요.
+
+[API · 네 가지 토픽의 역할](API.koKR.md#motion-topics) · [CSharpServiceApp](#platform-service) · [CSharpWebApp](#platform-web)
+
 <a id="demo-framework"></a>
 
 ## 데모의 .NET 버전 선택
@@ -140,13 +192,9 @@ bin/Release/projects/default/modules/
 [CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp) · [.NET / Native C API](API.koKR.md)
 
 1. `CApp`과 `CppApp`을 같은 구성으로 빌드합니다. `127.0.0.1:1883`에서 브로커를 시작합니다. 테스트 클라이언트로 `cApp/ready`와 `cppApp/ready`를 먼저 구독합니다.
-2. `CppApp.exe`를 먼저 실행합니다. 새 터미널에서 CApp 실행 파일이 있는 폴더로 이동해 아래 명령을 실행하세요.
+2. CppApp을 먼저 실행한 뒤 CApp을 실행하세요. 인자는 필요 없습니다. 런처에서는 CppApp을 CApp 위에 놓으세요.
 
-```powershell
-.\CApp.exe --check-json
-```
-
-CApp이 `cppApp/check`로 `{"id":7}`을 보냅니다. CppApp이 수신 콜백에서 답합니다. CApp은 루프를 시작하기 전에 최대 2초만 기다립니다. 종료하려면 각 창에서 Ctrl+C를 누르세요.
+CApp은 루프 진입 전에 cppApp/check로 {"id":7}을 보내고 최대 500ms 기다립니다. CppApp은 {"ready":true}로 답합니다. 응답이 없어도 루프를 시작합니다.
 
 **RealLink2 브로커**
 
@@ -159,12 +207,9 @@ cApp/ready      {"from":"CApp","value":42}
 
 ```text
 cppApp/check -> {"ready":true}
-{
-  "ready": true
-}
 ```
 
-[main.c](demos/CApp/main.c)를 열어 보세요. 두 앱이 `from`과 `value`를 함께 씁니다. `rl2_mqtt_json_encode`로 두 값을 JSON으로 만들고 `rl2_mqtt_json_decode`로 다시 읽습니다. CApp은 응답 원문을 먼저 출력한 뒤 `rl2_mqtt_json_dump`로 복사본에 들여쓰기를 넣어 보여 줍니다.
+시작 알림에는 rl2_mqtt_json_encode와 rl2_mqtt_json_decode를 씁니다. 들여쓰기가 필요하면 rl2_mqtt_json_dump로 복사본을 만드세요.
 
 Sampled에서 `cApp/ready`처럼 JSON을 보낼 토픽은 `directPublishTopics` 또는 `direct_publish_topics`에 등록하고 루프 밖에서 발행하세요. `writeTopics`와 `write_topics`에는 숫자만 씁니다.
 
@@ -185,42 +230,29 @@ CppApp을 먼저 실행한 뒤 CSharpConsoleApp을 시작하세요. 시작할 �
 
 | 데모 | 확인 방법 |
 | --- | --- |
-| [WinFormsApp](demos/WinFormsApp), [WpfApp](demos/WpfApp) | 두 앱을 연결하고 한쪽에서 값 쓰기(**Write value**), 다른 쪽에서 값 읽기(**Read value**)를 눌러 `a/test`를 확인합니다. **Request WPF** 또는 **Request WinForms**로 상대 앱의 회신을 확인합니다. 로그를 선택하면 JSON이 표시됩니다. |
-| [MFCApp](demos/MFCApp/MFCApp.vcxproj) | WinFormsApp과 함께 연결합니다. MFCApp에서 `a/test`에 값을 쓰고 WinFormsApp에서 읽은 뒤, MFCApp에서 **Request WinForms**를 눌러 회신을 확인합니다. |
-| [CSharpWebApp](demos/CSharpWebApp) | `http://127.0.0.1:5080`에서 연결하고 `equipment/#`를 구독합니다. 예제 JSON을 발행한 다음 **Read value**로 입력한 토픽의 값을 확인합니다. CSharpConsoleApp을 시작하고 `consoleApp/request`에 **Send request**를 누르세요. 웹 데모는 `ReplyAsync` 회신을 3초간 기다립니다. 시간 초과 시 처리 여부를 알 수 없으므로 재시도 전에 모듈 로그를 확인하세요. |
-| [CSharpServiceApp](demos/CSharpServiceApp) | 콘솔 호스트 또는 Windows 서비스로 실행합니다. `serviceApp/request`로 들어온 요청에 회신합니다. Windows 이벤트 로그 설정은 [Program.cs](demos/CSharpServiceApp/Program.cs)의 주석을 참고하세요. |
-| [CppBuilderApp](demos/CppBuilderApp) | C++Builder XE4 이상에서 `CppBuilderApp.cbproj`를 열고 Win32 또는 Win64로 빌드하세요. 해당 DLL은 실행 파일 옆에 자동 복사됩니다. 연결 후 `a/test`를 쓰고 읽으세요. CSharpServiceApp 실행 중에 **Request Service**를 누르면 응답을 받습니다. |
+| [CSharpServiceApp](#platform-service) | 시작할 때 `motion/x/cmd`와 `serviceApp/request`를 구독합니다. 이동 중에는 진행 상황을 발행하고 별도의 짧은 조회에만 `ReplyAsync`로 답합니다. |
+| [WinFormsApp](#platform-winforms) · [WpfApp](#platform-wpf) · [VbApp](#platform-vb) | [Connect → Subscribe → Publish → Read](#motion-demo) · 수신한 값은 `TryRead`로 로컬에서 읽습니다. 화면 타이머는 표시를 갱신하는 간격만 정합니다. |
+| [MFCApp](#platform-mfc) | 수신 콜백에서 상태와 결과의 최신 문자열을 보관합니다. 숫자 위치는 SDK에서 읽습니다. 발행 함수의 마지막 0은 Retain을 끕니다. |
+| [CppBuilderApp](#platform-builder) | C++Builder XE4 이상에서 Win32 또는 Win64로 빌드하세요. 프로젝트가 해당 DLL을 복사합니다. |
+| [CSharpWebApp](#platform-web) | [Publish](#motion-demo) → Read · [Send request](API.koKR.md#request-example) |
 
-```powershell
-dotnet run -f net9.0 --project demos/CSharpConsoleApp
-dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
-dotnet run -f net9.0-windows --project demos/CSharpServiceApp
-```
+<a id="speed-demo"></a>
 
-## 네 언어로 같은 메시지 주고받기
+## Python과 Delphi로 컨베이어 속도 읽기
 
-브로커를 시작한 뒤 RealLink2 브로커의 테스트 클라이언트에서 `equipment/demo/+/speed`를 구독하세요.
+브로커에서 equipment/demo/+/speed를 구독하세요. 각 앱은 12.5 mm/s를 보존 없이 발행하고 rl2_mqtt_try_read로 수신한 값을 읽습니다. 포트는 런처에서 바꿀 수 있습니다.
 
-각 데모도 같은 필터를 구독한 뒤 JSON 숫자 `12.5`를 QoS 1, 보존 해제 상태로 발행하고 자기 토픽의 값을 읽습니다.
-
-출력 예시는 `equipment/demo/PythonApp/speed = 12.5 mm/s`입니다.
-
-CApp, PythonApp, DelphiApp은 첫 번째 인자로 포트를 지정합니다. VbApp은 Program.vb에서 PortNo를 설정합니다. 기본 포트는 1883입니다.
+`equipment/demo/PythonApp/speed = 12.5 mm/s`
 
 | 데모 | 실행 방법 |
 | --- | --- |
-| [CApp](demos/CApp/main.c) | C17 · Visual Studio v143 · x64 / Win32 |
 | [PythonApp](demos/PythonApp/main.py) | Windows에서 Python 3으로 실행합니다. 표준 라이브러리 `ctypes`가 Python 프로세스에 맞는 Release DLL을 불러옵니다. |
-| [VbApp](demos/VbApp/Form1.vb) | WinForms · Connect → Write value → Read value · 12.5 mm/s |
 | [DelphiApp](demos/DelphiApp/DelphiApp.dpr) | RAD Studio에서 DPR을 열고 Win32 또는 Win64로 빌드한 뒤 해당 Release DLL을 EXE 옆에 둡니다. C 함수 선언은 [RealLink2.pas](demos/DelphiApp/RealLink2.pas)에 있습니다. |
 
 저장소 루트에서 Visual Studio 개발자 PowerShell로 실행합니다. 32비트 프로세스는 `/p:Platform=Win32`로 빌드한 `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`을 사용합니다. x64 DLL은 `SpiralLab.RealLink2.CApi/lib/x64/SpiralLab.RealLink2.CApi.dll`입니다.
 
 ```powershell
-msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
-python demos/PythonApp/main.py --once
-dotnet run -f net9.0-windows --project demos/VbApp
+python demos/PythonApp/main.py
 ```
 
 ## C, C++, C#으로 Sampled 실습하기
@@ -232,13 +264,15 @@ dotnet run -f net9.0-windows --project demos/VbApp
 | CSharpConsoleApp · `RealLinkFactory.Create` + `RealLinkSampledModuleConfig` | `TryRead` | `PublishAsync` |
 | CApp · CppApp · `rl2_module_sampled_create` | `rl2_mqtt_try_read` | `rl2_mqtt_publish_double` |
 
-CApp(`--once` 없이), CppApp 또는 CSharpConsoleApp을 시작하세요.
+CApp, CppApp 또는 CSharpConsoleApp을 시작하세요.
 
 `equipment/+/sequence/output`을 구독하고 해당 입력에 보존을 끈 채 `12.5`를 한 번 발행하세요.
 
 입력이 250ms 이내일 때만 `25`가 반복 출력됩니다.
 
 매 반복마다 로컬 샘플을 처리한 뒤 `Sleep(1)` 또는 `Thread.Sleep(1)`로 대기합니다. 10ms는 MQTT 작업자가 출력을 확인하는 간격입니다. 그 사이에 쓴 중간값은 생략될 수 있습니다.
+
+웨이퍼 검사기가 X·Y 방향 반지름을 mm로 측정합니다. input에 75를 보내면 output에 지름 150이 표시됩니다. 다른 축은 input2와 output2를 씁니다. count에 검사 완료 수량 37을 보내면 remaining에 100장 중 남은 63장이 표시됩니다.
 
 | 앱 | 입력 토픽 | 출력 토픽 |
 | --- | --- | --- |
@@ -345,7 +379,7 @@ F5로 실행하면 로컬 JSON과 CSV를 사용해 게이트웨이 모듈이 시
 - NuGet `SpiralLab.RealLink2` → `using SpiralLab.RealLink2;`
 - **Windows 네이티브** 예제는 [헤더](SpiralLab.RealLink2.CApi/include)와 프로세스에 맞는 Release DLL을 사용합니다. 64비트는 `SpiralLab.RealLink2.CApi.dll`, 32비트는 `SpiralLab.RealLink2.CApi32.dll`입니다. Python을 제외하고 실행 파일 옆에 DLL을 두세요.
 
-[.NET과 C++ 통신 비교](DEMOS.koKR.md#csharpconsoleapp과-cppapp-연결) · [C·Python·VB.NET·Delphi 비교](DEMOS.koKR.md#네-언어로-같은-메시지-주고받기)
+[.NET과 C++ 통신 비교](DEMOS.koKR.md#csharpconsoleapp과-cppapp-연결) · [C·Python·Delphi 비교](#speed-demo)
 
 <a id="platform-console"></a>
 
@@ -389,35 +423,25 @@ internal class Program
 <details>
 <summary>VB.NET · WinForms</summary>
 
-Visual Studio 디자이너에서 Form1.vb를 엽니다. Connect와 Write value를 차례로 누르세요. Received에 12.5가 보이면 Read value를 눌러 12.5 mm/s를 확인합니다. MQTT 콜백이 메시지를 큐에 넣고 타이머가 100ms마다 목록을 갱신합니다. Request WinForms를 시험하려면 WinFormsApp도 먼저 연결하세요.
-
 [Program.vb](demos/VbApp/Program.vb) · [Form1.vb](demos/VbApp/Form1.vb) · [Form1.Designer.vb](demos/VbApp/Form1.Designer.vb)
 
-```vb
-Imports System.Windows.Forms
-Imports Microsoft.Extensions.Logging
-Imports SpiralLab.RealLink2
+[Connect → Subscribe → Publish](#motion-demo)
 
-Module Program
-    <STAThread>
-    Public Sub Main()
-        Application.EnableVisualStyles()
-        Application.SetCompatibleTextRenderingDefault(False)
+```vbnet
+Await client.ConnectAsync()
+Await client.SubscribeAsync(New String() {"motion/x/state", "motion/x/position", "motion/x/result"})
 
-        Dim config As New RealLinkMqttConfig With {
-            .ClientId = "VbApp",
-            .IsAutoReconnect = True,
-            .IsUseSharedMemory = False,
-            .SubscribeTopics = New String() {"a/test", "vbApp/request"}
-        }
-        Using client As IMqtt = RealLinkFactory.Create(config)
-            client.Logger.LogInformation("Opening VbApp")
-            Using window As New Form1(client)
-                Application.Run(window)
-            End Using
-        End Using
-    End Sub
-End Module
+Dim id As String = Guid.NewGuid().ToString("N")
+Dim move = New With {.id = id, .command = "Move", .position = 100}
+client.Topics.Forget("motion/x/result")
+Await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce)
+```
+
+수신한 값은 `TryRead`로 로컬에서 읽습니다. 화면 타이머는 표시를 갱신하는 간격만 정합니다.
+
+```vbnet
+Dim value As TopicValue = Nothing
+If client.TryRead("motion/x/position", value) Then txtPosition.Text = value.Text
 ```
 
 </details>
@@ -427,42 +451,27 @@ End Module
 <details>
 <summary>WinForms · C#</summary>
 
-Visual Studio 디자이너에서 [Form1.cs](demos/WinFormsApp/Form1.cs)을 열어 컨트롤을 편집하세요. 기본 생성자는 화면만 만들고 실행할 때 Main이 IMqtt를 전달합니다. Connect, Write value 순으로 누르고 a/test가 도착한 뒤 Read value를 누르면 42가 보입니다.
+[Program.cs](demos/WinFormsApp/Program.cs) · [Form1.cs](demos/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs)
 
-Form1.cs의 MQTT 콜백은 미리보기를 창 전용 큐에 담습니다. Windows Forms Timer가 100ms마다 최대 32건을 화면에 표시합니다. 요청에는 화면 갱신을 기다리지 않고 바로 회신합니다. 아래는 주요 호출을 발췌한 코드입니다.
+[Connect → Subscribe → Publish](#motion-demo)
 
 ```csharp
-private readonly IMqtt client;
-private const string ValueTopic = "a/test";
+await client.ConnectAsync();
+await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
 
-public Form1()
-{
-    InitializeComponent();
-}
-
-public Form1(IMqtt client) : this()
-{
-    this.client = client;
-    client.OnMessageReceivedAsync += ReceivedAsync;
-    client.RequestReceivedAsync += RequestReceivedAsync;
-    // ...
-}
-
-private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
-{
-    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
-    return Task.CompletedTask;
-}
-
-private void ReadClicked(object sender, EventArgs e)
-{
-    TopicValue value;
-    if (client.TryRead(ValueTopic, out value))
-        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
-}
+string id = Guid.NewGuid().ToString("N");
+var move = new { id, command = "Move", position = 100 };
+client.Topics.Forget("motion/x/result");
+await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
 ```
 
-[Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs) · [DemoLogEntry.cs](demos/Shared/DemoLogEntry.cs)
+수신한 값은 `TryRead`로 로컬에서 읽습니다. 화면 타이머는 표시를 갱신하는 간격만 정합니다.
+
+```csharp
+TopicValue value;
+if (client.TryRead("motion/x/position", out value))
+    txtPosition.Text = value.Text;
+```
 
 </details>
 
@@ -471,40 +480,17 @@ private void ReadClicked(object sender, EventArgs e)
 <details>
 <summary>WPF · C#</summary>
 
-Visual Studio 디자이너에서 [MainWindow.xaml](demos/WpfApp/MainWindow.xaml)을 열어 컨트롤을 편집하세요. 기본 생성자는 화면만 만들고 실행할 때 Main이 IMqtt를 전달합니다. Connect, Write value 순으로 누르고 a/test가 도착한 뒤 Read value를 누르면 42가 보입니다.
+[Program.cs](demos/WpfApp/Program.cs) · [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs)
 
-[MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs)의 MQTT 콜백은 미리보기를 창 전용 큐에 담습니다. DispatcherTimer가 100ms마다 최대 32건을 화면에 표시합니다. 요청에는 화면 갱신을 기다리지 않고 바로 회신합니다. 아래는 주요 호출을 발췌한 코드입니다.
+[Connect → Subscribe → Publish](#platform-winforms) · 수신한 값은 `TryRead`로 로컬에서 읽습니다. 화면 타이머는 표시를 갱신하는 간격만 정합니다.
 
 ```csharp
-private readonly IMqtt client;
-private const string ValueTopic = "a/test";
-
-public MainWindow()
-{
-    InitializeComponent();
-}
-
-public MainWindow(IMqtt client) : this()
-{
-    this.client = client;
-    client.OnMessageReceivedAsync += ReceivedAsync;
-    client.RequestReceivedAsync += RequestReceivedAsync;
-    // ...
-}
-
-private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
-{
-    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
-    return Task.CompletedTask;
-}
-
-private void ReadClicked(object sender, RoutedEventArgs e)
-{
-    TopicValue value;
-    if (client.TryRead(ValueTopic, out value))
-        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
-}
+TopicValue value;
+if (client.TryRead("motion/x/position", out value))
+    txtPosition.Text = value.Text;
 ```
+
+**Auto read**를 켜면 100ms마다 최신값을 확인합니다. 한 번만 보려면 **Read**를 누르세요. 보낸 ID와 같은 결과에 `Completed`가 표시되면 성공입니다. `Ready`만으로는 어떤 명령이 끝났는지 알 수 없습니다.
 
 </details>
 
@@ -513,60 +499,20 @@ private void ReadClicked(object sender, RoutedEventArgs e)
 <details>
 <summary>Windows 서비스 · .NET Worker</summary>
 
-패키지 참조는 [CSharpServiceApp.csproj](demos/CSharpServiceApp/CSharpServiceApp.csproj)를 참고하세요.
+[Program.cs](demos/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/CSharpServiceApp/ServiceModule.cs)
 
-첫 코드는 콘솔 또는 Windows 서비스 호스트용 `Program.cs`입니다.
-
-먼저 실행한 뒤 두 번째 코드를 별도의 .NET 9 콘솔 앱에서 실행하세요. [ServiceModule](demos/CSharpServiceApp/ServiceModule.cs)
+시작할 때 `motion/x/cmd`와 `serviceApp/request`를 구독합니다. 이동 중에는 진행 상황을 발행하고 별도의 짧은 조회에만 `ReplyAsync`로 답합니다.
 
 ```csharp
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main(string[] args)
-    {
-        var builder = Host.CreateApplicationBuilder(args);
-        builder.Services.AddWindowsService();
-        builder.Services.AddHostedService<StatusWorker>();
-        using var host = builder.Build();
-        await host.RunAsync();
-    }
-}
-
-public sealed class StatusWorker : BackgroundService
-{
-    protected override async Task ExecuteAsync(CancellationToken stop)
-    {
-        using var client = RealLinkFactory.Create(new RealLinkModuleConfig { ClientId = "guide-service", SubscribeTopics = new[] { "serviceApp/request" }, IsAutoReconnect = true });
-        client.RequestReceivedAsync += e =>
-            client.ReplyAsync(e.ApplicationMessage, new { ready = true });
-        await ModuleHost.RunAsync(client, cancellationToken: stop);
-    }
-}
+await PublishAsync("motion/x/position", target * fraction, Qos, cancellationToken: token);
 ```
 
 ```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        using var client = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "guide-hmi" });
-        await client.ConnectAsync();
-        var reply = await client.RequestAsync("serviceApp/request",
-            new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
-        Console.WriteLine(PayloadHelper.FromString(reply));
-    }
-}
+await PublishAsync("motion/x/result", new { id, status = "Completed", position = target },
+    Qos, cancellationToken: token);
 ```
+
+[motion/x/cmd → motion/x/result](#motion-demo)
 
 </details>
 
@@ -627,69 +573,22 @@ int main()
 <details>
 <summary>MFC · C++</summary>
 
-[MFC 프로젝트](demos/MFCApp/MFCApp.vcxproj)의 [대화상자 리소스](demos/MFCApp/resource.h)를 사용합니다. [DemoClient](demos/MFCApp/DemoClient.cpp)가 연결 시 `a/test`를 구독하고 수신값을 복사하며 소멸 시 클라이언트를 해제합니다.
+[MFCApp.cpp](demos/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/MFCApp/MFCApp.vcxproj)
 
-아래 클래스를 `MFCApp` 선언 앞에 넣고 `InitInstance`에서 `MainDialog` 대신 아래 `SpeedDialog`를 생성하세요. [MFC v143](DEMOS.koKR.md)
+수신 콜백에서 상태와 결과의 최신 문자열을 보관합니다. 숫자 위치는 SDK에서 읽습니다. 발행 함수의 마지막 0은 Retain을 끕니다.
 
 ```cpp
-#include <afxwin.h>
-#include <afxdialogex.h>
-#include <atlconv.h>
-#include "DemoClient.h"
-#include "resource.h"
-
-class SpeedDialog : public CDialogEx
-{
-    DemoClient client{ rl2_config{ "guide-mfc", "127.0.0.1", 1883, 0, nullptr, 1 } };
-public:
-    SpeedDialog() : CDialogEx(IDD_MFCAPP) {}
-
-    BOOL OnInitDialog() override
-    {
-        CDialogEx::OnInitDialog();
-        GetDlgItem(IDC_REQUEST_WINFORMS)->ShowWindow(SW_HIDE);
-        SetTimer(1, 100, nullptr);
-        return TRUE;
-    }
-    afx_msg void OnTimer(UINT_PTR)
-    {
-        const bool ready = client.is_connected();
-        GetDlgItem(IDC_WRITE_VALUE)->EnableWindow(ready);
-        GetDlgItem(IDC_DISCONNECT)->EnableWindow(ready);
-        SetDlgItemText(IDC_CONNECTION, ready ? L"Connected" : L"Disconnected");
-    }
-
-    afx_msg void OnConnect()
-    {
-        if (!client.connect()) AfxMessageBox(L"connect failed");
-    }
-
-    afx_msg void OnWrite()
-    {
-        if (!client.WriteValue()) AfxMessageBox(L"Check connection");
-    }
-
-    afx_msg void OnRead()
-    {
-        CStringA value;
-        if (client.TryReadValue(value))
-            SetDlgItemText(IDC_PAYLOAD, CA2W(value, CP_UTF8));
-        else
-            SetDlgItemText(IDC_PAYLOAD, L"Waiting...");
-    }
-
-    afx_msg void OnDisconnect() { client.disconnect(); }
-    DECLARE_MESSAGE_MAP()
-};
-
-BEGIN_MESSAGE_MAP(SpeedDialog, CDialogEx)
-    ON_WM_TIMER()
-    ON_BN_CLICKED(IDC_CONNECT, &SpeedDialog::OnConnect)
-    ON_BN_CLICKED(IDC_WRITE_VALUE, &SpeedDialog::OnWrite)
-    ON_BN_CLICKED(IDC_READ_VALUE, &SpeedDialog::OnRead)
-    ON_BN_CLICKED(IDC_DISCONNECT, &SpeedDialog::OnDisconnect)
-END_MESSAGE_MAP()
+bool subscribed = rl2_mqtt_subscribe(client_, "motion/x/state", 1, 0)
+    && rl2_mqtt_subscribe(client_, "motion/x/position", 1, 0)
+    && rl2_mqtt_subscribe(client_, "motion/x/result", 1, 0);
 ```
+
+```cpp
+const char json[] = "{\"id\":\"m01\",\"command\":\"Move\",\"position\":100}";
+bool sent = subscribed && rl2_mqtt_publish_json(client_, "motion/x/cmd", json, 1, 0);
+```
+
+목표 위치를 100으로 두고 **Publish**를 한 번 누르세요. 명령마다 새 ID를 쓰고 Retain은 끕니다. 아래에서는 ID를 `m01`로 표시했습니다. [motion/x/result](#motion-demo)
 
 </details>
 
@@ -698,23 +597,22 @@ END_MESSAGE_MAP()
 <details>
 <summary>C++Builder · VCL</summary>
 
-C와 C++은 `reallink2_c.h` 하나로 같은 UTF-8 C API를 사용합니다. MSVC는 대상에 맞는 가져오기 라이브러리를 연결하고 C++Builder는 `GetProcAddress`로 함수를 불러옵니다. [Unit1.cpp](demos/CppBuilderApp/Unit1.cpp)
+[Unit1.cpp](demos/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/CppBuilderApp/CppBuilderApp.cbproj)
+
+C++Builder XE4 이상에서 Win32 또는 Win64로 빌드하세요. 프로젝트가 해당 DLL을 복사합니다. 수신 콜백에서 상태와 결과의 최신 문자열을 보관합니다. 숫자 위치는 SDK에서 읽습니다. 발행 함수의 마지막 0은 Retain을 끕니다.
 
 ```cpp
-#include "RealLinkApi.h"
-
-bool check_dll(HMODULE dll)
-{
-    RealLinkApi api;
-    if (!api.load(dll)) return false;
-    rl2_config config = { 0 };
-    config.client_id = "vcl-view";
-    rl2_mqtt_client *client = api.create(&config);
-    if (!client) return false;
-    api.destroy(client);
-    return true;
-}
+bool subscribed = api.subscribe(client, "motion/x/state", 1, 0)
+    && api.subscribe(client, "motion/x/position", 1, 0)
+    && api.subscribe(client, "motion/x/result", 1, 0);
 ```
+
+```cpp
+const char json[] = "{\"id\":\"m01\",\"command\":\"Move\",\"position\":100}";
+bool sent = subscribed && api.publish_json(client, "motion/x/cmd", json, 1, 0);
+```
+
+목표 위치를 100으로 두고 **Publish**를 한 번 누르세요. 명령마다 새 ID를 쓰고 Retain은 끕니다. 아래에서는 ID를 `m01`로 표시했습니다. [motion/x/result](#motion-demo)
 
 </details>
 
@@ -775,28 +673,20 @@ int main(void)
 <details>
 <summary>Python 3 · ctypes</summary>
 
-`demos/PythonApp`의 [reallink.py](demos/PythonApp/reallink.py) 옆에 스크립트를 저장하세요. 이 데모 모듈은 Python 프로세스의 비트 수에 맞춰 `SpiralLab.RealLink2.CApi/lib/x64` 또는 `SpiralLab.RealLink2.CApi/lib/Win32`에서 DLL을 로드합니다. [PythonApp](demos/PythonApp/main.py)
+[main.py](demos/PythonApp/main.py) · [reallink.py](demos/PythonApp/reallink.py)
+
+아래 코드는 연결한 뒤 실행하는 부분입니다. 전체 예제는 연결과 각 호출의 성공 여부를 확인하고 수신을 최대 5초 기다립니다. 중지하면 연결을 해제합니다.
 
 ```python
-import json
-import queue
-from reallink import Client
-
-topic = "equipment/demo/python/speed"
-inbox = queue.Queue(maxsize=1)
-
-def on_message(name, payload):
-    if name == topic and not inbox.full():
-        inbox.put_nowait(payload)
-
-client = Client("guide-python", 1883, on_message)
-try:
-    client.connect()
-    client.subscribe("equipment/demo/+/speed")
-    client.publish(topic, json.dumps(12.5))
-    print(json.loads(inbox.get(timeout=5)))
-finally:
-    client.close()
+speed = ct.c_double()
+if api.rl2_mqtt_subscribe(client, topic, 1, 0):
+    if api.rl2_mqtt_publish_json(client, topic, b"12.5", 1, 0):
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            if api.rl2_mqtt_try_read(client, topic, 5000, ct.byref(speed)):
+                print(speed.value)
+                break
+            time.sleep(0.01)
 ```
 
 </details>
@@ -806,58 +696,20 @@ finally:
 <details>
 <summary>Delphi · Win32 / Win64</summary>
 
-콘솔 프로젝트의 `.dpr` 옆에 [RealLink2.pas](demos/DelphiApp/RealLink2.pas)를 두세요. 이 유닛이 C 함수를 선언하고 빌드 대상에 맞는 DLL을 선택합니다. `rl2_mqtt_destroy`가 끝날 때까지 콜백을 유지하세요. [DelphiApp](demos/DelphiApp/DelphiApp.dpr)
+[DelphiApp.dpr](demos/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/DelphiApp/RealLink2.pas)
+
+아래 코드는 연결한 뒤 실행하는 부분입니다. 전체 예제는 연결과 각 호출의 성공 여부를 확인하고 수신을 최대 5초 기다립니다. 중지하면 연결을 해제합니다.
 
 ```pascal
-program SpeedDemo;
-{$APPTYPE CONSOLE}
-uses Winapi.Windows, System.SysUtils, RealLink2;
-
-var
-  Client: Pointer;
-  Config: TRealLinkModuleConfig;
-  Received: THandle;
-  Topic, Speed: UTF8String;
-  Sample: array[0..63] of AnsiChar;
-
-procedure OnConnected(Context: Pointer); cdecl;
+if rl2_mqtt_subscribe(Client, SpeedTopic, 1, 0) = 0 then Exit;
+if rl2_mqtt_publish_json(Client, SpeedTopic, '12.5', 1, 0) = 0 then Exit;
+Deadline := GetTickCount64 + 5000;
+while rl2_mqtt_try_read(Client, SpeedTopic, 5000, Speed) = 0 do
 begin
-  if rl2_mqtt_subscribe(Context, PAnsiChar(Topic), 1, 0) <> 0 then
-    rl2_mqtt_publish(Context, PAnsiChar(Topic), PAnsiChar(Speed), Length(Speed), 1, 0);
+  if GetTickCount64 >= Deadline then Exit;
+  Sleep(10);
 end;
-
-procedure OnMessage(Name: PAnsiChar; Data: Pointer; Bytes: Integer;
-  Context: Pointer); cdecl;
-begin
-  if (Bytes <= 0) or (Bytes >= SizeOf(Sample)) then Exit;
-  if WaitForSingleObject(Received, 0) = WAIT_OBJECT_0 then Exit;
-  Move(Data^, Sample[0], Bytes);
-  Sample[Bytes] := #0;
-  SetEvent(Received);
-end;
-
-begin
-  Topic := 'equipment/demo/delphi/speed';
-  Speed := '12.5';
-  Received := CreateEvent(nil, True, False, nil);
-  if Received = 0 then RaiseLastOSError;
-  try
-    Config := Default(TRealLinkModuleConfig);
-    Config.ClientId := 'guide-delphi';
-    Config.IsAutoReconnect := 1;
-    Client := rl2_module_create(@Config);
-    if Client = nil then raise Exception.Create('Client unavailable');
-    if rl2_mqtt_set_callbacks(Client, OnConnected, OnMessage, Client) = 0 then
-      raise Exception.Create('Callback registration failed');
-    if rl2_mqtt_connect(Client) = 0 then raise Exception.Create('Connect failed');
-    if WaitForSingleObject(Received, 5000) <> WAIT_OBJECT_0 then
-      raise Exception.Create('Receive timed out');
-    Writeln(string(UTF8String(PAnsiChar(@Sample[0]))));
-  finally
-    if Client <> nil then rl2_mqtt_destroy(Client);
-    CloseHandle(Received);
-  end;
-end.
+Writeln(AnsiString(SpeedTopic), ' = ', Speed:0:1, ' mm/s');
 ```
 
 </details>
@@ -867,45 +719,17 @@ end.
 <details>
 <summary>웹 · ASP.NET Core + JavaScript</summary>
 
-[ASP.NET Core 게이트웨이](demos/CSharpWebApp/Program.cs)가 제공하는 페이지에서 JavaScript 모듈로 실행하세요.
+[Program.cs](demos/CSharpWebApp/Program.cs) · [app.js](demos/CSharpWebApp/wwwroot/app.js)
 
-브라우저는 HTTP로 게이트웨이에 요청합니다.
+**CSharpWebApp**에서도 `http://127.0.0.1:5080`을 열어 같은 순서로 실습할 수 있습니다. **Send request**는 `serviceApp/request`로 서비스 상태를 묻고 최대 3초간 답을 기다립니다. 이동 중에도 조회할 수 있습니다. 이동 완료는 `motion/x/result`에서 확인하세요.
 
-404는 아직 수신값이 없다는 뜻입니다.
+```powershell
+dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+```
 
-연결을 종료하면 같은 게이트웨이를 쓰는 모든 탭에 영향을 주므로 전용 테스트 인스턴스에서 실행하세요. [CSharpWebApp](demos/CSharpWebApp/wwwroot/app.js)
-
-```javascript
-async function send(method, path, body) {
-    const response = await fetch("/api/" + path, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-    });
-    if (!response.ok) throw new Error(await response.text());
-}
-
-async function readSpeed(topic) {
-    const url = "/api/value?topic=" + encodeURIComponent(topic);
-    for (let i = 0; i < 50; i++) {
-        const response = await fetch(url, { cache: "no-store" });
-        if (response.ok) return (await response.json()).text;
-        if (response.status !== 404) throw new Error(await response.text());
-        await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    throw new Error("Receive timed out");
-}
-
-const topic = "equipment/demo/web/speed";
-await send("POST", "connect");
-try {
-    await send("POST", "watch", { filters: [topic] });
-    await send("POST", "publish", { topic, payload: 12.5 });
-    console.log(await readSpeed(topic));
-    await send("DELETE", "watch?filter=" + encodeURIComponent(topic));
-} finally {
-    await send("POST", "disconnect");
-}
+```csharp
+var reply = await mqtt.RequestAsync("serviceApp/request",
+    new { operation = "GetStatus" }, TimeSpan.FromSeconds(3), token);
 ```
 
 </details>

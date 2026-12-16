@@ -4,6 +4,10 @@
 
 [README](README.esES.md)
 
+## v1.0.2
+
+- Las demos de escritorio usan temas separados para las órdenes de movimiento, el estado, la posición y el resultado.
+
 ## v1.0.1 (2026.12.15)
 
 - Se corrigió el cierre inesperado de módulos al iniciarlos desde Launcher con el bróker detenido.

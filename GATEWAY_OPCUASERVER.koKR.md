@@ -34,7 +34,7 @@ MQTT로 받은 온도를 OPC UA 화면에 띄워 봅니다. 서버 게이트웨�
 
 ```powershell
 dotnet run -f net9.0 --project gateway/OpcUaServerGatewayApp -- --check
-dotnet run -f net9.0 --project gateway/OpcUaServerGatewayApp -- .\projects\RealLink1\gateways\OpcUaServer --run
+dotnet run -f net9.0 --project gateway/OpcUaServerGatewayApp -- .\projects\RealLink1\gateways\OpcUaServer
 ```
 
 ## OpcValue

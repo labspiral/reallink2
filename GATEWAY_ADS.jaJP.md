@@ -77,12 +77,12 @@ Good でも collectedAt で鮮度を確認してください。
 
 ## AdsGatewayApp
 
-プロジェクトを検査してから `--run` で試験装置に接続します。Ctrl+C で終了します。
+まず `--check` でファイルを確認します。次のコマンドは試験装置に接続します。登録済みのモジュールはランチャーで起動、停止します。
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Ads"
 dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project"
 ```
 
 模擬機で検証しています。導入前に試験用 PLC でアドレス、型、通信負荷を確認してください。

@@ -28,12 +28,12 @@ SVID 标识状态值，CEID 标识事件。RPTID 对应事件要带的一组值�
    - 两端 DeviceId 必须一致。
    - 测试 MQTT 前，主机主动连接并依次发送 S1F13 和 S1F17。
 
-先检查项目目录。仅在配置好测试设备后使用 `--run`，按 Ctrl+C 停止。
+先用 `--check` 检查文件。第二条命令会连接测试设备。已注册的模块可在启动器中启动和停止。
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\SecsGem"
 dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project"
 ```
 
 ## HSMS 定时器与监视器

@@ -1,281 +1,288 @@
 #include <afxwin.h>
 #include <afxdialogex.h>
-
-#include "DemoClient.h"
+#include <afxmt.h>
+#include "reallink2_c.h"
 #include "resource.h"
-
-
-#include <chrono>
-#include <future>
 
 #pragma comment(linker, "/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
-namespace
+class MainDialog : public CDialogEx
 {
-    constexpr UINT_PTR RefreshTimer = 1;
-    constexpr size_t HistoryLimit = 1000;
+public:
+    MainDialog() : CDialogEx(IDD_MFCAPP) {}
 
-    CString DecodeUtf8(const char* bytes, int length)
+protected:
+    BOOL OnInitDialog() override
     {
-        if (length <= 0)
-            return {};
-        const int count = ::MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes, length, nullptr, 0);
-        if (count > 0)
-        {
-            CString result;
-            auto* buffer = result.GetBuffer(count);
-            ::MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes, length, buffer, count);
-            result.ReleaseBuffer(count);
-            return result;
-        }
-
-        constexpr wchar_t hex[] = L"0123456789ABCDEF";
-        CString result;
-        for (int i = 0; i < length; ++i)
-        {
-            const auto byte = static_cast<unsigned char>(bytes[i]);
-            result.AppendChar(hex[byte >> 4]);
-            result.AppendChar(hex[byte & 0x0F]);
-            result.AppendChar(L' ');
-        }
-        return result;
-    }
-
-    CString DecodeUtf8(const CStringA& text)
-    {
-        return DecodeUtf8(text.GetString(), text.GetLength());
-    }
-
-    rl2_config CreateConfig()
-    {
+        CDialogEx::OnInitDialog();
+        // Create one MQTT client for the dialog. / 대화상자에서 MQTT 클라이언트 하나를 사용합니다.
         rl2_config config = {};
         config.client_id = "MFCApp";
-        // config.is_use_shared_memory = TRUE;
         config.is_auto_reconnect = TRUE;
-        return config;
-    }
-
-    class MainDialog final : public CDialogEx
-    {
-    public:
-        MainDialog() : CDialogEx(IDD_MFCAPP), client_(CreateConfig()) {}
-
-    protected:
-        BOOL OnInitDialog() override
+        // config.is_use_shared_memory = TRUE;
+        client_ = rl2_mqtt_create(&config);
+        rl2_mqtt_callbacks callbacks = { NULL, Disconnected, Received, Reply, this, NULL };
+        if (!client_ || !rl2_mqtt_set_handlers(client_, &callbacks))
         {
-            CDialogEx::OnInitDialog();
-            log_.SubclassDlgItem(IDC_LOG, this);
-            if (payloadFont_.CreatePointFont(90, L"Consolas"))
-                GetDlgItem(IDC_PAYLOAD)->SetFont(&payloadFont_);
-            SetDlgItemText(IDC_PAYLOAD, L"Select a log entry to inspect its payload.");
-            SetTimer(RefreshTimer, 100, nullptr);
-            return TRUE;
-        }
-
-        void OnOK() override {}
-
-        DECLARE_MESSAGE_MAP()
-
-    private:
-        afx_msg void OnConnect()
-        {
-            if (client_.connect())
-                connectionRequested_ = true;
-            else
-                Append({ "Error", "", "Could not connect to the local broker." });
-            RefreshConnection();
-        }
-
-        afx_msg void OnDisconnect()
-        {
-            connectionRequested_ = false;
-            client_.DisconnectDemo();
-            RefreshConnection();
-        }
-
-        afx_msg void OnWriteValue()
-        {
-            if (client_.WriteValue())
-                Append({ "Sent", reallink2demo::value_topic, "Published the sample value." });
-            else
-                Append({ "Error", reallink2demo::value_topic, "Could not publish the value." });
-        }
-
-        afx_msg void OnReadValue()
-        {
-            CStringA value;
-            if (!client_.TryReadValue(value))
-                value = "No value has arrived.";
-            Append({ "Read", reallink2demo::value_topic, value });
-            log_.SetCurSel(0);
-            OnLogSelection();
-        }
-
-        afx_msg void OnRequestWinForms()
-        {
-            try
-            {
-                // Keep the window responsive while the worker waits for a reply.
-                // 응답을 기다리는 동안에도 창을 조작할 수 있도록 작업 스레드에서 실행합니다.
-                pendingReply_ = std::async(std::launch::async, &DemoClient::RequestWinForms, &client_);
-                Append({ "Request", DemoClient::WinFormsRequestTopic, "Waiting for a reply from WinFormsApp." });
-                RefreshConnection();
-            }
-            catch (const std::exception& error)
-            {
-                Append({ "Error", DemoClient::WinFormsRequestTopic, error.what() });
-            }
-        }
-
-        afx_msg void OnLogSelection()
-        {
-            const int selected = log_.GetCurSel();
-            if (selected == LB_ERR)
-            {
-                SetDlgItemText(IDC_PAYLOAD, L"Select a log entry to inspect its payload.");
-                return;
-            }
-            const auto& entry = history_[selected];
-            CString detail = DecodeUtf8(entry.payload);
-            detail.Replace(L"\r\n", L"\n");
-            detail.Replace(L"\n", L"\r\n");
-            SetDlgItemText(IDC_PAYLOAD, detail);
-        }
-
-        afx_msg void OnTimer(UINT_PTR timer)
-        {
-            if (timer != RefreshTimer)
-            {
-                CDialogEx::OnTimer(timer);
-                return;
-            }
-
-            RefreshConnection();
-            FinishRequest();
-            size_t skipped = 0;
-            auto messages = client_.Drain(skipped);
-            if (messages.empty() && skipped == 0)
-                return;
-            log_.SetRedraw(FALSE);
-            if (skipped > 0)
-            {
-                CStringA notice;
-                notice.Format("%zu older messages skipped.", skipped);
-                Append({ "Display", "", notice });
-            }
-            for (auto& entry : messages)
-                Append(std::move(entry));
-            log_.SetRedraw(TRUE);
-            log_.Invalidate();
-        }
-
-        afx_msg void OnDestroy()
-        {
-            KillTimer(RefreshTimer);
-            // Disconnect wakes a pending request before the dialog members are destroyed.
-            // 연결을 끊어 대기 중인 요청을 끝낸 뒤 다이얼로그 멤버를 정리합니다.
-            client_.DisconnectDemo();
-            CDialogEx::OnDestroy();
-        }
-
-        void RefreshConnection()
-        {
-            const bool ready = client_.is_connected();
-
-            if (ready != wasReady_)
-            {
-                Append({ "Connection", "", ready ? "Connected and watching a/test." : "Disconnected." });
-                wasReady_ = ready;
-            }
-            const bool connecting = connectionRequested_ && !ready;
-            SetDlgItemText(IDC_CONNECTION, ready ? L"Connected" : connecting ? L"Connecting..." : L"Disconnected");
-            GetDlgItem(IDC_CONNECT)->EnableWindow(!ready && !connecting && !pendingReply_.valid());
-            GetDlgItem(IDC_DISCONNECT)->EnableWindow(ready || connecting);
-            GetDlgItem(IDC_WRITE_VALUE)->EnableWindow(ready);
-            GetDlgItem(IDC_REQUEST_WINFORMS)->EnableWindow(ready && !pendingReply_.valid());
-        }
-
-        void FinishRequest()
-        {
-            if (!pendingReply_.valid() ||
-                pendingReply_.wait_for(std::chrono::milliseconds(0)) != std::future_status::ready)
-                return;
-            try
-            {
-                Append(pendingReply_.get());
-            }
-            catch (const std::exception& error)
-            {
-                Append({ "Error", DemoClient::WinFormsRequestTopic, error.what() });
-            }
-        }
-
-        void Append(LogEntry entry)
-        {
-            SYSTEMTIME now{};
-            ::GetLocalTime(&now);
-            CString row;
-            const auto operation = DecodeUtf8(entry.operation);
-            const auto description = DecodeUtf8(entry.topic.IsEmpty() ? entry.payload : entry.topic);
-            row.Format(L"%02u:%02u:%02u   %s   %s", static_cast<unsigned>(now.wHour),
-                static_cast<unsigned>(now.wMinute), static_cast<unsigned>(now.wSecond),
-                operation.GetString(), description.GetString());
-            if (log_.InsertString(0, row) < 0)
-                return;
-            history_.push_front(std::move(entry));
-            if (history_.size() > HistoryLimit)
-            {
-                log_.DeleteString(static_cast<UINT>(HistoryLimit));
-                history_.pop_back();
-                if (log_.GetCurSel() == LB_ERR)
-                    OnLogSelection();
-            }
-        }
-
-        DemoClient client_;
-        std::future<LogEntry> pendingReply_;
-        std::deque<LogEntry> history_;
-        CListBox log_;
-        CFont payloadFont_;
-        bool connectionRequested_ = false;
-        bool wasReady_ = false;
-    };
-
-    BEGIN_MESSAGE_MAP(MainDialog, CDialogEx)
-        ON_BN_CLICKED(IDC_CONNECT, &MainDialog::OnConnect)
-        ON_BN_CLICKED(IDC_DISCONNECT, &MainDialog::OnDisconnect)
-        ON_BN_CLICKED(IDC_WRITE_VALUE, &MainDialog::OnWriteValue)
-        ON_BN_CLICKED(IDC_READ_VALUE, &MainDialog::OnReadValue)
-        ON_BN_CLICKED(IDC_REQUEST_WINFORMS, &MainDialog::OnRequestWinForms)
-        ON_LBN_SELCHANGE(IDC_LOG, &MainDialog::OnLogSelection)
-        ON_WM_TIMER()
-        ON_WM_DESTROY()
-    END_MESSAGE_MAP()
-
-    class MFCApp final : public CWinApp
-    {
-        int exitCode_ = 1;
-
-        BOOL InitInstance() override
-        {
-            CWinApp::InitInstance();
-            MainDialog dialog;
-            m_pMainWnd = &dialog;
-            const INT_PTR result = dialog.DoModal();
-            if (result == IDOK || result == IDCANCEL)
-                exitCode_ = 0;
-            m_pMainWnd = nullptr;
+            AfxMessageBox(L"Cannot create the MQTT client.");
+            EndDialog(IDABORT);
             return FALSE;
         }
+        rl2_log(RL2_LOG_INFORMATION, 100, "Opening MFCApp");
+        SetDlgItemText(IDC_TARGET, L"100");
+        CheckDlgButton(IDC_AUTO_READ, BST_CHECKED);
+        SetTimer(1, 100, NULL);
+        return TRUE;
+    }
 
-        // The last window message can contain a timer ID. Return the dialog result instead.
-        // 마지막 창 메시지에는 타이머 ID가 들어갈 수 있어 대화상자 종료 결과를 명시합니다.
-        int ExitInstance() override
+    void OnOK() override {} // Enter never sends a move. / Enter 키로는 이동 명령을 보내지 않습니다.
+
+    void OnConnect()
+    {
+        connecting_ = rl2_mqtt_connect(client_) != 0;
+        if (!connecting_) SetDlgItemText(IDC_HINT, L"Could not connect. Check the broker.");
+        UpdateButtons();
+    }
+
+    void OnSubscribe()
+    {
+        // Subscribe before publishing. / 명령을 보내기 전에 응답 토픽을 구독합니다.
+        subscribed_ = rl2_mqtt_subscribe(client_, "motion/x/state", 1, 0)
+                   && rl2_mqtt_subscribe(client_, "motion/x/position", 1, 0)
+                   && rl2_mqtt_subscribe(client_, "motion/x/result", 1, 0)
+                   && rl2_mqtt_subscribe(client_, "MFCApp/request", 1, 0);
+        SetDlgItemText(IDC_HINT, subscribed_ ? L"Enter the target position, then select Publish." : L"Subscribe failed.");
+        UpdateButtons();
+    }
+
+    // A short local query blocks for up to 150 ms. Never call it in a callback or control loop.
+    // 로컬 상태 조회는 최대 150ms 대기하므로 수신 콜백이나 제어 루프에서 호출하지 않습니다.
+    void OnRequest()
+    {
+        int bytes = 0;
+        const char* answer = rl2_mqtt_request_json(client_, "serviceApp/request",
+            "{\"operation\":\"GetStatus\"}", NULL, 150, 1, 0, &bytes);
+        if (answer) SetDlgItemText(IDC_HINT, CA2W(CStringA(answer, bytes), CP_UTF8));
+        else SetDlgItemText(IDC_HINT, L"No reply. Check CSharpServiceApp.");
+    }
+
+    static void __cdecl Reply(const char* topic, const void*, int, const char* reply, void* ticket, void* context)
+    {
+        MainDialog* dialog = static_cast<MainDialog*>(context);
+        if (!strcmp(topic, "MFCApp/request"))
+            rl2_mqtt_reply_json(dialog->client_, reply, "{\"from\":\"MFCApp\",\"online\":true}", ticket, 1, 0);
+    }
+
+    void OnPublish()
+    {
+        CString input;
+        GetDlgItemText(IDC_TARGET, input);
+        input.Trim();
+        wchar_t* end = NULL;
+        double target = wcstod(input, &end);
+        if (input.IsEmpty() || *end || !(target >= 0 && target <= 1000))
         {
-            CWinApp::ExitInstance();
-            return exitCode_;
+            SetDlgItemText(IDC_HINT, L"Enter a number from 0 to 1000.");
+            return;
         }
-    };
 
-    MFCApp app;
-}
+        // Encode a fresh ID with the target. Never retain a move command.
+        // 명령마다 새 ID를 넣고 이동 명령은 보존하지 않습니다.
+        struct Move { char id[33]; char command[5]; double position; };
+        Move move = { "", "Move", target };
+        const rl2_json_field fields[] = {
+            RL2_JSON_FIELD(Move, id, RL2_JSON_STRING),
+            RL2_JSON_FIELD(Move, command, RL2_JSON_STRING),
+            RL2_JSON_FIELD(Move, position, RL2_JSON_DOUBLE)
+        };
+        GUID guid;
+        if (FAILED(CoCreateGuid(&guid))) {
+            SetDlgItemText(IDC_HINT, L"Cannot create a command ID.");
+            return;
+        }
+        const BYTE* bytes = reinterpret_cast<const BYTE*>(&guid);
+        for (int i = 0; i < 16; ++i)
+            sprintf_s(move.id + i * 2, 3, "%02x", static_cast<unsigned>(bytes[i]));
+
+        char json[160];
+        if (!rl2_mqtt_json_encode(RL2_JSON_OBJECT(move, fields), json, sizeof(json))) {
+            SetDlgItemText(IDC_HINT, L"Could not prepare the command.");
+            return;
+        }
+        {
+            CSingleLock lock(&gate_, TRUE);
+            result_.Empty();
+        }
+        lastId_ = move.id;
+        bool sent = rl2_mqtt_publish_json(client_, "motion/x/cmd", json, 1, 0) != 0;
+        if (sent) rl2_log(RL2_LOG_INFORMATION, 101, "Published motion/x/cmd");
+        waitingForResult_ = sent;
+        SetDlgItemText(IDC_COMMAND_ID, lastId_);
+        ShowValue(IDC_RESULT, sent ? L"Waiting for result" : L"Outcome unknown");
+        SetDlgItemText(IDC_HINT, sent ? L"Published. Compare the result ID with the command ID."
+                                     : L"Publish failed. Check the connection.");
+    }
+
+    // Keep the user's text selection when the value has not changed.
+    // 값이 같으면 사용자가 선택한 텍스트를 유지합니다.
+    void ShowValue(int id, const CString& value)
+    {
+        CString current;
+        GetDlgItemText(id, current);
+        if (current != value) SetDlgItemText(id, value);
+    }
+
+    // MQTT owns the payload only during the callback. Keep the latest text, never touch the UI here.
+    // 콜백에서 유효한 문자열을 복사합니다. 화면은 UI 스레드에서 갱신합니다.
+    static void __cdecl Received(const char* topic, const void* data, int bytes, void* context)
+    {
+        MainDialog* dialog = static_cast<MainDialog*>(context);
+        CSingleLock lock(&dialog->gate_, TRUE);
+        if (strcmp(topic, "motion/x/position") == 0)
+            dialog->hasPosition_ = true;
+        else if (data && bytes > 0 && bytes <= 512 && !memchr(data, 0, bytes))
+        {
+            if (strcmp(topic, "motion/x/state") == 0)
+                dialog->state_.SetString(static_cast<const char*>(data), bytes);
+            else if (strcmp(topic, "motion/x/result") == 0)
+                dialog->result_.SetString(static_cast<const char*>(data), bytes);
+        }
+    }
+
+    static void __cdecl Disconnected(void* context)
+    {
+        MainDialog* dialog = static_cast<MainDialog*>(context);
+        CSingleLock lock(&dialog->gate_, TRUE);
+        dialog->state_.Empty();
+        dialog->result_.Empty();
+        dialog->hasPosition_ = false;
+    }
+
+    void OnRead()
+    {
+        CStringA state, result;
+        bool hasPosition;
+        {
+            CSingleLock lock(&gate_, TRUE);
+            state = state_;
+            result = result_;
+            hasPosition = hasPosition_;
+        }
+        state.Trim('"');
+        ShowValue(IDC_STATE, CString(CA2W(state, CP_UTF8)));
+
+        // TryRead reads the local numeric cache. / SDK에서 60초 이내에 수신한 위치를 읽습니다.
+        double value;
+        CString position = L"--";
+        if (hasPosition && rl2_mqtt_try_read(client_, "motion/x/position", 60000, &value))
+            position.Format(L"%.15g", value);
+        ShowValue(IDC_POSITION, position);
+
+        if (result.IsEmpty()) return;
+        CString display(CA2W(result, CP_UTF8));
+        struct Reply { char id[80]; };
+        Reply reply = {};
+        const rl2_json_field fields[] = { RL2_JSON_FIELD(Reply, id, RL2_JSON_STRING) };
+        if (!lastId_.IsEmpty() &&
+            rl2_mqtt_json_decode(RL2_JSON_OBJECT(reply, fields), result.GetString(), result.GetLength()))
+        {
+            bool matched = lastId_ == reply.id;
+            if (matched) waitingForResult_ = false;
+            display.Insert(0, matched ? L"Matched  " : L"Different ID  ");
+        }
+        ShowValue(IDC_RESULT, display);
+    }
+
+    void OnDisconnect()
+    {
+        connecting_ = subscribed_ = false;
+        rl2_mqtt_disconnect(client_);
+        ShowValue(IDC_STATE, L"");
+        ShowValue(IDC_POSITION, L"");
+        SetDlgItemText(IDC_HINT, L"Start CSharpServiceApp, then connect and subscribe.");
+        UpdateButtons();
+    }
+
+    void UpdateButtons()
+    {
+        bool connected = rl2_mqtt_is_connected(client_) != 0;
+        // Losing the connection cannot tell us whether the move ran. Never resend it.
+        // 연결이 끊기면 이동 실행 여부를 알 수 없습니다. 명령을 재전송하지 않습니다.
+        if (!connected && waitingForResult_)
+        {
+            waitingForResult_ = false;
+            ShowValue(IDC_RESULT, L"Outcome unknown");
+        }
+        GetDlgItem(IDC_CONNECT)->EnableWindow(!connecting_ && !connected);
+        GetDlgItem(IDC_DISCONNECT)->EnableWindow(connecting_ || connected);
+        GetDlgItem(IDC_SUBSCRIBE)->EnableWindow(connected && !subscribed_);
+        GetDlgItem(IDC_PUBLISH)->EnableWindow(connected && subscribed_);
+        GetDlgItem(IDC_REQUEST)->EnableWindow(connected);
+        GetDlgItem(IDC_READ)->EnableWindow(connected && subscribed_);
+        ShowValue(IDC_CONNECTION, connected ? L"Connected" : connecting_ ? L"Connecting..." : L"Disconnected");
+    }
+
+    void OnTimer(UINT_PTR)
+    {
+        UpdateButtons();
+        if (rl2_mqtt_is_connected(client_) != 0 && subscribed_ && IsDlgButtonChecked(IDC_AUTO_READ))
+            OnRead();
+    }
+
+    void OnDestroy()
+    {
+        KillTimer(1);
+        // Finish callbacks before releasing the dialog. / 창이 사라지기 전에 콜백을 종료합니다.
+        if (client_) rl2_mqtt_destroy(client_);
+        client_ = NULL;
+        CDialogEx::OnDestroy();
+    }
+
+    DECLARE_MESSAGE_MAP()
+
+private:
+    rl2_mqtt_client* client_ = NULL;
+    CCriticalSection gate_;
+    CStringA state_, result_;
+    CString lastId_;
+    bool hasPosition_ = false;
+    bool connecting_ = false;
+    bool subscribed_ = false;
+    bool waitingForResult_ = false;
+};
+
+BEGIN_MESSAGE_MAP(MainDialog, CDialogEx)
+    ON_BN_CLICKED(IDC_CONNECT, &MainDialog::OnConnect)
+    ON_BN_CLICKED(IDC_SUBSCRIBE, &MainDialog::OnSubscribe)
+    ON_BN_CLICKED(IDC_PUBLISH, &MainDialog::OnPublish)
+    ON_BN_CLICKED(IDC_REQUEST, &MainDialog::OnRequest)
+    ON_BN_CLICKED(IDC_READ, &MainDialog::OnRead)
+    ON_BN_CLICKED(IDC_DISCONNECT, &MainDialog::OnDisconnect)
+    ON_WM_TIMER()
+    ON_WM_DESTROY()
+END_MESSAGE_MAP()
+
+class MFCApp : public CWinApp
+{
+    int exitCode_ = 1;
+
+    BOOL InitInstance() override
+    {
+        CWinApp::InitInstance();
+        MainDialog dialog;
+        m_pMainWnd = &dialog;
+        INT_PTR result = dialog.DoModal();
+        if (result == IDOK || result == IDCANCEL) exitCode_ = 0;
+        m_pMainWnd = NULL;
+        return FALSE;
+    }
+
+    // Report a normal close to Launcher. / 런처에 정상 종료 코드를 전달합니다.
+    int ExitInstance() override
+    {
+        CWinApp::ExitInstance();
+        return exitCode_;
+    }
+};
+
+MFCApp app;

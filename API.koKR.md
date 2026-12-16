@@ -4,6 +4,96 @@
 
 [README](README.koKR.md) · [Broker](BROKER.koKR.md) · [Launcher](LAUNCHER.koKR.md) · [Demos](DEMOS.koKR.md)
 
+<a id="motion-topics"></a>
+
+## X축 이동 명령을 보내고 진행 상황 확인하기
+
+진행 상황은 여러 토픽으로 받으세요. 상태를 한 번만 물어볼 때는 [짧은 요청과 회신](#request-example)을 사용하세요.
+
+브로커와 모의 장비 `CSharpServiceApp`을 실행하세요. `WinFormsApp`, `WpfApp`, `VbApp` 중 하나에서 **Connect → Subscribe**를 누르고 목표 위치를 `100`으로 둔 채 **Publish**를 누르세요. **Read**로 마지막 수신값을 확인할 수 있습니다. **Auto read**를 켜면 100ms마다 갱신됩니다. [모션 데모 따라 하기](DEMOS.koKR.md#motion-demo)
+
+```text
+HMI                        MQTT Broker                  CSharpServiceApp
+ |---- motion/x/cmd ---------->|---- Move (id=abc, 100) ---->|
+ |<--- motion/x/state ---------|<--- "Moving" ---------------|
+ |<--- motion/x/position ------|<--- 25 ---------------------|
+ |<--- motion/x/position ------|<--- 60 ---------------------|
+ |<--- motion/x/position ------|<--- 100 --------------------|
+ |<--- motion/x/state ---------|<--- "Ready" ----------------|
+ |<--- motion/x/result --------|<--- Completed (id=abc) -----|
+```
+
+### ConnectAsync → SubscribeAsync → PublishAsync → TryRead
+
+창을 닫을 때까지 `IMqtt` 객체 하나를 사용합니다. 한 번 연결하고 구독한 뒤, 버튼을 누를 때마다 새 명령을 발행합니다.
+
+```csharp
+using System;
+using MQTTnet.Protocol;
+using Newtonsoft.Json.Linq;
+using SpiralLab.RealLink2;
+```
+
+**Connect → Subscribe**
+
+먼저 상태·위치·결과를 받을 세 토픽을 구독하세요. 이동할 때마다 새 `id`를 만듭니다. 새 구독자가 지난 명령을 다시 받지 않도록 명령에는 Retain을 끕니다.
+
+```csharp
+var config = new RealLinkMqttConfig { ClientId = "motion-hmi", IsAutoReconnect = true };
+IMqtt client = RealLinkFactory.Create(config);
+await client.ConnectAsync();
+await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
+```
+
+**Publish**
+
+```csharp
+string id = Guid.NewGuid().ToString("N");
+var move = new { id, command = "Move", position = 100 };
+// 이 앱에 저장된 이전 결과만 지웁니다.
+client.Topics.Forget("motion/x/result");
+await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+```
+
+QoS 1에서 발행이 성공하면 브로커가 명령을 받은 것입니다. 캐시에는 이전 결과가 남을 수 있으니 새 명령의 ID와 비교하세요.
+
+**Read**
+
+버튼을 누르거나 화면 타이머가 동작할 때 이 앱이 받아 둔 최신값을 읽습니다.
+
+```csharp
+if (client.TryRead("motion/x/position", out TopicValue value))
+    txtPosition.Text = value.Text;
+```
+
+`TryRead`로 화면을 갱신하는 사이에 중간 위치가 지나갈 수 있습니다. 도착한 메시지를 하나씩 처리하려면 `OnMessageReceivedAsync`를 사용하세요. C와 C++에서는 수신 콜백으로 JSON을 받고 `rl2_mqtt_try_read`로 최신 숫자를 읽습니다.
+
+### 결과의 `id`와 `status` 확인하기
+
+```json
+{"id":"abc","status":"Completed","position":100}
+```
+
+그림에서는 ID를 `abc`로 줄였습니다. **Matched**는 마지막 명령과 결과의 ID가 같다는 뜻입니다. 이동 완료 여부는 `status`가 `Completed`인지 확인하세요.
+
+```csharp
+if (client.TryRead("motion/x/result", out TopicValue result))
+{
+    var data = result.ReadJson<JObject>();
+    if ((string)data["id"] == id && (string)data["status"] == "Completed")
+        Console.WriteLine(data["position"]);
+}
+```
+
+**Disconnect**
+
+```csharp
+await client.DisconnectAsync();
+client.Dispose();
+```
+
+[IMqtt.TryRead](#try-read) · [Native C · JSON](#native-json)
+
 ## 검사 결과 한 건 보내기
 
 A 검사대에서 부품 한 개가 검사를 통과했습니다. 이 결과를 화면에 띄워 볼까요?
@@ -113,9 +203,11 @@ internal class Program
 
 </details>
 
+<a id="native-json"></a>
+
 ### C / C++ · `reallink2_c.h`
 
-끝에 널 문자가 있는 UTF-8 문자열을 넘깁니다. DLL이 JSON을 검사한 뒤 끝의 널을 빼고 `application/json`으로 보냅니다. 반환값 `0`은 실패, `1`은 접수입니다. 상대가 처리한 결과는 따로 응답을 받아 확인하세요.
+끝에 널 문자가 있는 UTF-8 문자열을 넘깁니다. DLL이 JSON을 검사한 뒤 끝의 널을 빼고 `application/json`으로 보냅니다. 반환값 `0`은 실패, `1`은 접수입니다.
 
 ```c
 const char *json = "{\"station\":\"A\",\"ok\":true}";
@@ -219,9 +311,30 @@ int main(void)
 
 Sampled에서 `demo/result`처럼 JSON을 보낼 토픽은 `directPublishTopics` 또는 `direct_publish_topics`에 등록하고 루프 밖에서 발행하세요. `writeTopics`와 `write_topics`에는 숫자만 씁니다.
 
-## 답을 받아야 하나요?
+<a id="request-example"></a>
 
-결과를 알리기만 하면 발행으로 충분합니다. 상대 앱이 준비됐는지 묻고 싶다면 요청을 보냅니다. 답할 앱이 먼저 `cppApp/check`를 구독해야 합니다.
+## 고급 · 짧은 질문에 답 하나 받기
+
+한 번만 답을 받으면 되는 조회에는 `RequestAsync`를 씁니다. `CSharpWebApp`에서 `serviceApp/request`로 `{"operation":"GetStatus"}`를 보내면 `CSharpServiceApp`이 현재 상태를 알려줍니다. SDK가 요청과 회신을 짝지어 줍니다.
+
+아래 `service`와 `client`는 브로커에 연결된 두 클라이언트입니다. 응답할 앱은 하나만 실행하세요.
+
+```csharp
+const string topic = "serviceApp/request";
+service.RequestReceivedAsync += e =>
+    service.ReplyAsync(e.ApplicationMessage, new { online = service.IsConnected });
+await service.SubscribeAsync(topic);
+```
+
+```csharp
+var reply = await client.RequestAsync("serviceApp/request",
+    new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
+Console.WriteLine(PayloadHelper.FromString(reply));
+```
+
+`await`로 회신을 기다리는 동안 화면은 계속 반응합니다. .NET의 `Request`와 C의 `rl2_mqtt_request`, `rl2_mqtt_request_json`은 호출한 스레드를 멈춥니다. 제어 루프와 수신 콜백에서는 회신을 기다리지 마세요. 시간이 초과되면 기한 내에 답을 받지 못한 것입니다. 이미 실행됐을 수 있으니 다시 보내기 전에 결과를 확인하세요.
+
+콘솔 예제에서는 `cppApp/check`를 구독하는 `CppApp`을 먼저 실행하세요.
 
 ### [CApp](demos/CApp/main.c) → [CppApp](demos/CppApp/CppApp.cpp)
 
@@ -248,28 +361,40 @@ var answer = await client.RequestAsync("cppApp/check", new { id = 7 }, TimeSpan.
 Console.WriteLine(PayloadHelper.FromString(answer));
 ```
 
-## 어떤 값을 읽을 수 있나요?
+<a id="try-read"></a>
 
-앱은 마지막으로 받은 숫자를 기억합니다. 2초 전에 `12.5`를 받았는데 250ms 이내의 값만 쓰겠다고 하면 읽기에 실패합니다. 성공했을 때만 숫자를 쓰세요. JSON 객체는 수신 메시지에서 읽습니다.
+## `IMqtt.TryRead`는 어떤 값을 돌려주나요?
+
+세 가지 .NET 클라이언트 모두 `TryRead`를 지원합니다. 브로커에 묻지 않고 이 앱이 메모리에 저장한 값을 즉시 읽습니다.
+
+**`RealLinkClient`와 `RealLinkMqttClient`** · `SubscribeAsync`로 새 토픽을 구독해도 첫 발행이나 보존 메시지를 받기 전에는 `false`입니다. `motion/x/position`에 `25 → 60 → 100`을 차례로 받았다면 그 토픽 이름으로 읽을 때 `true`를 반환하고 `TopicValue.Text`에는 `"100"`이 들어 있습니다. `ReceivedAt`은 이 앱이 받은 시각(UTC), `IsRetained`는 수신 메시지의 Retain 표시입니다.
 
 ```csharp
-if (client.TryRead("stage/in", TimeSpan.FromMilliseconds(250), out double speed))
-    Console.WriteLine(speed);
+if (client.TryRead("motion/x/position", out TopicValue value))
+    Console.WriteLine(value.Text + "  " + value.ReceivedAt + "  " + value.IsRetained);
+```
+
+연결이 끊기거나 구독을 해제해도 이전 값이 남을 수 있습니다. 일반 캐시는 최대 2,048개 토픽을 저장합니다. 16 KiB를 넘는 페이로드는 건너뛰므로 직전 값이 보일 수 있습니다. 요청과 회신은 이 캐시에 저장하지 않습니다.
+
+**`RealLinkSampledClient`** · `readTopics` / `read_topics`에 등록한 입력은 자동 구독합니다. 현재 연결에서 받은 유한한 숫자만 저장하며 보존 메시지는 건너뜁니다. 유효한 샘플을 받기 전에는 두 방식 모두 `false`입니다. 나머지 토픽은 일반 캐시에서 읽습니다. `TopicValue.Text`에는 숫자를 문자열로 담고 `IsRetained`는 `false`입니다.
+
+숫자를 읽을 때는 `maxAge`로 받은 지 얼마나 지난 값까지 쓸지 정합니다. 아래 예제는 250ms 이내에 받은 64바이트 이하의 유한한 JSON 숫자 하나만 읽습니다. 더 오래된 값이나 JSON 문자열 `"100"`, JSON 객체라면 `false`입니다.
+
+```csharp
+if (client.TryRead("motion/x/position", TimeSpan.FromMilliseconds(250), out double position))
+    Console.WriteLine(position);
 ```
 
 ```c
-double speed;
-if (rl2_mqtt_try_read(client, "stage/in", 250, &speed))
-    printf("%.1f\n", speed);
+double position;
+if (rl2_mqtt_try_read(client, "motion/x/position", 250, &position))
+    printf("%.1f\n", position);
 ```
-
-`TryRead`는 브로커에 요청하지 않고 로컬에 마지막으로 수신한 값을 읽습니다. 구독 후 보존 메시지나 새 발행이 도착해야 읽을 값이 생깁니다. 구독 완료만으로는 값이 보장되지 않습니다. 정확한 토픽 이름과 유효 시간을 지정하세요.
 
 ## Sampled로 최신 숫자값 읽고 쓰기
 
 예제의 작업자는 10ms마다 출력을 확인합니다. 그 사이에 1, 2, 3을 쓰면 3만 발행 대상입니다. 마지막으로 쓴 뒤 150ms가 지난 미전송 값은 버립니다. 두 설정은 제어 주기를 결정하지 않습니다.
 
-- 연결하면 `readTopics` / `read_topics`를 자동 구독합니다. 이 입력에서는 보존 메시지와 이전 연결의 값을 제외합니다. 유효 시간은 로컬 수신 순간부터 계산합니다.
 - `writeTopics` / `write_topics`에는 토픽별로 유한한 숫자 하나를 저장합니다. `true` 또는 `1`은 로컬 저장 성공을 뜻합니다. Retain은 끄세요. 작업자가 발행하기 전에 값이 바뀌면 중간값은 생략될 수 있습니다. 연결 끊김·쓰기 경합·잘못된 샘플은 `false` 또는 `0`을 반환합니다.
 - 루프 밖에서 일반 MQTT로 발행할 토픽은 `directPublishTopics` / `direct_publish_topics`에 지정하세요. 어느 출력 목록에도 없는 토픽은 전송 없이 거부합니다. 요청과 응답은 출력 목록과 무관합니다. 취소와 통신 오류는 예외로 처리하세요.
 
@@ -429,7 +554,7 @@ C의 일반 숫자 저장 공간에는 최대 4,096개 토픽을 담습니다. �
 
 [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr)
 
-[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/DemoClient.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
+[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/MFCApp.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
 
 <a id="topics"></a>
 
@@ -447,35 +572,6 @@ C의 일반 숫자 저장 공간에는 최대 4,096개 토픽을 담습니다. �
 | 구독 해제 | `await client.UnsubscribeAsync(new[] { "line/+/state", "vision/#" });` |
 | 캐시에서 값 삭제 | `client.Topics.Forget(topic);` |
 
-### 클라이언트 기본 API
-
-.NET에서는 `IMqtt`, `RealLinkMqttClient`, `RealLinkClient`, `RealLinkSampledClient` 모두 같은 메서드를 호출합니다.
-
-| 작업 | .NET | C / C++ |
-| --- | --- | --- |
-| 연결 · 종료 | `ConnectAsync()` · `DisconnectAsync()` | `rl2_mqtt_connect` · `rl2_mqtt_disconnect` |
-| 구독 · 해제 | `SubscribeAsync(filter)` · `UnsubscribeAsync(filter)` | `rl2_mqtt_subscribe` · `rl2_mqtt_unsubscribe` |
-| 발행 | `PublishAsync(topic, value)` | `rl2_mqtt_publish` |
-| 숫자 읽기 | `TryRead(topic, age, out double value)` | `rl2_mqtt_try_read` |
-| 숫자 발행 | `await PublishAsync(topic, value)` | `rl2_mqtt_publish_double` |
-| 응답 대기 | `RequestAsync` · 동기 `Request` | 동기 `rl2_mqtt_request` |
-| 요청 처리 | `RequestReceivedAsync`에서 `ReplyAsync` | 요청 콜백에서 `rl2_mqtt_reply` |
-| JSON 보내기 | `PublishAsync` | `rl2_mqtt_publish_json` |
-| JSON으로 묻기 | `RequestAsync` | `rl2_mqtt_request_json` |
-| JSON으로 답하기 | `ReplyAsync` | `rl2_mqtt_reply_json` |
-
-객체를 넘기면 자동으로 JSON이 됩니다. 이미 JSON 문자열이 있다면 `PayloadHelper.ParseJson(text)`로 읽으세요. 문자열만 넘기면 `text/plain`입니다. 문법이 틀리면 보내기 전에 `JsonException`이 발생합니다.
-
-끝에 널 문자가 있는 UTF-8 문자열을 넘깁니다.
-
-DLL이 JSON을 검사한 뒤 끝의 널을 빼고 `application/json`으로 보냅니다.
-
-반환값 `0`은 실패, `1`은 접수입니다.
-
-상대가 처리한 결과는 따로 응답을 받아 확인하세요.
-
-Sampled에서 `demo/result`처럼 JSON을 보낼 토픽은 `directPublishTopics` 또는 `direct_publish_topics`에 등록하고 루프 밖에서 발행하세요. `writeTopics`와 `write_topics`에는 숫자만 씁니다.
-
 <details>
 <summary>자세히 알아보기</summary>
 
@@ -491,7 +587,7 @@ Sampled에서 `demo/result`처럼 JSON을 보낼 토픽은 `directPublishTopics`
 
 `RealLinkModuleConfig`에 `IsAutoReconnect = true`를, C에서는 `config.is_auto_reconnect = 1`을 지정하세요. 재연결하면 구독을 복원합니다. 중단 중 보존하지 않은 메시지는 누락될 수 있으므로 수신 시각을 확인하세요.
 
-.NET에서 발행·요청·회신 모두 문자열은 UTF-8, `byte[]`는 원본 바이트, 그 외 값은 JSON으로 전송합니다. 일반 캐시는 최대 2,048개 토픽을 보관하며 구독을 해제해도 기존 값은 남습니다.
+.NET에서 발행·요청·회신 모두 문자열은 UTF-8, `byte[]`는 원본 바이트, 그 외 값은 JSON으로 전송합니다.
 
 </details>
 
@@ -522,37 +618,6 @@ client.OnMessageReceivedAsync += e =>
     return Task.CompletedTask;
 };
 ```
-
-<a id="request-example"></a>
-
-### RequestAsync / ReplyAsync
-
-```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        using var vision = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "vision-0" });
-        using var hmi = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "hmi-0" });
-        const string request = "equipment/vision/0/request";
-
-        vision.RequestReceivedAsync += e =>
-            vision.ReplyAsync(e.ApplicationMessage, new { ready = true });
-        await vision.ConnectAsync();
-        await vision.SubscribeAsync(request);
-        await hmi.ConnectAsync();
-
-        var reply = await hmi.RequestAsync(request, new { operation = "GetStatus" }, TimeSpan.FromSeconds(2));
-        Console.WriteLine(PayloadHelper.FromString(reply));
-    }
-}
-```
-
-동기 호출이 필요하면 작업 스레드에서 `Request`를 사용하세요. UI 스레드와 수신 콜백에서는 회신을 기다리지 마세요. C++에서는 콜백이 끝나기 전에 전달받은 회신 토픽과 티켓으로 `rl2_mqtt_reply`를 호출합니다.
 
 <a id="sampled-loop"></a>
 

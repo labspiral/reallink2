@@ -70,12 +70,12 @@ Fins,A40,UInt16,equipment/eq01/state/fins/status,,,
 
 ## FinsGatewayApp
 
-프로젝트 폴더를 먼저 검사하세요. `--run`으로 지정한 시험 장치에 연결하고 Ctrl+C로 종료합니다.
+`--check`로 파일을 먼저 검사하세요. 두 번째 명령은 시험 장치에 연결합니다. 런처에 등록한 모듈은 런처에서 시작하고 중지하세요.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Fins"
 dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project"
 ```
 
 모의 장치로 검증했습니다. 배포 전 시험용 PLC에서 주소와 자료형, 수집 주기에 따른 부하를 확인하세요.

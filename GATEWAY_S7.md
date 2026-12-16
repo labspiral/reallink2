@@ -71,12 +71,12 @@ If a read fails, reject the value. The gateway reports a null value and a qualit
 
 ## S7GatewayApp
 
-Check the project folder first. Use `--run` only with a test endpoint you have configured. Stop with Ctrl+C.
+Check the files with `--check` first. The second command connects to the test device. For registered modules, use Launcher to start and stop them.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\S7"
 dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project"
 ```
 
 Only simulated peers have been tested. Confirm addresses, types and polling load on a test PLC before deployment.

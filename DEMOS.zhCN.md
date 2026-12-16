@@ -63,6 +63,58 @@ bin/<Debug|Release>/projects/default/
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="motion-demo"></a>
+
+## 模拟 X 轴移动
+
+桌面示例中依次单击 Connect → Subscribe → Request，通过 serviceApp/request 查询 CSharpServiceApp 状态。单击 Publish 发送移动指令，在 motion/x/result 中核对指令 ID。MFCApp.cpp 直接调用 C API。
+
+1. 启动代理，然后运行 **CSharpServiceApp**。每次都从 0 开始模拟移动，无需连接实际设备。
+
+   ```powershell
+   dotnet run -f net9.0-windows --project demos/CSharpServiceApp
+   ```
+
+2. 打开 **WinFormsApp**、**VbApp**、**WpfApp**、**MFCApp** 或 **CppBuilderApp**。先单击 **Connect**，再单击 **Subscribe** 订阅状态、位置和结果。
+3. 将目标位置设为 100，单击一次 **Publish**。关闭 Retain，每次使用新的命令 ID。下图使用 `m01`。
+
+```json
+{"id":"m01","command":"Move","position":100}
+```
+
+```mermaid
+sequenceDiagram
+    participant App as WinFormsApp
+    participant Broker
+    participant Service as CSharpServiceApp
+    App->>Broker: motion/x/cmd · Move 100 (m01)
+    Broker->>Service: Move 100 (m01)
+    Service->>Broker: Moving
+    Broker->>App: motion/x/state · Moving
+    Service->>Broker: 25.0
+    Broker->>App: motion/x/position · 25.0
+    Service->>Broker: 60.0
+    Broker->>App: motion/x/position · 60.0
+    Service->>Broker: 100.0
+    Broker->>App: motion/x/position · 100.0
+    Service->>Broker: Ready
+    Broker->>App: motion/x/state · Ready
+    Service->>Broker: Completed (m01)
+    Broker->>App: motion/x/result · Completed (m01)
+```
+
+启用 **Auto read** 后，界面每 100 毫秒读取一次最新值。也可以单击 **Read** 读取一次。结果 ID 与发送的 ID 相同且状态为 `Completed` 时才表示本次移动成功。仅凭 `Ready` 无法确认哪条命令已完成。
+
+```json
+{"id":"m01","status":"Completed","position":100.0}
+```
+
+界面只显示最近收到的值，可能跳过中间位置。可在代理的通信历史中查看每条消息。移动期间发送其他命令会返回 `Busy`，目标超出 0 到 1000 时返回 `Rejected`。如果连接中断，请先确认轴状态再发送下一条命令。
+
+运行 **CSharpWebApp**，在 `http://127.0.0.1:5080` 可进行相同操作。**Send request** 通过 `serviceApp/request` 查询服务状态，最多等待 3 秒。移动期间也可以查询。请从 `motion/x/result` 确认移动结果。
+
+[API · 四个主题的作用](API.zhCN.md#motion-topics) · [CSharpServiceApp](#platform-service) · [CSharpWebApp](#platform-web)
+
 <a id="demo-framework"></a>
 
 ## 选择示例使用的 .NET 版本
@@ -137,13 +189,9 @@ bin/Release/projects/default/modules/
 [CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp) · [.NET / Native C API](API.zhCN.md)
 
 1. 用同一配置生成 `CApp` 和 `CppApp`。在 `127.0.0.1:1883` 启动代理。先用测试客户端订阅 `cApp/ready` 和 `cppApp/ready`。
-2. 先运行 `CppApp.exe`。另开一个终端，进入 CApp 输出文件夹，运行下面的命令。
+2. 先启动 CppApp，再启动 CApp，无需参数。在启动器中将 CppApp 排在 CApp 前面。
 
-```powershell
-.\CApp.exe --check-json
-```
-
-CApp 向 `cppApp/check` 发送 `{"id":7}`。CppApp 在回调中回答。CApp 在启动循环前最多等两秒。按 Ctrl+C 停止各程序。
+CApp 在进入循环前向 cppApp/check 发送 {"id":7}，最多等待 500 毫秒。CppApp 回复 {"ready":true}。即使没有回复，循环也会启动。
 
 **RealLink2 代理服务器**
 
@@ -156,12 +204,9 @@ cApp/ready      {"from":"CApp","value":42}
 
 ```text
 cppApp/check -> {"ready":true}
-{
-  "ready": true
-}
 ```
 
-打开 [main.c](demos/CApp/main.c)。两个程序共用 `from` 和 `value` 字段。用 `rl2_mqtt_json_encode` 把这两个值转成 JSON，再用 `rl2_mqtt_json_decode` 读回来。CApp 先显示原始回复，再用 `rl2_mqtt_json_dump` 显示带缩进的副本。
+启动通知使用 rl2_mqtt_json_encode 和 rl2_mqtt_json_decode。可用 rl2_mqtt_json_dump 格式化副本。
 
 使用 Sampled 时，将 `cApp/ready` 等 JSON 主题加入 `directPublishTopics` 或 `direct_publish_topics`，在循环外发布。`writeTopics` 和 `write_topics` 仅用于数值。
 
@@ -187,13 +232,15 @@ dotnet run -f net9.0 --project demos/CSharpConsoleApp
 | CSharpConsoleApp · `RealLinkFactory.Create` + `RealLinkSampledModuleConfig` | `TryRead` | `PublishAsync` |
 | CApp · CppApp · `rl2_module_sampled_create` | `rl2_mqtt_try_read` | `rl2_mqtt_publish_double` |
 
-启动 CApp（不带 `--once`）、CppApp 或 CSharpConsoleApp。
+启动 CApp、CppApp 或 CSharpConsoleApp。
 
 订阅 `equipment/+/sequence/output`，向对应输入发送一次不保留的 `12.5`。
 
 输入值在 250 ms 内有效，其间会重复输出 `25`。
 
 每轮处理本地采样后调用 `Sleep(1)` 或 `Thread.Sleep(1)`。仅 MQTT 工作线程每 10 ms 检查输出，中间值可能被跳过。
+
+晶圆检测站测量 X、Y 方向的半径，单位为毫米。向 input 发送 75，output 显示直径 150。另一轴使用 input2 和 output2。向 count 发送已检数量 37，remaining 显示 100 片中还剩 63 片。
 
 | 演示 | 输入 | 输出 |
 | --- | --- | --- |
@@ -227,39 +274,29 @@ dotnet run -f net9.0 --project demos/CSharpConsoleApp
 
 ## Windows 和 Web 客户端
 
-连接两个客户端。在一个窗口中点击 **Write value** 写入，在另一个窗口中点击 **Read value** 读取。选择日志行即可查看 JSON。
-
 | 演示 | 操作 |
 | --- | --- |
-| [WinFormsApp](demos/WinFormsApp) ↔ [WpfApp](demos/WpfApp) | 在 `a/test` 上交换数据。点击 **Request WPF** 或 **Request WinForms** 验证请求和回复。 |
-| [MFCApp](demos/MFCApp/MFCApp.vcxproj) | 同时连接 MFCApp 和 WinFormsApp。在 MFCApp 中向 `a/test` 写入，在 WinFormsApp 中读取，再在 MFCApp 中点击 **Request WinForms** 查看回复。 |
-| [CSharpWebApp](demos/CSharpWebApp) | `http://127.0.0.1:5080` · 订阅 `equipment/#`，发送 JSON 后按完整主题名读取。 启动 CSharpConsoleApp，向 `consoleApp/request` 发送请求（**Send request**）。网页等待 `ReplyAsync` 回复 3 秒。超时后无法确定是否已处理，请先查看模块日志再重试。 |
-| [CSharpServiceApp](demos/CSharpServiceApp) | 作为控制台或 Windows 服务运行，响应 `serviceApp/request`。 |
-| [CppBuilderApp](demos/CppBuilderApp) | 用 C++Builder XE4 或更高版本打开 `CppBuilderApp.cbproj`，选择 Win32 或 Win64 进行编译。对应的 DLL 会自动复制到 EXE 所在目录。连接后读写 `a/test`，在 CSharpServiceApp 运行时点击 **Request Service**。 |
+| [CSharpServiceApp](#platform-service) | 启动时订阅 `motion/x/cmd` 和 `serviceApp/request`。移动时发布进度，仅对独立的简短查询使用 `ReplyAsync`。 |
+| [WinFormsApp](#platform-winforms) · [WpfApp](#platform-wpf) · [VbApp](#platform-vb) | [Connect → Subscribe → Publish → Read](#motion-demo) · 收到消息后用 `TryRead` 读取本地值。界面定时器只控制显示刷新频率。 |
+| [MFCApp](#platform-mfc) | 接收回调保存最新的状态和结果文本。通过 SDK 读取位置数值。发布函数的最后一个参数为 0 表示禁用 Retain。 |
+| [CppBuilderApp](#platform-builder) | 使用 C++Builder XE4 或更高版本生成 Win32 或 Win64 应用。项目会自动复制对应的 DLL。 |
+| [CSharpWebApp](#platform-web) | [Publish](#motion-demo) → Read · [Send request](API.zhCN.md#request-example) |
 
-```powershell
-dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
-dotnet run -f net9.0-windows --project demos/CSharpServiceApp
-```
+<a id="speed-demo"></a>
 
-## C · Python · VB.NET · Delphi
+## 用 Python 和 Delphi 读取输送带速度
 
-在测试客户端中订阅 `equipment/demo/+/speed`。每个示例都以 QoS 1、非保留方式发布 JSON 数值 `12.5`，并读回自己的消息。第一个参数可指定端口。
+在代理中订阅 equipment/demo/+/speed。各应用发布 12.5 mm/s，不保留消息，然后用 rl2_mqtt_try_read 读取本地收到的值。可在启动器中修改端口。
 
 `equipment/demo/PythonApp/speed = 12.5 mm/s`
 
 | 演示 | 组件 |
 | --- | --- |
-| [CApp](demos/CApp/main.c) | C17 · Visual Studio v143 · x64 / Win32 |
 | [PythonApp](demos/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/PythonApp/reallink.py) |
-| [VbApp](demos/VbApp/Form1.vb) | WinForms · Connect → Write value → Read value · 12.5 mm/s |
 | [DelphiApp](demos/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/DelphiApp/RealLink2.pas) |
 
 ```powershell
-msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
-python demos/PythonApp/main.py --once
-dotnet run -f net9.0-windows --project demos/VbApp
+python demos/PythonApp/main.py
 ```
 
 - `/p:Platform=Win32` → `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`
@@ -376,35 +413,25 @@ internal class Program
 <details>
 <summary>VB.NET · WinForms</summary>
 
-在 Visual Studio 设计器中打开 Form1.vb。依次点击 Connect 和 Write value。等 Received 显示 12.5 后，点击 Read value 即可看到 12.5 mm/s。MQTT 回调将消息放入队列，计时器每 100 毫秒更新一次列表。要测试 Request WinForms，请先连接 WinFormsApp。
-
 [Program.vb](demos/VbApp/Program.vb) · [Form1.vb](demos/VbApp/Form1.vb) · [Form1.Designer.vb](demos/VbApp/Form1.Designer.vb)
 
-```vb
-Imports System.Windows.Forms
-Imports Microsoft.Extensions.Logging
-Imports SpiralLab.RealLink2
+[Connect → Subscribe → Publish](#motion-demo)
 
-Module Program
-    <STAThread>
-    Public Sub Main()
-        Application.EnableVisualStyles()
-        Application.SetCompatibleTextRenderingDefault(False)
+```vbnet
+Await client.ConnectAsync()
+Await client.SubscribeAsync(New String() {"motion/x/state", "motion/x/position", "motion/x/result"})
 
-        Dim config As New RealLinkMqttConfig With {
-            .ClientId = "VbApp",
-            .IsAutoReconnect = True,
-            .IsUseSharedMemory = False,
-            .SubscribeTopics = New String() {"a/test", "vbApp/request"}
-        }
-        Using client As IMqtt = RealLinkFactory.Create(config)
-            client.Logger.LogInformation("Opening VbApp")
-            Using window As New Form1(client)
-                Application.Run(window)
-            End Using
-        End Using
-    End Sub
-End Module
+Dim id As String = Guid.NewGuid().ToString("N")
+Dim move = New With {.id = id, .command = "Move", .position = 100}
+client.Topics.Forget("motion/x/result")
+Await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce)
+```
+
+收到消息后用 `TryRead` 读取本地值。界面定时器只控制显示刷新频率。
+
+```vbnet
+Dim value As TopicValue = Nothing
+If client.TryRead("motion/x/position", value) Then txtPosition.Text = value.Text
 ```
 
 </details>
@@ -414,42 +441,27 @@ End Module
 <details>
 <summary>WinForms · C#</summary>
 
-在 Visual Studio 设计器中打开 [Form1.cs](demos/WinFormsApp/Form1.cs) 编辑控件。无参构造函数只创建界面，运行时由 Main 传入 IMqtt。依次点击 Connect 和 Write value，收到 a/test 后点击 Read value 即可看到 42。
+[Program.cs](demos/WinFormsApp/Program.cs) · [Form1.cs](demos/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs)
 
-在 Form1.cs 中，MQTT 回调将预览放入窗口自己的队列。Windows Forms Timer 每 100 毫秒最多显示 32 条记录。请求会立即得到回复，无需等待界面刷新。以下代码节选了主要调用。
+[Connect → Subscribe → Publish](#motion-demo)
 
 ```csharp
-private readonly IMqtt client;
-private const string ValueTopic = "a/test";
+await client.ConnectAsync();
+await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
 
-public Form1()
-{
-    InitializeComponent();
-}
-
-public Form1(IMqtt client) : this()
-{
-    this.client = client;
-    client.OnMessageReceivedAsync += ReceivedAsync;
-    client.RequestReceivedAsync += RequestReceivedAsync;
-    // ...
-}
-
-private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
-{
-    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
-    return Task.CompletedTask;
-}
-
-private void ReadClicked(object sender, EventArgs e)
-{
-    TopicValue value;
-    if (client.TryRead(ValueTopic, out value))
-        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
-}
+string id = Guid.NewGuid().ToString("N");
+var move = new { id, command = "Move", position = 100 };
+client.Topics.Forget("motion/x/result");
+await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
 ```
 
-[Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs) · [DemoLogEntry.cs](demos/Shared/DemoLogEntry.cs)
+收到消息后用 `TryRead` 读取本地值。界面定时器只控制显示刷新频率。
+
+```csharp
+TopicValue value;
+if (client.TryRead("motion/x/position", out value))
+    txtPosition.Text = value.Text;
+```
 
 </details>
 
@@ -458,40 +470,17 @@ private void ReadClicked(object sender, EventArgs e)
 <details>
 <summary>WPF · C#</summary>
 
-在 Visual Studio 设计器中打开 [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) 编辑控件。无参构造函数只创建界面，运行时由 Main 传入 IMqtt。依次点击 Connect 和 Write value，收到 a/test 后点击 Read value 即可看到 42。
+[Program.cs](demos/WpfApp/Program.cs) · [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs)
 
-在 [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs) 中，MQTT 回调将预览放入窗口自己的队列。DispatcherTimer 每 100 毫秒最多显示 32 条记录。请求会立即得到回复，无需等待界面刷新。以下代码节选了主要调用。
+[Connect → Subscribe → Publish](#platform-winforms) · 收到消息后用 `TryRead` 读取本地值。界面定时器只控制显示刷新频率。
 
 ```csharp
-private readonly IMqtt client;
-private const string ValueTopic = "a/test";
-
-public MainWindow()
-{
-    InitializeComponent();
-}
-
-public MainWindow(IMqtt client) : this()
-{
-    this.client = client;
-    client.OnMessageReceivedAsync += ReceivedAsync;
-    client.RequestReceivedAsync += RequestReceivedAsync;
-    // ...
-}
-
-private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
-{
-    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
-    return Task.CompletedTask;
-}
-
-private void ReadClicked(object sender, RoutedEventArgs e)
-{
-    TopicValue value;
-    if (client.TryRead(ValueTopic, out value))
-        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
-}
+TopicValue value;
+if (client.TryRead("motion/x/position", out value))
+    txtPosition.Text = value.Text;
 ```
+
+启用 **Auto read** 后，界面每 100 毫秒读取一次最新值。也可以单击 **Read** 读取一次。结果 ID 与发送的 ID 相同且状态为 `Completed` 时才表示本次移动成功。仅凭 `Ready` 无法确认哪条命令已完成。
 
 </details>
 
@@ -500,56 +489,20 @@ private void ReadClicked(object sender, RoutedEventArgs e)
 <details>
 <summary>Windows 服务 · .NET Worker</summary>
 
-先用第一个代码块启动服务，再在另一个 .NET 9 控制台中运行第二个代码块。 [CSharpServiceApp.csproj](demos/CSharpServiceApp/CSharpServiceApp.csproj) · [ServiceModule](demos/CSharpServiceApp/ServiceModule.cs)
+[Program.cs](demos/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/CSharpServiceApp/ServiceModule.cs)
+
+启动时订阅 `motion/x/cmd` 和 `serviceApp/request`。移动时发布进度，仅对独立的简短查询使用 `ReplyAsync`。
 
 ```csharp
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main(string[] args)
-    {
-        var builder = Host.CreateApplicationBuilder(args);
-        builder.Services.AddWindowsService();
-        builder.Services.AddHostedService<StatusWorker>();
-        using var host = builder.Build();
-        await host.RunAsync();
-    }
-}
-
-public sealed class StatusWorker : BackgroundService
-{
-    protected override async Task ExecuteAsync(CancellationToken stop)
-    {
-        using var client = RealLinkFactory.Create(new RealLinkModuleConfig { ClientId = "guide-service", SubscribeTopics = new[] { "serviceApp/request" }, IsAutoReconnect = true });
-        client.RequestReceivedAsync += e =>
-            client.ReplyAsync(e.ApplicationMessage, new { ready = true });
-        await ModuleHost.RunAsync(client, cancellationToken: stop);
-    }
-}
+await PublishAsync("motion/x/position", target * fraction, Qos, cancellationToken: token);
 ```
 
 ```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        using var client = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "guide-hmi" });
-        await client.ConnectAsync();
-        var reply = await client.RequestAsync("serviceApp/request",
-            new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
-        Console.WriteLine(PayloadHelper.FromString(reply));
-    }
-}
+await PublishAsync("motion/x/result", new { id, status = "Completed", position = target },
+    Qos, cancellationToken: token);
 ```
+
+[motion/x/cmd → motion/x/result](#motion-demo)
 
 </details>
 
@@ -608,67 +561,22 @@ int main()
 <details>
 <summary>MFC · C++</summary>
 
-在 `MFCApp` 之前放置以下类，在 `InitInstance` 中用 `SpeedDialog` 替换 `MainDialog`。 [MFCApp](demos/MFCApp/MFCApp.vcxproj) · [resource.h](demos/MFCApp/resource.h) · [DemoClient](demos/MFCApp/DemoClient.cpp) · [MFC v143](DEMOS.zhCN.md)
+[MFCApp.cpp](demos/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/MFCApp/MFCApp.vcxproj)
+
+接收回调保存最新的状态和结果文本。通过 SDK 读取位置数值。发布函数的最后一个参数为 0 表示禁用 Retain。
 
 ```cpp
-#include <afxwin.h>
-#include <afxdialogex.h>
-#include <atlconv.h>
-#include "DemoClient.h"
-#include "resource.h"
-
-class SpeedDialog : public CDialogEx
-{
-    DemoClient client{ rl2_config{ "guide-mfc", "127.0.0.1", 1883, 0, nullptr, 1 } };
-public:
-    SpeedDialog() : CDialogEx(IDD_MFCAPP) {}
-
-    BOOL OnInitDialog() override
-    {
-        CDialogEx::OnInitDialog();
-        GetDlgItem(IDC_REQUEST_WINFORMS)->ShowWindow(SW_HIDE);
-        SetTimer(1, 100, nullptr);
-        return TRUE;
-    }
-    afx_msg void OnTimer(UINT_PTR)
-    {
-        const bool ready = client.is_connected();
-        GetDlgItem(IDC_WRITE_VALUE)->EnableWindow(ready);
-        GetDlgItem(IDC_DISCONNECT)->EnableWindow(ready);
-        SetDlgItemText(IDC_CONNECTION, ready ? L"Connected" : L"Disconnected");
-    }
-
-    afx_msg void OnConnect()
-    {
-        if (!client.connect()) AfxMessageBox(L"connect failed");
-    }
-
-    afx_msg void OnWrite()
-    {
-        if (!client.WriteValue()) AfxMessageBox(L"Check connection");
-    }
-
-    afx_msg void OnRead()
-    {
-        CStringA value;
-        if (client.TryReadValue(value))
-            SetDlgItemText(IDC_PAYLOAD, CA2W(value, CP_UTF8));
-        else
-            SetDlgItemText(IDC_PAYLOAD, L"Waiting...");
-    }
-
-    afx_msg void OnDisconnect() { client.disconnect(); }
-    DECLARE_MESSAGE_MAP()
-};
-
-BEGIN_MESSAGE_MAP(SpeedDialog, CDialogEx)
-    ON_WM_TIMER()
-    ON_BN_CLICKED(IDC_CONNECT, &SpeedDialog::OnConnect)
-    ON_BN_CLICKED(IDC_WRITE_VALUE, &SpeedDialog::OnWrite)
-    ON_BN_CLICKED(IDC_READ_VALUE, &SpeedDialog::OnRead)
-    ON_BN_CLICKED(IDC_DISCONNECT, &SpeedDialog::OnDisconnect)
-END_MESSAGE_MAP()
+bool subscribed = rl2_mqtt_subscribe(client_, "motion/x/state", 1, 0)
+    && rl2_mqtt_subscribe(client_, "motion/x/position", 1, 0)
+    && rl2_mqtt_subscribe(client_, "motion/x/result", 1, 0);
 ```
+
+```cpp
+const char json[] = "{\"id\":\"m01\",\"command\":\"Move\",\"position\":100}";
+bool sent = subscribed && rl2_mqtt_publish_json(client_, "motion/x/cmd", json, 1, 0);
+```
+
+将目标位置设为 100，单击一次 **Publish**。关闭 Retain，每次使用新的命令 ID。下图使用 `m01`。 [motion/x/result](#motion-demo)
 
 </details>
 
@@ -677,25 +585,22 @@ END_MESSAGE_MAP()
 <details>
 <summary>C++Builder · VCL</summary>
 
-C 和 C++ 通过 `reallink2_c.h` 使用同一套 UTF-8 C API。
+[Unit1.cpp](demos/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/CppBuilderApp/CppBuilderApp.cbproj)
 
-MSVC 链接对应的导入库，C++Builder 通过 `GetProcAddress` 加载函数。 [Unit1.cpp](demos/CppBuilderApp/Unit1.cpp)
+使用 C++Builder XE4 或更高版本生成 Win32 或 Win64 应用。项目会自动复制对应的 DLL。 接收回调保存最新的状态和结果文本。通过 SDK 读取位置数值。发布函数的最后一个参数为 0 表示禁用 Retain。
 
 ```cpp
-#include "RealLinkApi.h"
-
-bool check_dll(HMODULE dll)
-{
-    RealLinkApi api;
-    if (!api.load(dll)) return false;
-    rl2_config config = { 0 };
-    config.client_id = "vcl-view";
-    rl2_mqtt_client *client = api.create(&config);
-    if (!client) return false;
-    api.destroy(client);
-    return true;
-}
+bool subscribed = api.subscribe(client, "motion/x/state", 1, 0)
+    && api.subscribe(client, "motion/x/position", 1, 0)
+    && api.subscribe(client, "motion/x/result", 1, 0);
 ```
+
+```cpp
+const char json[] = "{\"id\":\"m01\",\"command\":\"Move\",\"position\":100}";
+bool sent = subscribed && api.publish_json(client, "motion/x/cmd", json, 1, 0);
+```
+
+将目标位置设为 100，单击一次 **Publish**。关闭 Retain，每次使用新的命令 ID。下图使用 `m01`。 [motion/x/result](#motion-demo)
 
 </details>
 
@@ -760,28 +665,20 @@ int main(void)
 <details>
 <summary>Python 3 · ctypes</summary>
 
-请放在同一目录 · [main.py](demos/PythonApp/main.py) + [reallink.py](demos/PythonApp/reallink.py) · `SpiralLab.RealLink2.CApi/lib/x64` / `SpiralLab.RealLink2.CApi/lib/Win32`
+[main.py](demos/PythonApp/main.py) · [reallink.py](demos/PythonApp/reallink.py)
+
+以下为连接后的代码片段。完整示例会检查连接及各次调用结果，最多等待 5 秒接收消息，并在停止时断开连接。
 
 ```python
-import json
-import queue
-from reallink import Client
-
-topic = "equipment/demo/python/speed"
-inbox = queue.Queue(maxsize=1)
-
-def on_message(name, payload):
-    if name == topic and not inbox.full():
-        inbox.put_nowait(payload)
-
-client = Client("guide-python", 1883, on_message)
-try:
-    client.connect()
-    client.subscribe("equipment/demo/+/speed")
-    client.publish(topic, json.dumps(12.5))
-    print(json.loads(inbox.get(timeout=5)))
-finally:
-    client.close()
+speed = ct.c_double()
+if api.rl2_mqtt_subscribe(client, topic, 1, 0):
+    if api.rl2_mqtt_publish_json(client, topic, b"12.5", 1, 0):
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            if api.rl2_mqtt_try_read(client, topic, 5000, ct.byref(speed)):
+                print(speed.value)
+                break
+            time.sleep(0.01)
 ```
 
 </details>
@@ -791,62 +688,20 @@ finally:
 <details>
 <summary>Delphi · Win32 / Win64</summary>
 
-请放在同一目录 · [DelphiApp.dpr](demos/DelphiApp/DelphiApp.dpr) + [RealLink2.pas](demos/DelphiApp/RealLink2.pas) + DLL. 等待连接回调后再订阅。
+[DelphiApp.dpr](demos/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/DelphiApp/RealLink2.pas)
 
-在接收回调中复制数据，直到 `rl2_mqtt_destroy` 返回前都要保持回调有效。
-
-演示等待 5 秒，失败时返回非零退出码。
+以下为连接后的代码片段。完整示例会检查连接及各次调用结果，最多等待 5 秒接收消息，并在停止时断开连接。
 
 ```pascal
-program SpeedDemo;
-{$APPTYPE CONSOLE}
-uses Winapi.Windows, System.SysUtils, RealLink2;
-
-var
-  Client: Pointer;
-  Config: TRealLinkModuleConfig;
-  Received: THandle;
-  Topic, Speed: UTF8String;
-  Sample: array[0..63] of AnsiChar;
-
-procedure OnConnected(Context: Pointer); cdecl;
+if rl2_mqtt_subscribe(Client, SpeedTopic, 1, 0) = 0 then Exit;
+if rl2_mqtt_publish_json(Client, SpeedTopic, '12.5', 1, 0) = 0 then Exit;
+Deadline := GetTickCount64 + 5000;
+while rl2_mqtt_try_read(Client, SpeedTopic, 5000, Speed) = 0 do
 begin
-  if rl2_mqtt_subscribe(Context, PAnsiChar(Topic), 1, 0) <> 0 then
-    rl2_mqtt_publish(Context, PAnsiChar(Topic), PAnsiChar(Speed), Length(Speed), 1, 0);
+  if GetTickCount64 >= Deadline then Exit;
+  Sleep(10);
 end;
-
-procedure OnMessage(Name: PAnsiChar; Data: Pointer; Bytes: Integer;
-  Context: Pointer); cdecl;
-begin
-  if (Bytes <= 0) or (Bytes >= SizeOf(Sample)) then Exit;
-  if WaitForSingleObject(Received, 0) = WAIT_OBJECT_0 then Exit;
-  Move(Data^, Sample[0], Bytes);
-  Sample[Bytes] := #0;
-  SetEvent(Received);
-end;
-
-begin
-  Topic := 'equipment/demo/delphi/speed';
-  Speed := '12.5';
-  Received := CreateEvent(nil, True, False, nil);
-  if Received = 0 then RaiseLastOSError;
-  try
-    Config := Default(TRealLinkModuleConfig);
-    Config.ClientId := 'guide-delphi';
-    Config.IsAutoReconnect := 1;
-    Client := rl2_module_create(@Config);
-    if Client = nil then raise Exception.Create('Client unavailable');
-    if rl2_mqtt_set_callbacks(Client, OnConnected, OnMessage, Client) = 0 then
-      raise Exception.Create('Callback registration failed');
-    if rl2_mqtt_connect(Client) = 0 then raise Exception.Create('Connect failed');
-    if WaitForSingleObject(Received, 5000) <> WAIT_OBJECT_0 then
-      raise Exception.Create('Receive timed out');
-    Writeln(string(UTF8String(PAnsiChar(@Sample[0]))));
-  finally
-    if Client <> nil then rl2_mqtt_destroy(Client);
-    CloseHandle(Received);
-  end;
-end.
+Writeln(AnsiString(SpeedTopic), ' = ', Speed:0:1, ' mm/s');
 ```
 
 </details>
@@ -856,39 +711,17 @@ end.
 <details>
 <summary>网页 · ASP.NET Core + JavaScript</summary>
 
-在网关提供的页面中运行。404 表示值尚未到达。断开连接会影响共享网关的所有标签页。 [ASP.NET Core](demos/CSharpWebApp/Program.cs) · [CSharpWebApp](demos/CSharpWebApp/wwwroot/app.js)
+[Program.cs](demos/CSharpWebApp/Program.cs) · [app.js](demos/CSharpWebApp/wwwroot/app.js)
 
-```javascript
-async function send(method, path, body) {
-    const response = await fetch("/api/" + path, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-    });
-    if (!response.ok) throw new Error(await response.text());
-}
+运行 **CSharpWebApp**，在 `http://127.0.0.1:5080` 可进行相同操作。**Send request** 通过 `serviceApp/request` 查询服务状态，最多等待 3 秒。移动期间也可以查询。请从 `motion/x/result` 确认移动结果。
 
-async function readSpeed(topic) {
-    const url = "/api/value?topic=" + encodeURIComponent(topic);
-    for (let i = 0; i < 50; i++) {
-        const response = await fetch(url, { cache: "no-store" });
-        if (response.ok) return (await response.json()).text;
-        if (response.status !== 404) throw new Error(await response.text());
-        await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    throw new Error("Receive timed out");
-}
+```powershell
+dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+```
 
-const topic = "equipment/demo/web/speed";
-await send("POST", "connect");
-try {
-    await send("POST", "watch", { filters: [topic] });
-    await send("POST", "publish", { topic, payload: 12.5 });
-    console.log(await readSpeed(topic));
-    await send("DELETE", "watch?filter=" + encodeURIComponent(topic));
-} finally {
-    await send("POST", "disconnect");
-}
+```csharp
+var reply = await mqtt.RequestAsync("serviceApp/request",
+    new { operation = "GetStatus" }, TimeSpan.FromSeconds(3), token);
 ```
 
 </details>

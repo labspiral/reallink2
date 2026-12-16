@@ -23,6 +23,7 @@ namespace CSharpWebApp
             var config = new RealLinkMqttConfig
             {
                 ClientId = "CSharpWebApp",
+                SubscribeTopics = new[] { "CSharpWebApp/request" },
                 IpAddress = address,
                 PortNo = port,
                 IsAutoReconnect = true,
@@ -50,6 +51,11 @@ namespace CSharpWebApp
             {
                 await app.StartAsync();
                 var client = app.Services.GetRequiredService<RealLinkMqttClient>();
+                client.RequestReceivedAsync += async e =>
+                {
+                    if (e.ApplicationMessage.Topic == "CSharpWebApp/request")
+                        await client.ReplyAsync(e.ApplicationMessage, new { from = "CSharpWebApp", online = true });
+                };
                 await client.LogAsync("Web client ready");
                 await app.WaitForShutdownAsync(client.ShutdownRequested);
             }
@@ -87,6 +93,9 @@ namespace CSharpWebApp
         {
             if (input.Payload.ValueKind == JsonValueKind.Undefined)
                 return Results.BadRequest(new { error = "Enter a JSON payload." });
+
+            if (input.Topic == "motion/x/cmd" && input.Retain)
+                return Results.BadRequest(new { error = "Turn off Retain for motion commands." });
 
             // Keep the JSON content type so Broker can format the live and restored value.
             // 브로커에서 실시간 값과 복원한 값이 모두 JSON으로 보이도록 형식을 유지합니다.
@@ -162,7 +171,12 @@ namespace CSharpWebApp
             {
                 await next(context);
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+            {
+                // The browser has already closed the request.
+                // 브라우저에서 이미 요청을 닫았습니다.
+            }
+            catch (OperationCanceledException) when (!context.Response.HasStarted)
             {
                 context.Response.StatusCode = 408;
                 await context.Response.WriteAsJsonAsync(new { error = "The MQTT operation expired or was canceled." });

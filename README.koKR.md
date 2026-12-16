@@ -41,7 +41,7 @@ flowchart LR
 
 | 모듈 | 토픽 | 동작 예시 |
 | --- | --- | --- |
-| 모션 제어 | `motion/X/position` | X축의 현재 위치를 mm 단위로 보냅니다. |
+| 모션 제어 | `motion/x/position` | X축의 현재 위치를 mm 단위로 보냅니다. |
 | 레이저 제어 | `laser/process/result` | 작업 `L01`을 마치는 데 125 ms가 걸렸다고 알립니다. |
 | 비전 검사 | `vision/inspection/result` | 사진 `F01`의 판정은 `PASS`, 결함 수는 0으로 보냅니다. |
 | 게이트웨이 | `state/count` | PLC의 `D101`에서 읽은 생산 수량 112개를 보냅니다. |
@@ -131,12 +131,10 @@ rl2_mqtt_publish_json(client, "demo/result", "{\"station\":\"A\",\"ok\":true}", 
 
 - **QoS**는 MQTT 연결별로 메시지 전달을 보장하는 수준입니다.
   - 0은 최대 한 번, 1은 최소 한 번(중복 가능), 2는 정확히 한 번 전달합니다.
-  - 장비가 작업을 완료했는지 확인하려면 해당 모듈에서 처리 결과를 응답으로 받아야 합니다.
+  - 이동이 끝났는지는 `motion/x/result`에서 확인하세요.
 - **Retain**을 켜고 발행하면 브로커가 토픽별로 해당 메시지를 보관했다가 새 구독자에게 최신 보관 값을 전달합니다.
   - 현재 적용 중인 레시피처럼 상태를 공유할 때 사용하세요.
   - `Start` 같은 일회성 명령에는 꺼 두세요.
-
-아래 빠른 시작에서는 클라이언트 하나가 발행과 구독을 모두 담당하므로 한 프로그램에서 전체 흐름을 확인할 수 있습니다.
 
 ## 어떤 기능이 필요한가요?
 
@@ -166,48 +164,11 @@ rl2_mqtt_publish_json(client, "demo/result", "{\"station\":\"A\",\"ok\":true}", 
 
 ## 빠른 시작
 
-1. [RealLink2 브로커](BROKER.koKR.md) 또는 다른 MQTT 5 브로커를 `127.0.0.1:1883`에서 시작합니다.
-2. NuGet `SpiralLab.RealLink2` → `using SpiralLab.RealLink2;`
-3. 테스트용 브로커에서 아직 사용하지 않은 토픽으로 아래 `Program.cs`를 실행합니다. 토픽을 구독하고 `12.5`를 발행한 뒤 처음 받은 값을 출력합니다. 동시에 연결하는 클라이언트마다 다른 ID를 사용하세요.
+브로커와 모의 장비 `CSharpServiceApp`을 실행하세요. `WinFormsApp`, `WpfApp`, `VbApp` 중 하나에서 **Connect → Subscribe**를 누르고 목표 위치를 `100`으로 둔 채 **Publish**를 누르세요. **Read**로 마지막 수신값을 확인할 수 있습니다. **Auto read**를 켜면 100ms마다 갱신됩니다.
 
-이 예제는 `RealLinkMqttConfig`로 직접 연결합니다. 필요한 기능은 `RealLinkFactory.Create(config)`에 넘기는 설정으로 결정됩니다.
+`motion/x/cmd` → `motion/x/state` (`Moving`) → `motion/x/position` (25 → 60 → 100) → `motion/x/state` (`Ready`) → `motion/x/result` (`Completed`)
 
-```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        var config = new RealLinkMqttConfig { ClientId = "axis-hmi", IsAutoReconnect = true };
-        using var client = RealLinkFactory.Create(config);
-        const string topic = "equipment/axis/0/speed";
-        var received = new TaskCompletionSource<TopicValue>(TaskCreationOptions.RunContinuationsAsynchronously);
-        client.OnMessageReceivedAsync += e =>
-        {
-            if (e.ApplicationMessage.Topic == topic && client.TryRead(topic, out var value))
-                received.TrySetResult(value);
-            return Task.CompletedTask;
-        };
-
-        await client.ConnectAsync();
-        await client.SubscribeAsync(new[] { "equipment/axis/+/speed", "equipment/vision/#" });
-        await client.PublishAsync(topic, 12.5);
-        var sample = await received.Task.WaitAsync(TimeSpan.FromSeconds(3));
-        Console.WriteLine($"{sample.ReceivedAt:u}  {sample.ReadJson<double>()}");
-    }
-}
-```
-
-**왜 수신을 기다리나요?** `PublishAsync`가 끝나도 구독자에게 값이 도착하기 전일 수 있습니다.
-
-`TryRead`는 이 클라이언트의 캐시만 조회합니다.
-
-값이 없으면 `false`를 반환하고, 읽기에 성공해도 이전 값일 수 있습니다(더티 리드).
-
-`ReceivedAt`으로 수신 시각을 확인하거나 허용 시간을 지정하세요.
+[모션 데모 따라 하기](DEMOS.koKR.md#motion-demo) · [ConnectAsync → SubscribeAsync → PublishAsync → TryRead](API.koKR.md#motion-topics)
 
 [여러 토픽 관리](API.koKR.md#topics) · [.NET / Native C API](API.koKR.md) · [페이로드 크기](API.koKR.md#payload-size) · [Sampled](API.koKR.md#sampled-loop)
 
@@ -228,9 +189,9 @@ sequenceDiagram
     B->>B: TryRead("equipment/axis/0/speed") → 12.5
 ```
 
-### 요청·회신
+### 고급 · 짧은 질문에 답 하나 받기
 
-상대 모듈의 처리 결과까지 확인하려면 요청·회신을 사용하세요. 요청자는 회신 토픽과 상관 데이터로 각 요청에 맞는 응답을 찾습니다.
+`CSharpWebApp`에서 `serviceApp/request`로 `GetStatus`를 보내면 `CSharpServiceApp`이 현재 상태를 한 번 회신합니다.
 
 ```mermaid
 sequenceDiagram
@@ -239,9 +200,9 @@ sequenceDiagram
     participant B as 응답자
     B->>M: 요청 토픽 구독
     A->>M: 필요한 경우 회신 토픽 구독
-    A->>M: RequestAsync / Request
+    A->>M: RequestAsync
     M->>B: 요청 + 회신 토픽 + 상관 데이터
-    B->>M: ReplyAsync / Reply
+    B->>M: ReplyAsync
     M-->>A: 같은 상관 데이터가 담긴 회신
 ```
 

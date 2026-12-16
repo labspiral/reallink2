@@ -13,7 +13,7 @@ namespace CSharpServiceApp
     {
         private const string ServiceName = "RealLink2.CSharpServiceApp";
 
-        public static async Task Main(string[] args)
+        public static async Task Main()
         {
             bool isWindowsService = WindowsServiceHelpers.IsWindowsService();
             var config = new RealLinkModuleConfig
@@ -24,12 +24,10 @@ namespace CSharpServiceApp
                 // Use true for Windows shared memory.
                 // 같은 PC에서 공유메모리를 쓰려면 true로 설정하세요.
                 IsUseSharedMemory = false,
-                SubscribeTopics = new[] { "a/test", "serviceApp/request", "b/test" },
+                SubscribeTopics = new[] { "motion/x/cmd", "serviceApp/request" },
                 IsAutoReconnect = true
             };
 
-            // The service manager and Ctrl+C both cancel the host's stopping token.
-            // Windows 서비스 중지와 콘솔 Ctrl+C는 같은 종료 토큰을 사용합니다.
             var builder = Host.CreateDefaultBuilder();
             if (isWindowsService)
                 builder.UseWindowsService(options => options.ServiceName = ServiceName);

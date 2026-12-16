@@ -4,6 +4,96 @@
 
 [README](README.md) · [Broker](BROKER.md) · [Launcher](LAUNCHER.md) · [Demos](DEMOS.md)
 
+<a id="motion-topics"></a>
+
+## Move the X axis and watch its progress
+
+Use separate topics for progress. For a single status check, use a [short request](#request-example).
+
+Start the broker and the `CSharpServiceApp` simulator. In `WinFormsApp`, `WpfApp` or `VbApp`, choose **Connect → Subscribe**, leave the target at `100`, then choose **Publish**. **Read** shows the last values received. **Auto read** refreshes them every 100 ms. [Try the motion demo](DEMOS.md#motion-demo)
+
+```text
+HMI                        MQTT Broker                  CSharpServiceApp
+ |---- motion/x/cmd ---------->|---- Move (id=abc, 100) ---->|
+ |<--- motion/x/state ---------|<--- "Moving" ---------------|
+ |<--- motion/x/position ------|<--- 25 ---------------------|
+ |<--- motion/x/position ------|<--- 60 ---------------------|
+ |<--- motion/x/position ------|<--- 100 --------------------|
+ |<--- motion/x/state ---------|<--- "Ready" ----------------|
+ |<--- motion/x/result --------|<--- Completed (id=abc) -----|
+```
+
+### ConnectAsync → SubscribeAsync → PublishAsync → TryRead
+
+The app keeps one `IMqtt` client until the window closes. Connect and subscribe once, then publish a new command on each click.
+
+```csharp
+using System;
+using MQTTnet.Protocol;
+using Newtonsoft.Json.Linq;
+using SpiralLab.RealLink2;
+```
+
+**Connect → Subscribe**
+
+Subscribe to the three feedback topics before publishing. Each move gets a new `id`. Leave Retain off so a new subscriber will not replay an old command.
+
+```csharp
+var config = new RealLinkMqttConfig { ClientId = "motion-hmi", IsAutoReconnect = true };
+IMqtt client = RealLinkFactory.Create(config);
+await client.ConnectAsync();
+await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
+```
+
+**Publish**
+
+```csharp
+string id = Guid.NewGuid().ToString("N");
+var move = new { id, command = "Move", position = 100 };
+// Discard only this client’s cached result from the previous move.
+client.Topics.Forget("motion/x/result");
+await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+```
+
+QoS 1 confirms that the broker received the command. A previous result may still be in the cache. Check the new ID before acting on it.
+
+**Read**
+
+On a button click or timer tick, read the latest value already stored on this client.
+
+```csharp
+if (client.TryRead("motion/x/position", out TopicValue value))
+    txtPosition.Text = value.Text;
+```
+
+`TryRead` can skip positions between refreshes. Use `OnMessageReceivedAsync` to handle each incoming message. In C or C++, use the receive callback for JSON and `rl2_mqtt_try_read` for the latest number.
+
+### Compare the returned `id` and `status`
+
+```json
+{"id":"abc","status":"Completed","position":100}
+```
+
+The diagram shortens the ID to `abc`. **Matched** means the result belongs to the last command. Check `status` as well. Only `Completed` confirms the move finished.
+
+```csharp
+if (client.TryRead("motion/x/result", out TopicValue result))
+{
+    var data = result.ReadJson<JObject>();
+    if ((string)data["id"] == id && (string)data["status"] == "Completed")
+        Console.WriteLine(data["position"]);
+}
+```
+
+**Disconnect**
+
+```csharp
+await client.DisconnectAsync();
+client.Dispose();
+```
+
+[IMqtt.TryRead](#try-read) · [Native C · JSON](#native-json)
+
 ## Send a test result
 
 A camera checks a part at station A. The screen should show that it passed.
@@ -113,9 +203,11 @@ internal class Program
 
 </details>
 
+<a id="native-json"></a>
+
 ### C / C++ · `reallink2_c.h`
 
-Use a UTF-8 string ending in zero. The DLL checks the JSON and labels it `application/json`. It skips the final zero. A return of `0` means failure. `1` means accepted. Only a reply tells you what the other app did.
+Use a UTF-8 string ending in zero. The DLL checks the JSON and labels it `application/json`. It skips the final zero. A return of `0` means failure. `1` means accepted.
 
 ```c
 const char *json = "{\"station\":\"A\",\"ok\":true}";
@@ -219,9 +311,30 @@ int main(void)
 
 With Sampled, register JSON topics such as `demo/result` in `directPublishTopics` or `direct_publish_topics` and publish outside the loop. Reserve `writeTopics` and `write_topics` for numbers.
 
-## Do you need an answer?
+<a id="request-example"></a>
 
-To announce a result, publish it. To ask whether an app is ready, send a request. Subscribe the responder to `cppApp/check` first.
+## Advanced · Ask a short question
+
+Use `RequestAsync` for a single reply. In `CSharpWebApp`, send `{"operation":"GetStatus"}` to `serviceApp/request`. `CSharpServiceApp` replies with its status. The SDK matches the reply to the request.
+
+Here `service` and `client` are two connected clients. Register just one responder.
+
+```csharp
+const string topic = "serviceApp/request";
+service.RequestReceivedAsync += e =>
+    service.ReplyAsync(e.ApplicationMessage, new { online = service.IsConnected });
+await service.SubscribeAsync(topic);
+```
+
+```csharp
+var reply = await client.RequestAsync("serviceApp/request",
+    new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
+Console.WriteLine(PayloadHelper.FromString(reply));
+```
+
+`await` lets the UI continue while the caller waits for a reply. `.NET Request`, `rl2_mqtt_request` and `rl2_mqtt_request_json` block the calling thread. Keep waits out of control loops and receive callbacks. A timeout means no reply arrived in time. The command may already have run, so check its result before sending it again.
+
+For the console examples, start `CppApp` first. It subscribes to `cppApp/check`.
 
 ### [CApp](demos/CApp/main.c) → [CppApp](demos/CppApp/CppApp.cpp)
 
@@ -248,28 +361,40 @@ var answer = await client.RequestAsync("cppApp/check", new { id = 7 }, TimeSpan.
 Console.WriteLine(PayloadHelper.FromString(answer));
 ```
 
-## What does Read give me?
+<a id="try-read"></a>
 
-Your app keeps the last number it heard. If it got `12.5` two seconds ago and you allow only 250 ms, the read fails. Use the value only on success. For a JSON object, read the received message instead.
+## What does `IMqtt.TryRead` return?
+
+All three .NET clients support `TryRead`. It checks this client’s memory immediately, without asking the broker.
+
+**`RealLinkClient` and `RealLinkMqttClient`** · After `SubscribeAsync`, the first read on a new topic returns `false` until a publish or a retained delivery arrives. If `motion/x/position` receives `25 → 60 → 100`, a read by that exact name now returns `true` with `TopicValue.Text` equal to `"100"`. `ReceivedAt` is the UTC time this client received it. `IsRetained` is the received Retain flag.
 
 ```csharp
-if (client.TryRead("stage/in", TimeSpan.FromMilliseconds(250), out double speed))
-    Console.WriteLine(speed);
+if (client.TryRead("motion/x/position", out TopicValue value))
+    Console.WriteLine(value.Text + "  " + value.ReceivedAt + "  " + value.IsRetained);
+```
+
+After a disconnect or unsubscribe, an old value can remain. The ordinary cache holds 2,048 topics. If a payload exceeds 16 KiB, the cache keeps the previous value. Requests and their replies bypass this cache.
+
+**`RealLinkSampledClient`** · It subscribes to `readTopics` / `read_topics` automatically. These inputs accept only finite numbers delivered on the current connection. They ignore retained deliveries. Until a valid sample arrives, both overloads return `false`. Other topics use the ordinary cache. `TopicValue.Text` contains the number as text and `IsRetained` is `false`.
+
+For a numeric read, `maxAge` limits time since local receipt. The following call accepts one finite JSON number of up to 64 bytes received in the last 250 ms. An older value, `"100"` as a JSON string or a JSON object returns `false`.
+
+```csharp
+if (client.TryRead("motion/x/position", TimeSpan.FromMilliseconds(250), out double position))
+    Console.WriteLine(position);
 ```
 
 ```c
-double speed;
-if (rl2_mqtt_try_read(client, "stage/in", 250, &speed))
-    printf("%.1f\n", speed);
+double position;
+if (rl2_mqtt_try_read(client, "motion/x/position", 250, &position))
+    printf("%.1f\n", position);
 ```
-
-`TryRead` reads the last local value without contacting the broker. Subscribe first and wait for a matching publish or a retained message. A successful subscription alone does not guarantee a value. Use an exact topic and check its age.
 
 ## How Sampled handles numeric values
 
 The worker checks every 10 ms in this example. If you publish 1, 2 and 3 between checks, only 3 is eligible. An unsent sample older than 150 ms is discarded. These settings do not set the control period.
 
-- Connecting subscribes to `readTopics` / `read_topics` automatically. These inputs ignore retained deliveries and previous sessions. The age limit for each read starts at local receipt.
 - `writeTopics` / `write_topics` holds the latest finite number per topic. `true` or `1` confirms local storage only. Disable Retain. The worker can skip intermediate values. A disconnected client, busy output or invalid sample returns `false` or `0`.
 - Use `directPublishTopics` / `direct_publish_topics` for ordinary MQTT traffic outside the loop. Other publish destinations are rejected without sending. Requests and replies are independent. Handle cancellation and network errors separately.
 
@@ -429,7 +554,7 @@ For lifecycle callbacks use `rl2_module_host_run`. For a direct connection use `
 
 [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr)
 
-[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/DemoClient.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
+[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/MFCApp.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
 
 <a id="topics"></a>
 
@@ -447,29 +572,6 @@ Use `+` for one topic level and `#` for all remaining levels when subscribing. P
 | Remove filters | `await client.UnsubscribeAsync(new[] { "line/+/state", "vision/#" });` |
 | Remove a cached value | `client.Topics.Forget(topic);` |
 
-### Client API
-
-Use the same methods on `IMqtt`, `RealLinkMqttClient`, `RealLinkClient`, and `RealLinkSampledClient`.
-
-| Operation | .NET | C / C++ |
-| --- | --- | --- |
-| Connect and disconnect | `ConnectAsync()` · `DisconnectAsync()` | `rl2_mqtt_connect` · `rl2_mqtt_disconnect` |
-| Add and remove filters | `SubscribeAsync(filter)` · `UnsubscribeAsync(filter)` | `rl2_mqtt_subscribe` · `rl2_mqtt_unsubscribe` |
-| Publish | `PublishAsync(topic, value)` | `rl2_mqtt_publish` |
-| Read a number | `TryRead(topic, age, out double value)` | `rl2_mqtt_try_read` |
-| Publish a number | `await PublishAsync(topic, value)` | `rl2_mqtt_publish_double` |
-| Wait for a reply | `RequestAsync` · blocking `Request` | Blocking `rl2_mqtt_request` |
-| Handle a request | `ReplyAsync` in `RequestReceivedAsync` | `rl2_mqtt_reply` in the request callback |
-| Send JSON | `PublishAsync` | `rl2_mqtt_publish_json` |
-| Ask with JSON | `RequestAsync` | `rl2_mqtt_request_json` |
-| Reply with JSON | `ReplyAsync` | `rl2_mqtt_reply_json` |
-
-An object becomes JSON automatically. If you already have JSON text, use `PayloadHelper.ParseJson(text)`. A plain string is sent as `text/plain`. Invalid JSON raises `JsonException` before sending.
-
-Use a UTF-8 string ending in zero. The DLL checks the JSON and labels it `application/json`. It skips the final zero. A return of `0` means failure. `1` means accepted. Only a reply tells you what the other app did.
-
-With Sampled, register JSON topics such as `demo/result` in `directPublishTopics` or `direct_publish_topics` and publish outside the loop. Reserve `writeTopics` and `write_topics` for numbers.
-
 <details>
 <summary>More details</summary>
 
@@ -485,7 +587,7 @@ Omit the reply topic to generate one automatically.
 
 Set `IsAutoReconnect = true` in `RealLinkModuleConfig` or `config.is_auto_reconnect = 1` in C. Subscriptions recover after reconnect. Check sample age because non-retained messages may be missed.
 
-.NET sends strings as UTF-8, `byte[]` unchanged, and other values as JSON for publishes, requests and replies. The ordinary cache holds up to 2,048 topics. Unsubscribing leaves cached values intact.
+.NET sends strings as UTF-8, `byte[]` unchanged, and other values as JSON for publishes, requests and replies.
 
 </details>
 
@@ -516,37 +618,6 @@ client.OnMessageReceivedAsync += e =>
     return Task.CompletedTask;
 };
 ```
-
-<a id="request-example"></a>
-
-### RequestAsync / ReplyAsync
-
-```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        using var vision = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "vision-0" });
-        using var hmi = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "hmi-0" });
-        const string request = "equipment/vision/0/request";
-
-        vision.RequestReceivedAsync += e =>
-            vision.ReplyAsync(e.ApplicationMessage, new { ready = true });
-        await vision.ConnectAsync();
-        await vision.SubscribeAsync(request);
-        await hmi.ConnectAsync();
-
-        var reply = await hmi.RequestAsync(request, new { operation = "GetStatus" }, TimeSpan.FromSeconds(2));
-        Console.WriteLine(PayloadHelper.FromString(reply));
-    }
-}
-```
-
-Use `Request` for a blocking call on a worker thread. Keep waits out of UI threads and receive callbacks. In C++, call `rl2_mqtt_reply` with the supplied reply topic and ticket before the callback returns.
 
 <a id="sampled-loop"></a>
 

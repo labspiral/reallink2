@@ -4,6 +4,96 @@
 
 [README](README.jaJP.md) · [Broker](BROKER.jaJP.md) · [Launcher](LAUNCHER.jaJP.md) · [Demos](DEMOS.jaJP.md)
 
+<a id="motion-topics"></a>
+
+## X 軸を動かして進み具合を確認する
+
+進み具合は複数のトピックで受け取ります。状態を 1 回だけ確認する場合は、[短い問い合わせ](#request-example)を使います。
+
+ブローカーとシミュレーター `CSharpServiceApp` を起動します。`WinFormsApp`、`WpfApp`、`VbApp` のいずれかで **Connect → Subscribe** を押し、目標位置を `100` のまま **Publish** を押します。**Read** で最後に受信した値を表示します。**Auto read** を有効にすると 100 ミリ秒ごとに更新します。 [モーションデモを試す](DEMOS.jaJP.md#motion-demo)
+
+```text
+HMI                        MQTT Broker                  CSharpServiceApp
+ |---- motion/x/cmd ---------->|---- Move (id=abc, 100) ---->|
+ |<--- motion/x/state ---------|<--- "Moving" ---------------|
+ |<--- motion/x/position ------|<--- 25 ---------------------|
+ |<--- motion/x/position ------|<--- 60 ---------------------|
+ |<--- motion/x/position ------|<--- 100 --------------------|
+ |<--- motion/x/state ---------|<--- "Ready" ----------------|
+ |<--- motion/x/result --------|<--- Completed (id=abc) -----|
+```
+
+### ConnectAsync → SubscribeAsync → PublishAsync → TryRead
+
+ウィンドウを閉じるまで 1 つの `IMqtt` を使います。最初に接続と購読を済ませ、ボタンを押すたびに新しい指令を送ります。
+
+```csharp
+using System;
+using MQTTnet.Protocol;
+using Newtonsoft.Json.Linq;
+using SpiralLab.RealLink2;
+```
+
+**Connect → Subscribe**
+
+最初に状態、位置、結果の 3 トピックを購読します。移動ごとに新しい `id` を付けます。新しい購読者に古い指令が届かないように、指令の Retain は無効にします。
+
+```csharp
+var config = new RealLinkMqttConfig { ClientId = "motion-hmi", IsAutoReconnect = true };
+IMqtt client = RealLinkFactory.Create(config);
+await client.ConnectAsync();
+await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
+```
+
+**Publish**
+
+```csharp
+string id = Guid.NewGuid().ToString("N");
+var move = new { id, command = "Move", position = 100 };
+// このアプリのキャッシュから前回の結果だけを消します。
+client.Topics.Forget("motion/x/result");
+await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+```
+
+QoS 1 で送信が成功した時点でブローカーが指令を受け取っています。キャッシュには以前の結果が残ることがあるので、新しい指令の ID と照合します。
+
+**Read**
+
+ボタンを押したときや画面のタイマーが動いたときに、アプリが受信済みの最新値を読みます。
+
+```csharp
+if (client.TryRead("motion/x/position", out TopicValue value))
+    txtPosition.Text = value.Text;
+```
+
+`TryRead` の間に途中の位置が抜けることがあります。受信したメッセージを 1 件ずつ処理するには `OnMessageReceivedAsync` を使います。C と C++ では JSON は受信コールバックで処理し、数値の最新値は `rl2_mqtt_try_read` で読みます。
+
+### 結果の `id` と `status` を確認する
+
+```json
+{"id":"abc","status":"Completed","position":100}
+```
+
+図では ID を `abc` と略しています。**Matched** は最後の指令と結果の ID が一致したことを示します。移動が完了したかどうかは `status` が `Completed` かどうかで判断します。
+
+```csharp
+if (client.TryRead("motion/x/result", out TopicValue result))
+{
+    var data = result.ReadJson<JObject>();
+    if ((string)data["id"] == id && (string)data["status"] == "Completed")
+        Console.WriteLine(data["position"]);
+}
+```
+
+**Disconnect**
+
+```csharp
+await client.DisconnectAsync();
+client.Dispose();
+```
+
+[IMqtt.TryRead](#try-read) · [Native C · JSON](#native-json)
+
 ## 検査結果を 1 件送る
 
 A 工程のカメラで部品が合格しました。この結果を画面に表示してみましょう。
@@ -113,9 +203,11 @@ internal class Program
 
 </details>
 
+<a id="native-json"></a>
+
 ### C / C++ · `reallink2_c.h`
 
-末尾がゼロの UTF-8 文字列を渡します。DLL が JSON を確認し、末尾のゼロを除いて `application/json` で送ります。`0` は失敗、`1` は受付です。相手の処理結果は応答で確認します。
+末尾がゼロの UTF-8 文字列を渡します。DLL が JSON を確認し、末尾のゼロを除いて `application/json` で送ります。`0` は失敗、`1` は受付です。
 
 ```c
 const char *json = "{\"station\":\"A\",\"ok\":true}";
@@ -219,9 +311,30 @@ int main(void)
 
 Sampled で `demo/result` などの JSON トピックは `directPublishTopics` または `direct_publish_topics` に登録し、ループ外で送ります。`writeTopics` と `write_topics` は数値専用です。
 
-## 返事が必要ですか？
+<a id="request-example"></a>
 
-結果を知らせるだけなら発行します。相手の準備ができたか知りたいときは要求を送ります。応答側で先に `cppApp/check` を購読します。
+## 応用 · 1 回の問い合わせで 1 件の応答を受け取る
+
+応答が 1 件で済む問い合わせには `RequestAsync` を使います。`CSharpWebApp` から `serviceApp/request` に `{"operation":"GetStatus"}` を送ると、`CSharpServiceApp` が現在の状態を返します。SDK が要求と応答を対応付けます。
+
+ここでは `service` と `client` は接続済みの別々のクライアントです。応答するアプリは 1 つだけ起動します。
+
+```csharp
+const string topic = "serviceApp/request";
+service.RequestReceivedAsync += e =>
+    service.ReplyAsync(e.ApplicationMessage, new { online = service.IsConnected });
+await service.SubscribeAsync(topic);
+```
+
+```csharp
+var reply = await client.RequestAsync("serviceApp/request",
+    new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
+Console.WriteLine(PayloadHelper.FromString(reply));
+```
+
+`await` で応答を待つ間も画面を操作できます。.NET の `Request` と C の `rl2_mqtt_request`、`rl2_mqtt_request_json` は呼び出し元のスレッドをブロックします。制御ループや受信コールバックでは応答を待たないでください。タイムアウトは期限内に応答が届かなかったことを示します。指令がすでに実行された可能性があるため、再送の前に結果を確認してください。
+
+コンソールの例では、`cppApp/check` を購読する `CppApp` を先に起動します。
 
 ### [CApp](demos/CApp/main.c) → [CppApp](demos/CppApp/CppApp.cpp)
 
@@ -248,28 +361,40 @@ var answer = await client.RequestAsync("cppApp/check", new { id = 7 }, TimeSpan.
 Console.WriteLine(PayloadHelper.FromString(answer));
 ```
 
-## 読み取れるのはどの値ですか？
+<a id="try-read"></a>
 
-アプリは最後に受け取った数値を覚えます。2 秒前の `12.5` は、250 ミリ秒以内と指定すると読めません。成功したときだけ値を使います。JSON オブジェクトは受信メッセージから読みます。
+## `IMqtt.TryRead` は何を返しますか？
+
+3 種類の .NET クライアントすべてで `TryRead` を使えます。ブローカーに問い合わせず、このアプリのメモリからすぐに値を読みます。
+
+**`RealLinkClient` と `RealLinkMqttClient`** · `SubscribeAsync` で新しいトピックを購読しても、最初の発行または保持メッセージを受け取るまでは `false` です。`motion/x/position` で `25 → 60 → 100` の順に受信した後、正確なトピック名で読むと `true` が返り、`TopicValue.Text` は `"100"` になります。`ReceivedAt` はこのアプリの受信時刻（UTC）、`IsRetained` は受信メッセージの Retain フラグです。
 
 ```csharp
-if (client.TryRead("stage/in", TimeSpan.FromMilliseconds(250), out double speed))
-    Console.WriteLine(speed);
+if (client.TryRead("motion/x/position", out TopicValue value))
+    Console.WriteLine(value.Text + "  " + value.ReceivedAt + "  " + value.IsRetained);
+```
+
+切断や購読解除の後も古い値が残る場合があります。通常のキャッシュは最大 2,048 トピックを保持します。16 KiB を超えるペイロードは更新をスキップするため、前の値が返ることがあります。要求と応答はこのキャッシュに入りません。
+
+**`RealLinkSampledClient`** · `readTopics` / `read_topics` の入力を自動購読します。現在の接続で受信した有限の数値だけを保存し、保持メッセージは無視します。有効なサンプルを受け取るまで、どちらの読み方でも `false` です。他のトピックでは通常のキャッシュを使います。 `TopicValue.Text` には数値が文字列で入り、`IsRetained` は `false` です。
+
+`maxAge` で受信後の経過時間に上限を設けます。下の例では 250 ミリ秒以内に受信した、64 バイト以内の有限な JSON 数値を 1 つ読みます。古い値や JSON 文字列 `"100"`、JSON オブジェクトの場合は `false` が返ります。
+
+```csharp
+if (client.TryRead("motion/x/position", TimeSpan.FromMilliseconds(250), out double position))
+    Console.WriteLine(position);
 ```
 
 ```c
-double speed;
-if (rl2_mqtt_try_read(client, "stage/in", 250, &speed))
-    printf("%.1f\n", speed);
+double position;
+if (rl2_mqtt_try_read(client, "motion/x/position", 250, &position))
+    printf("%.1f\n", position);
 ```
-
-`TryRead` はブローカーに問い合わせず、ローカルの最新受信値を読みます。購読完了だけでは値は得られません。保持メッセージまたは新しい発行を待ち、正確なトピック名と有効時間を指定します。
 
 ## Sampled で最新の数値を読み書きする
 
 例では 10 ms ごとに出力を確認します。間に 1、2、3 を書くと 3 だけが対象です。150 ms を超えた未送信値は破棄します。制御周期とは独立しています。
 
-- 接続時に `readTopics` / `read_topics` を自動購読し、保持メッセージと以前の接続の値を除外します。有効時間はローカル受信時点から測ります。
 - `writeTopics` / `write_topics` は有限の最新値だけを保存します。`true` または `1` はローカル保存成功を示します。Retain は無効にします。中間値は省略される場合があります。切断、競合、不正な値では `false` または `0` を返します。
 - ループ外の通常発行は `directPublishTopics` / `direct_publish_topics` に登録します。未登録の出力は送信せず拒否します。要求と応答は別です。キャンセルと通信エラーを個別に処理します。
 
@@ -429,7 +554,7 @@ C の通常の数値キャッシュには最大 4,096 トピックが入りま�
 
 [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr)
 
-[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/DemoClient.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
+[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/MFCApp.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
 
 <a id="topics"></a>
 
@@ -446,40 +571,6 @@ C の通常の数値キャッシュには最大 4,096 トピックが入りま�
 | キャッシュ一覧 | `client.Topics.Snapshot(50, "equipment/axis/")` |
 | 購読解除 | `await client.UnsubscribeAsync(new[] { "line/+/state", "vision/#" });` |
 | キャッシュから削除 | `client.Topics.Forget(topic);` |
-
-### .NET / Native C API
-
-| 操作 | .NET · `IMqtt` | C / C++ |
-| --- | --- | --- |
-| 接続 / 切断 | `ConnectAsync()` · `DisconnectAsync()` | `rl2_mqtt_connect` · `rl2_mqtt_disconnect` |
-| 購読 | `SubscribeAsync(filter)` · `UnsubscribeAsync(filter)` | `rl2_mqtt_subscribe` · `rl2_mqtt_unsubscribe` |
-| 発行 | `PublishAsync(topic, value)` | `rl2_mqtt_publish` |
-| 数値の読み取り | `TryRead(topic, age, out double value)` | `rl2_mqtt_try_read` |
-| 数値の発行 | `await PublishAsync(topic, value)` | `rl2_mqtt_publish_double` |
-| 要求と応答 | `RequestAsync` / `Request` · `RequestReceivedAsync` → `ReplyAsync` | `rl2_mqtt_request` · `rl2_mqtt_reply` |
-| JSON を送る | `PublishAsync` | `rl2_mqtt_publish_json` |
-| JSON で要求 | `RequestAsync` | `rl2_mqtt_request_json` |
-| JSON で応答 | `ReplyAsync` | `rl2_mqtt_reply_json` |
-
-オブジェクトは自動で JSON になります。
-
-JSON の文字列は `PayloadHelper.ParseJson(text)` で読みます。
-
-文字列のまま渡すと `text/plain` です。
-
-書式が不正なら送信前に `JsonException` が発生します。
-
-末尾がゼロの UTF-8 文字列を渡します。
-
-DLL が JSON を確認し、末尾のゼロを除いて `application/json` で送ります。
-
-`0` は失敗、`1` は受付です。
-
-相手の処理結果は応答で確認します。
-
-Sampled で `demo/result` などの JSON トピックは `directPublishTopics` または `direct_publish_topics` に登録し、ループ外で送ります。`writeTopics` と `write_topics` は数値専用です。
-
-`writeTopics` と `write_topics` は数値専用です。
 
 <details>
 <summary>詳しく見る</summary>
@@ -527,41 +618,6 @@ client.OnMessageReceivedAsync += e =>
     return Task.CompletedTask;
 };
 ```
-
-<a id="request-example"></a>
-
-### RequestAsync / ReplyAsync
-
-```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        using var vision = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "vision-0" });
-        using var hmi = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "hmi-0" });
-        const string request = "equipment/vision/0/request";
-
-        vision.RequestReceivedAsync += e =>
-            vision.ReplyAsync(e.ApplicationMessage, new { ready = true });
-        await vision.ConnectAsync();
-        await vision.SubscribeAsync(request);
-        await hmi.ConnectAsync();
-
-        var reply = await hmi.RequestAsync(request, new { operation = "GetStatus" }, TimeSpan.FromSeconds(2));
-        Console.WriteLine(PayloadHelper.FromString(reply));
-    }
-}
-```
-
-応答トピックを省略すると自動生成されます。
-
-待機する `Request` は UI や受信処理を避け、ワーカーで呼びます。
-
-C++ ではコールバックから戻る前に応答トピックとチケットで `rl2_mqtt_reply` を呼んでください。
 
 <a id="sampled-loop"></a>
 

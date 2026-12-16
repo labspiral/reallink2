@@ -1,6 +1,5 @@
 #include "../Shared/ConsoleModuleHost.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 // One map for C and C++. Store UTF-8 text in an array, including space for the final NUL.
@@ -16,32 +15,30 @@ static const rl2_json_field ready_fields[] = {
 };
 
 #define TOPIC "equipment/c/sequence/"
-static const char *input = TOPIC "input";
-static const char output[] = TOPIC "output";
-static int once;
-static int check_json;
-
-// Optional test. Start CppApp first, then run CApp --check-json.
-// 선택 시험입니다. CppApp을 먼저 실행하고 CApp --check-json을 실행하세요.
+// One short query before the cycle. A missing CppApp does not prevent startup.
+// 제어 루프에 들어가기 전에 한 번만 조회합니다. CppApp이 없어도 시작합니다.
 static void check_cpp_app(rl2_mqtt_client *client)
 {
     // Wait here, before the cycle starts. Never wait in a message callback.
     // 제어 루프에 들어가기 전에만 기다립니다. 수신 콜백 안에서는 기다리지 마세요.
     int bytes = 0;
-    const char *reply = rl2_mqtt_request_json(client, "cppApp/check", "{\"id\":7}", NULL, 2000, 1, 0, &bytes);
-    if (!reply) {
-        rl2_log(RL2_LOG_WARNING, 104, "No reply. Is CppApp connected?");
-        return;
-    }
+    const char *reply = rl2_mqtt_request_json(client, "cppApp/check", "{\"id\":7}", NULL, 500, 1, 0, &bytes);
+    if (!reply) return;
     // The DLL owns the reply. Read it before the next request on this thread.
     // DLL이 응답을 보관합니다. 이 스레드의 다음 요청 전에 읽고 직접 해제하지 마세요.
     printf("cppApp/check -> ");
     fwrite(reply, 1, bytes, stdout);
     putchar('\n');
-    // Pretty-print a copy for diagnostics. Keep the original bytes for the protocol.
-    // 보기 좋게 들여쓴 복사본을 출력합니다. 통신 원문은 바뀌지 않습니다.
-    char view[256];
-    if (rl2_mqtt_json_dump(reply, bytes, view, sizeof(view))) puts(view);
+}
+
+// Reply in the callback while the ticket is valid.
+// ticket이 유효한 요청 콜백 안에서 회신합니다.
+static void on_request(const char *topic, const void *data, int bytes, const char *reply, void *ticket, void *context)
+{
+    (void)data;
+    (void)bytes;
+    if (!strcmp(topic, "cApp/request"))
+        rl2_mqtt_reply_json(context, reply, "{\"ready\":true}", ticket, 1, 0);
 }
 
 // JSON booleans and UTF-8 text use ordinary MQTT outside the numeric loop.
@@ -71,7 +68,7 @@ static int start(void *context)
 {
     rl2_mqtt_client *client = context;
     rl2_log(RL2_LOG_INFORMATION, 101, "Starting C sampled module");
-    const char *topics[] = { TOPIC "enabled", TOPIC "recipe", "cppApp/ready" };
+    const char *topics[] = { TOPIC "enabled", TOPIC "recipe", "cppApp/ready", "cApp/request" };
     if (!rl2_mqtt_connect_with_topics(client, topics, (int)_countof(topics))) return 0;
     if (!wait_until_connected(client)) return 0;
 
@@ -82,31 +79,20 @@ static int start(void *context)
     if (!rl2_mqtt_json_encode(RL2_JSON_OBJECT(ready, ready_fields), json, sizeof(json)) ||
         !rl2_mqtt_publish_json(client, "cApp/ready", json, 1, 0))
         rl2_log(RL2_LOG_WARNING, 103, "Cannot publish cApp/ready");
-    if (check_json) check_cpp_app(client);
-
-    // Only --once injects a test value. Normal operation uses the broker's input topic.
-    // --once 시험에서만 입력값을 직접 보냅니다. 평소에는 외부에서 입력을 발행하세요.
-    if (once) {
-        // Allow our own publication only for this loopback test.
-        // 이 시험에 한해 자기 발행 메시지도 받도록 구독합니다.
-        if (!rl2_mqtt_subscribe(client, input, 1, 0)) return 0;
-        if (!rl2_mqtt_publish(client, input, "12.5", 4, 1, 0)) return 0;
-    }
+    check_cpp_app(client);
     InterlockedExchange(&running, 1);
     return 1;
 }
 
-static int run_cycle(rl2_mqtt_client *client, const rl2_module_sampled_config *samples)
+static void run_cycle(rl2_mqtt_client *client, const rl2_module_sampled_config *samples)
 {
     // Run one control cycle per active iteration, then yield with Sleep(1).
     // 실행 중에는 반복마다 제어를 한 번 처리하고 Sleep(1)로 대기합니다.
     double window_start = elapsed_ms();
     int cycles = 0;
-    double timeout = window_start + 10000;
     for (;;) {
         if (WaitForSingleObject(host_thread, 0) != WAIT_TIMEOUT) break;
         double now = elapsed_ms();
-        if (once && now > timeout) break;
         if (!module_running()) {
             // Exclude startup and reset time from the next measurement.
             // 시작 대기와 리셋 시간은 다음 측정에서 제외합니다.
@@ -118,26 +104,24 @@ static int run_cycle(rl2_mqtt_client *client, const rl2_module_sampled_config *s
             for (int i = 0; module_running() && i < samples->read_topic_count; ++i) {
                 double value;
                 if (!rl2_mqtt_try_read(client, samples->read_topics[i], 250, &value)) continue;
-                // Scale measurements. A batch count must be a whole number from 0 to 100.
-                // 측정값은 두 배로 환산합니다. 생산 수량은 0~100 사이 정수만 받습니다.
+                // input and input2 are radii in mm along X and Y. A radius of 75 mm gives a diameter of 150 mm.
+                // input과 input2는 X·Y 방향의 반지름(mm)입니다. 반지름이 75 mm이면 지름은 150 mm입니다.
+                // count is the number inspected so far. After 37 wafers, 63 of the 100 remain.
+                // count는 검사를 마친 웨이퍼 수입니다. 100장 중 37장을 검사했다면 63장이 남습니다.
                 double result = value * 2;
                 if (!strcmp(samples->read_topics[i], TOPIC "count")) {
                     if (value < 0 || value > 100 || value != (int)value) continue;
                     int produced = (int)value;
                     result = 100 - produced;
                 }
-                int stored = rl2_mqtt_publish_double(client, samples->write_topics[i], result, 0, 0);
-                if (once) {
-                    printf("%s = %.1f mm/s\n", input, value);
-                    return stored && value == 12.5;
-                }
+                rl2_mqtt_publish_double(client, samples->write_topics[i], result, 0, 0);
             }
 
             // Count control cycles even without input. The worker publishes the local Hz sample.
             // 입력이 없어도 제어 주기마다 한 번만 셉니다. Hz 값은 작업자가 발행합니다.
             ++cycles;
             double duration_ms = now - window_start;
-            if (!once && duration_ms >= 1000) {
+            if (duration_ms >= 1000) {
                 double hz = cycles * 1000.0 / duration_ms;
                 rl2_mqtt_publish_double(client, TOPIC "cycleHz", hz, 0, 0);
                 window_start = now;
@@ -146,51 +130,30 @@ static int run_cycle(rl2_mqtt_client *client, const rl2_module_sampled_config *s
         }
         Sleep(1);
     }
-    return !once;
 }
 
-int main(int argc, char **argv)
+int main(void)
 {
-    char test_topic[96];
     rl2_config config = {0};
     // Launcher uses the registered ID for MQTT and logs. This is the standalone ID.
     // 런처에서 실행하면 등록한 ID가 MQTT와 로그에 적용됩니다. 이 값은 직접 실행할 때 씁니다.
     config.client_id = "CApp";
     config.is_auto_reconnect = 1;
     // config.is_use_shared_memory = 1;
-    // These arguments belong to CApp in both standalone and Launcher runs.
-    // 직접 실행해도 런처로 실행해도 CApp에 지정한 인자만 읽습니다.
-    for (int i = 1; i < argc; ++i) {
-        if (!strcmp(argv[i], "--once")) once = 1;
-        else if (!strcmp(argv[i], "--check-json")) check_json = 1;
-        else {
-            char *end;
-            long port = strtol(argv[i], &end, 10);
-            if (*end || port < 1 || port > 65535) return 2;
-            config.port_no = (int)port;
-        }
-    }
-    if (once) {
-        snprintf(test_topic, sizeof test_topic, "equipment/demo/%s/speed", config.client_id);
-        input = test_topic;
-    }
-
-    // Register both topics before starting. Keep the client alive until the host exits.
-    // 입출력 토픽을 먼저 등록합니다. 호스트 종료 후 클라이언트를 해제합니다.
-    const char *inputs[] = { input, TOPIC "input2", TOPIC "count" };
-    const char *outputs[] = { output, TOPIC "output2", TOPIC "remaining", TOPIC "cycleHz" };
+    const char *inputs[] = { TOPIC "input", TOPIC "input2", TOPIC "count" };
+    const char *outputs[] = { TOPIC "output", TOPIC "output2", TOPIC "remaining", TOPIC "cycleHz" };
     // Pair each input with the output at the same index. cycleHz is output only.
     // 입력마다 같은 인덱스의 출력을 사용합니다. cycleHz는 출력 전용입니다.
     rl2_module_sampled_config samples = {0};
     // List only ordinary publishes here. An unknown output cannot trigger network I/O.
     // 루프 밖에서 직접 발행할 토픽만 지정합니다. 출력 이름을 잘못 써도 네트워크로 전송되지 않습니다.
-    const char *direct[] = { TOPIC "mode", TOPIC "activeRecipe", "cApp/ready", input };
+    const char *direct[] = { TOPIC "mode", TOPIC "activeRecipe", "cApp/ready" };
     samples.direct_publish_topics = direct;
-    samples.direct_publish_topic_count = (int)_countof(direct) - (once ? 0 : 1);
+    samples.direct_publish_topic_count = (int)_countof(direct);
     samples.read_topics = inputs;
-    samples.read_topic_count = once ? 1 : (int)_countof(inputs);
+    samples.read_topic_count = (int)_countof(inputs);
     samples.write_topics = outputs;
-    samples.write_topic_count = once ? 1 : (int)_countof(outputs);
+    samples.write_topic_count = (int)_countof(outputs);
     // Only the MQTT worker uses this interval. It sends the latest value per topic.
     // MQTT 작업자만 이 간격으로 토픽별 최신값을 전송합니다. 제어 주기와는 별개입니다.
     samples.publish_interval_ms = 10;
@@ -202,17 +165,17 @@ int main(int argc, char **argv)
     rl2_mqtt_client *client = rl2_module_sampled_create(&config, &samples);
     if (!client) return 1;
 
+    rl2_mqtt_callbacks callbacks = { NULL, NULL, on_message, on_request, client, NULL };
     rl2_module module = {0};
     module.context = client;
     module.on_starting = start;
     module.on_stopping = stop;
     module.is_connected = connected;
-    rl2_module_info info = { "default", {0}, "Scale measurements and report remaining pieces.", config.client_id };
+    rl2_module_info info = { "default", {0}, "Wafer inspection: calculate two diameters from measured radii and track wafers left in a 100-wafer batch.", config.client_id };
     int result = 1;
-    if (rl2_mqtt_set_callbacks(client, NULL, on_message, client) && start_console_host(&module, &info)) {
-        int ok = run_cycle(client, &samples);
+    if (rl2_mqtt_set_handlers(client, &callbacks) && start_console_host(&module, &info)) {
+        run_cycle(client, &samples);
         result = finish_console_host();
-        if (!ok) result = 1;
     }
     rl2_mqtt_destroy(client);
     return result;

@@ -11,6 +11,5 @@
   <ItemGroup>
     <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <Compile Include="..\Shared\DemoLogEntry.cs" Link="DemoLogEntry.cs" />
   </ItemGroup>
 </Project>

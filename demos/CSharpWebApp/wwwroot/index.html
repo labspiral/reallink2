@@ -28,33 +28,41 @@
         <form id="watch">
           <label for="filter">MQTT filters (one per line)</label>
           <div class="actions">
-            <textarea id="filter" rows="2" required maxlength="8192">equipment/#</textarea>
+            <textarea id="filter" rows="3" required maxlength="8192">motion/x/state
+motion/x/position
+motion/x/result</textarea>
             <button>Subscribe</button>
           </div>
         </form>
         <ul id="filters"></ul>
 
-        <h2>Publish</h2>
+        <h2>Publish a simulated move</h2>
+        <p>Run CSharpServiceApp. Subscribe first, then send one move with a new ID. Wait for the matching result.</p>
         <form id="publish">
           <label for="topic">Topic</label>
-          <input id="topic" required maxlength="1024" value="equipment/web/status">
+          <input id="topic" required maxlength="1024" value="motion/x/cmd">
           <label for="payload">JSON payload</label>
-          <textarea id="payload" rows="4" required>{"running": true, "source": "browser"}</textarea>
+          <textarea id="payload" rows="4" required></textarea>
           <label class="choice"><input type="checkbox" id="retain"> Retain message</label>
           <div class="actions">
-            <button type="submit">Write value</button>
-            <button type="button" id="read" class="secondary">Read value</button>
+            <button type="submit">Publish</button>
+          </div>
+          <output id="sentCommand" role="status"></output>
+          <label for="readTopic">Read the latest value from</label>
+          <div class="actions">
+            <input id="readTopic" maxlength="1024" value="motion/x/result">
+            <button type="button" id="read" class="secondary">Read</button>
           </div>
         </form>
       </section>
       <section aria-labelledby="rpc-title latest-title">
-        <h2 id="rpc-title">Request and reply</h2>
-        <p>Start CSharpConsoleApp on this broker or enter another request topic.</p>
+        <h2 id="rpc-title">Advanced · Request and reply</h2>
+        <p>Ask CSharpServiceApp for its status. This short reply is independent of the move result.</p>
         <form id="rpc">
           <label for="requestTopic">Request topic</label>
-          <input id="requestTopic" required maxlength="1024" value="consoleApp/request">
+          <input id="requestTopic" required maxlength="1024" value="serviceApp/request">
           <label for="requestBody">JSON request</label>
-          <textarea id="requestBody" rows="2" required>{"from":"CSharpWebApp"}</textarea>
+          <textarea id="requestBody" rows="2" required>{"operation":"GetStatus"}</textarea>
           <button type="submit" disabled>Send request</button>
         </form>
         <pre id="reply" role="status">No reply yet.</pre>

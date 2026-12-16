@@ -40,7 +40,7 @@ flowchart LR
 
 | モジュール | トピック | 動作例 |
 | --- | --- | --- |
-| モーション制御 | `motion/X/position` | X 軸の現在位置を mm 単位で送信します。 |
+| モーション制御 | `motion/x/position` | X 軸の現在位置を mm 単位で送信します。 |
 | レーザー制御 | `laser/process/result` | ジョブ `L01` の加工時間が 125 ms だったことを通知します。 |
 | 画像検査 | `vision/inspection/result` | 画像 `F01` の判定 `PASS` と欠陥数 0 を送信します。 |
 | ゲートウェイ | `state/count` | PLC の `D101` から生産枚数 112 枚を読み取って送信します。 |
@@ -128,15 +128,13 @@ QoS は接続ごとの配信を定めます。
 
 0 は最大 1 回、1 は最低 1 回（重複あり）、2 は正確に 1 回です。
 
-動作完了はアプリの応答で確認します。
+移動の完了は `motion/x/result` で確認します。
 
 Retain は新規購読者のためにトピックごとの最後の保持値を残します。
 
 状態に使い、単発の指令には使いません。
 
 [MQTT](https://mqtt.org/) · [MQTT 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html)
-
-<a id="start"></a>
 
 ## 必要な機能を選ぶ
 
@@ -164,52 +162,15 @@ Retain は新規購読者のためにトピックごとの最後の保持値を�
 
 [ブローカーのライセンス契約全文](LICENSE.jaJP.md)
 
+<a id="start"></a>
+
 ## クイックスタート
 
-`127.0.0.1:1883` でテスト用 MQTT 5 ブローカーを起動します。
+ブローカーとシミュレーター `CSharpServiceApp` を起動します。`WinFormsApp`、`WpfApp`、`VbApp` のいずれかで **Connect → Subscribe** を押し、目標位置を `100` のまま **Publish** を押します。**Read** で最後に受信した値を表示します。**Auto read** を有効にすると 100 ミリ秒ごとに更新します。
 
-.NET 8 以降のコンソールから NuGet またはプロジェクト `SpiralLab.RealLink2` を参照し、次のコードを `Program.cs` に置きます。
+`motion/x/cmd` → `motion/x/state` (`Moving`) → `motion/x/position` (25 → 60 → 100) → `motion/x/state` (`Ready`) → `motion/x/result` (`Completed`)
 
-保持値のないトピックと一意のクライアント ID を使います。
-
-[RealLink2 ブローカー](BROKER.jaJP.md) · NuGet `SpiralLab.RealLink2` → `using SpiralLab.RealLink2;`
-
-この例では `RealLinkMqttConfig` で直接接続します。`RealLinkFactory.Create(config)` に渡す設定で機能を選びます。
-
-```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        var config = new RealLinkMqttConfig { ClientId = "axis-hmi", IsAutoReconnect = true };
-        using var client = RealLinkFactory.Create(config);
-        const string topic = "equipment/axis/0/speed";
-        var received = new TaskCompletionSource<TopicValue>(TaskCreationOptions.RunContinuationsAsynchronously);
-        client.OnMessageReceivedAsync += e =>
-        {
-            if (e.ApplicationMessage.Topic == topic && client.TryRead(topic, out var value))
-                received.TrySetResult(value);
-            return Task.CompletedTask;
-        };
-
-        await client.ConnectAsync();
-        await client.SubscribeAsync(new[] { "equipment/axis/+/speed", "equipment/vision/#" });
-        await client.PublishAsync(topic, 12.5);
-        var sample = await received.Task.WaitAsync(TimeSpan.FromSeconds(3));
-        Console.WriteLine($"{sample.ReceivedAt:u}  {sample.ReadJson<double>()}");
-    }
-}
-```
-
-`PublishAsync` の完了時点では未受信の場合があります。
-
-`TryRead` はローカルキャッシュを参照し、未受信なら `false` を返します。
-
-古い値が読めるため（ダーティリード）、`ReceivedAt` または有効期限を確認します。
+[モーションデモを試す](DEMOS.jaJP.md#motion-demo) · [ConnectAsync → SubscribeAsync → PublishAsync → TryRead](API.jaJP.md#motion-topics)
 
 [複数トピックの管理](API.jaJP.md#topics) · [.NET / Native C API](API.jaJP.md) · [ペイロードサイズ](API.jaJP.md#payload-size) · [Sampled](API.jaJP.md#sampled-loop)
 
@@ -232,7 +193,9 @@ sequenceDiagram
     B->>B: TryRead("equipment/axis/0/speed") → 12.5
 ```
 
-### 要求と応答
+### 応用 · 1 回の問い合わせで 1 件の応答を受け取る
+
+`CSharpWebApp` から `serviceApp/request` に `GetStatus` を送ると、`CSharpServiceApp` が現在の状態を 1 回返します。
 
 ```mermaid
 sequenceDiagram
@@ -241,9 +204,9 @@ sequenceDiagram
     participant B as 応答側
     B->>M: 要求トピックを購読
     A->>M: 必要に応じて応答トピックを購読
-    A->>M: RequestAsync / Request
+    A->>M: RequestAsync
     M->>B: 要求・応答トピック・相関データ
-    B->>M: ReplyAsync / Reply
+    B->>M: ReplyAsync
     M-->>A: 同じ相関データで応答
 ```
 

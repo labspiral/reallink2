@@ -30,12 +30,12 @@ Lea un valor del equipo y muéstrelo en pantalla. La pasarela traduce los datos 
 2. Configure el bróker MQTT y los campos `Plc`, `PlcPort`, `Interval` en [melsec.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/melsec.json).
 3. Use el puerto SLMP 3E binario del PLC (por ejemplo, 5000). D admite Int16, UInt16, Int32, UInt32, Int64, UInt64, Float y Double en orden little-endian. M utiliza Bit. Cada solicitud lee hasta 480 puntos consecutivos. Un error como `SlmpC051` asigna null solo al bloque afectado. La lectura de los demás bloques continúa. Si se pierde la conexión, la pasarela vuelve a conectarse.
 
-Compruebe primero la carpeta del proyecto. Conecte el equipo de prueba con `--run` y deténgalo con Ctrl+C.
+Comprueba los archivos con `--check`. El segundo comando conecta el equipo de prueba. Usa Launcher para iniciar y detener los módulos registrados.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Melsec"
 dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project"
 ```
 
 ## Temas MQTT

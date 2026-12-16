@@ -11,36 +11,61 @@
 class TForm1 : public TForm
 {
 __published:
+    TLabel *lblTitle;
+    TLabel *lblConnection;
     TButton *btnConnect;
+    TButton *btnSubscribe;
     TButton *btnDisconnect;
+    TButton *btnRequest;
+    TGroupBox *commandPanel;
+    TLabel *lblCommand;
+    TLabel *lblMoveTo;
+    TEdit *editTarget;
     TButton *btnPublish;
-    TButton *btnReadValue;
-    TButton *btnPublishResponse;
-    TMemo *Memo1;
+    TLabel *lblCommandId;
+    TEdit *editCommandId;
+    TGroupBox *valuesPanel;
+    TCheckBox *autoRead;
+    TButton *btnRead;
+    TLabel *lblState;
+    TEdit *editState;
+    TLabel *lblPosition;
+    TEdit *editPosition;
+    TLabel *lblResult;
+    TMemo *memoResult;
+    TLabel *lblHint;
+    TTimer *displayTimer;
     void __fastcall btnConnectClick(TObject *Sender);
+    void __fastcall btnSubscribeClick(TObject *Sender);
+    void __fastcall btnRequestClick(TObject *Sender);
     void __fastcall btnDisconnectClick(TObject *Sender);
     void __fastcall btnPublishClick(TObject *Sender);
-    void __fastcall btnReadValueClick(TObject *Sender);
-    void __fastcall btnPublishResponseClick(TObject *Sender);
+    void __fastcall btnReadClick(TObject *Sender);
+    void __fastcall displayTimerTimer(TObject *Sender);
 
 private:
+    struct Latest
+    {
+        char state[64];
+        char result[512];
+        bool hasPosition;
+    };
+
     HMODULE dll;
-    TTimer *timer;
-    TThread *request;
-    bool connectionRequested;
+    rl2_mqtt_client *client;
+    bool connecting;
+    bool subscribed;
+    bool waitingForResult;
     CRITICAL_SECTION gate;
-    TStringList *messages;
-    TStringList *pending;
-    UnicodeString latest;
-    bool hasValue;
-    void __fastcall RefreshMessages(TObject *Sender);
+    Latest latest;
+    static void __cdecl Received(const char *topic, const void *data, int bytes, void *context);
+    static void __cdecl Reply(const char*, const void*, int, const char*, void*, void*);
+    static void __cdecl Disconnected(void *context);
+    void UpdateButtons();
 
 public:
     __fastcall TForm1(TComponent *Owner);
     __fastcall ~TForm1();
-    rl2_mqtt_client *client;
-    void QueueMessage(const UnicodeString &text);
-    void Receive(const char *topic, const void *payload, int length);
 };
 
 extern PACKAGE TForm1 *Form1;

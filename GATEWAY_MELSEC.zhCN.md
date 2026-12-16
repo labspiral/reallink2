@@ -37,12 +37,12 @@ MELSEC → MelsecGatewayApp → MQTT
    - 收到 `SlmpC051` 等错误码时，仅将该块的值设为 null，其他块继续采集。
    - 连接中断后自动重连。
 
-先检查项目目录。仅在配置好测试设备后使用 `--run`，按 Ctrl+C 停止。
+先用 `--check` 检查文件。第二条命令会连接测试设备。已注册的模块可在启动器中启动和停止。
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Melsec"
 dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project"
 ```
 
 ## MQTT 主题

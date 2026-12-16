@@ -5,18 +5,8 @@
 #include <process.h>
 #include "reallink2_c.h"
 
-// Signal the host on Ctrl+C. Leave MQTT cleanup to the module's stop callback.
-// Ctrl+C에서는 종료 신호만 보냅니다. MQTT 연결은 모듈의 중지 콜백에서 정리합니다.
-static HANDLE stop_event;
-
-static BOOL WINAPI signal_stop(DWORD reason)
-{
-    if (reason != CTRL_C_EVENT && reason != CTRL_BREAK_EVENT) return FALSE;
-    return SetEvent(stop_event);
-}
-
-// One host per console. Only the main thread runs the equipment loop.
-// 콘솔마다 호스트 하나를 사용합니다. 제어 루프는 메인 스레드에서만 실행합니다.
+// The host waits for Launcher commands. Only the main thread runs the sample loop.
+// 호스트는 런처 명령을 기다리고 메인 스레드에서만 제어 루프를 실행합니다.
 static HANDLE host_thread;
 static const rl2_module *hooks;
 static const rl2_module_info *identity;
@@ -27,7 +17,7 @@ static int timer_requested;
 static unsigned __stdcall run_host(void *unused)
 {
     (void)unused;
-    return rl2_module_host_run(hooks, identity, stop_event) ? 0 : 1;
+    return rl2_module_host_run(hooks, identity, NULL) ? 0 : 1;
 }
 
 static int start_console_host(const rl2_module *module, const rl2_module_info *info)
@@ -35,20 +25,10 @@ static int start_console_host(const rl2_module *module, const rl2_module_info *i
     hooks = module;
     identity = info;
     QueryPerformanceFrequency(&frequency);
-    stop_event = CreateEventW(NULL, TRUE, FALSE, NULL);
-    if (!stop_event) return 0;
-    if (SetConsoleCtrlHandler(signal_stop, TRUE)) {
-        host_thread = (HANDLE)_beginthreadex(NULL, 0, run_host, NULL, 0, NULL);
-        if (host_thread) {
-            // Request finer Sleep timing while the demo runs. Wake-up time still varies.
-            // 데모가 실행되는 동안 타이머 해상도를 높여도 실제 대기 시간은 달라질 수 있습니다.
-            timer_requested = timeBeginPeriod(1) == TIMERR_NOERROR;
-            return 1;
-        }
-        SetConsoleCtrlHandler(signal_stop, FALSE);
-    }
-    CloseHandle(stop_event);
-    return 0;
+    host_thread = (HANDLE)_beginthreadex(NULL, 0, run_host, NULL, 0, NULL);
+    if (!host_thread) return 0;
+    timer_requested = timeBeginPeriod(1) == TIMERR_NOERROR;
+    return 1;
 }
 
 // A monotonic clock avoids jumps when the system time changes.
@@ -90,11 +70,8 @@ static int finish_console_host(void)
 {
     DWORD code = 1;
     if (timer_requested) timeEndPeriod(1);
-    SetEvent(stop_event);
     WaitForSingleObject(host_thread, INFINITE);
     GetExitCodeThread(host_thread, &code);
-    SetConsoleCtrlHandler(signal_stop, FALSE);
     CloseHandle(host_thread);
-    CloseHandle(stop_event);
     return (int)code;
 }

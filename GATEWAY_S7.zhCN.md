@@ -76,12 +76,12 @@ S7,QW2,UInt16,equipment/eq01/state/s7/output,,,
 
 ## S7GatewayApp
 
-先检查项目目录。仅在配置好测试设备后使用 `--run`，按 Ctrl+C 停止。
+先用 `--check` 检查文件。第二条命令会连接测试设备。已注册的模块可在启动器中启动和停止。
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\S7"
 dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project"
 ```
 
 仅通过模拟设备验证。部署前请用测试 PLC 核对地址、类型和轮询负载。

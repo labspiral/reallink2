@@ -30,12 +30,12 @@ Lesen Sie einen Wert vom Gerät und zeigen Sie ihn an. Das Gateway übersetzt zw
 2. Konfigurieren Sie in [opcua.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/opcua.json) den MQTT-Broker und die Felder `OpcEndpoint`, `OpcSecurity`, `Interval`.
 3. Verwenden Sie Auto mit NodeId oder ExpandedNodeId. Bei wechselnden Namensraumindizes hilft `nsu=urn:plant;s=Chamber.Temperature`. Die URI wird beim Sitzungsstart aufgelöst. Das lokale Beispiel deaktiviert die Sicherheit für isolierte Tests. Neue Launcher-Projekte verlangen standardmäßig Signatur und Verschlüsselung. Prüfen Sie Zertifikate, bevor Sie ihnen im Projektordner `pki` vertrauen.
 
-Prüfen Sie zuerst den Projektordner. Verbinden Sie das Testgerät mit `--run` und beenden Sie den Vorgang mit Strg+C.
+Prüfen Sie die Dateien zuerst mit `--check`. Der zweite Befehl verbindet das Testgerät. Starten und stoppen Sie registrierte Module in Launcher.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\OpcUa"
 dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project"
 ```
 
 ## MQTT-Themen

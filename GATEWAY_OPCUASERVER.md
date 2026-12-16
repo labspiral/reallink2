@@ -36,7 +36,7 @@ Use a restricted network.
 
 ```powershell
 dotnet run -f net9.0 --project gateway/OpcUaServerGatewayApp -- --check
-dotnet run -f net9.0 --project gateway/OpcUaServerGatewayApp -- .\projects\RealLink1\gateways\OpcUaServer --run
+dotnet run -f net9.0 --project gateway/OpcUaServerGatewayApp -- .\projects\RealLink1\gateways\OpcUaServer
 ```
 
 ## OpcValue

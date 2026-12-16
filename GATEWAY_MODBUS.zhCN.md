@@ -37,12 +37,12 @@ Modbus TCP → ModbusGatewayApp → MQTT
    - HR16 和 HR16.0 共用一次读取，位 0 是最低有效位。
    - 请单独订阅 `equipment/eq01/alarm/vacuum` 以查看 HR16.15。
 
-先检查项目目录。仅在配置好测试设备后使用 `--run`，按 Ctrl+C 停止。
+先用 `--check` 检查文件。第二条命令会连接测试设备。已注册的模块可在启动器中启动和停止。
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Modbus"
 dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project"
 ```
 
 ## MQTT 主题

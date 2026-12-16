@@ -31,12 +31,12 @@ SVID は状態値、CEID はイベントの番号です。RPTID は一緒に送�
    - 双方の DeviceId を合わせます。
    - MQTT 試験前にホストから接続し、S1F13、S1F17 の順に送信します。
 
-プロジェクトを検査してから `--run` で試験装置に接続します。Ctrl+C で終了します。
+まず `--check` でファイルを確認します。次のコマンドは試験装置に接続します。登録済みのモジュールはランチャーで起動、停止します。
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\SecsGem"
 dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project"
 ```
 
 ## HSMS タイマーとモニター

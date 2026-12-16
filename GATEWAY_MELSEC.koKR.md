@@ -30,12 +30,12 @@ RealLink2 브로커를 시작합니다. 브로커가 앱 사이에서 메시지�
 2. [melsec.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/melsec.json)에서 MQTT 브로커 설정과 `Plc`, `PlcPort`, `Interval` 항목을 확인하세요.
 3. PLC의 바이너리 SLMP 3E 포트(예제 5000)를 지정하세요. D는 리틀 엔디언 Int16, UInt16, Int32, UInt32, Int64, UInt64, Float, Double을 지원하고 M은 Bit를 사용합니다. 연속 주소는 한 번에 최대 480점씩 읽습니다. `SlmpC051`과 같은 오류가 발생하면 해당 블록의 값만 null로 처리하고 다른 블록은 계속 수집합니다. 연결이 끊기면 재접속합니다.
 
-프로젝트 폴더를 먼저 검사하세요. `--run`으로 지정한 시험 장치에 연결하고 Ctrl+C로 종료합니다.
+`--check`로 파일을 먼저 검사하세요. 두 번째 명령은 시험 장치에 연결합니다. 런처에 등록한 모듈은 런처에서 시작하고 중지하세요.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Melsec"
 dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project"
 ```
 
 ## MQTT 토픽

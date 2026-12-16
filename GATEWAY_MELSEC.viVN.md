@@ -30,12 +30,12 @@ Khởi động broker RealLink2. Broker chuyển tin giữa các ứng dụng.
 2. Cấu hình broker MQTT và các trường `Plc`, `PlcPort`, `Interval` trong [melsec.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/melsec.json).
 3. Chọn cổng SLMP 3E nhị phân của PLC (ví dụ 5000). Thanh ghi D hỗ trợ Int16, UInt16, Int32, UInt32, Int64, UInt64, Float và Double theo thứ tự little-endian. M dùng Bit. Mỗi yêu cầu đọc tối đa 480 điểm liên tiếp. Với lỗi như `SlmpC051`, chỉ các giá trị trong khối lỗi thành null. Các khối khác vẫn được đọc. Gateway tự kết nối lại khi mất liên lạc.
 
-Kiểm tra thư mục dự án trước. Dùng `--run` để kết nối thiết bị thử nghiệm và Ctrl+C để dừng.
+Kiểm tra các tệp bằng `--check` trước. Lệnh thứ hai kết nối với thiết bị thử nghiệm. Dùng Launcher để chạy và dừng các mô-đun đã đăng ký.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Melsec"
 dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project"
 ```
 
 ## Chủ đề MQTT

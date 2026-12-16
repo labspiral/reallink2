@@ -38,7 +38,7 @@ MQTT → OpcValue → OPC UA · OpcCommand → MQTT
 
 ```powershell
 dotnet run -f net9.0 --project gateway/OpcUaServerGatewayApp -- --check
-dotnet run -f net9.0 --project gateway/OpcUaServerGatewayApp -- .\projects\RealLink1\gateways\OpcUaServer --run
+dotnet run -f net9.0 --project gateway/OpcUaServerGatewayApp -- .\projects\RealLink1\gateways\OpcUaServer
 ```
 
 ## OpcValue

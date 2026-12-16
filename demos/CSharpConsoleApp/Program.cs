@@ -30,7 +30,7 @@ namespace CSharpConsoleApp
         private static async Task Main()
         {
             // Sampled topics use local samples. The other topics carry ordinary MQTT messages.
-            // 주기 입력과 출력은 로컬 샘플을 쓰고 나머지 토픽은 일반 MQTT 메시지를 주고받습니다.
+            // Sampled 입력과 출력은 로컬 샘플을 쓰고 나머지 토픽은 일반 MQTT 메시지를 주고받습니다.
             var config = new RealLinkSampledModuleConfig(Inputs, Outputs,
                 // Only the MQTT worker uses this interval.
                 // MQTT 작업자만 이 간격을 사용합니다.
@@ -40,38 +40,34 @@ namespace CSharpConsoleApp
                 // Use this ID when standalone. Launcher supplies the registered ID for MQTT and logs.
                 // 직접 실행할 때 쓰는 ID입니다. 런처에서 실행하면 MQTT와 로그에 등록한 ID가 적용됩니다.
                 ClientId = "CSharpConsoleApp",
-                Description = "Scale measurements and report remaining pieces.",
+                Description = "Wafer inspection: calculate two diameters from measured radii and track wafers left in a 100-wafer batch.",
                 IsAutoReconnect = true,
                 IsUseSharedMemory = false,
                 SubscribeTopics = new[] { "a/test", "b/test", "consoleApp/request", Topic + "enabled", Topic + "recipe" }
             };
 
-            // The host starts the module, handles Launcher commands and stops it on Ctrl+C.
-            // 호스트가 모듈을 시작하고 런처 명령을 처리합니다. 직접 실행할 때는 Ctrl+C로 종료하세요.
-            using (var stop = new CancellationTokenSource())
+            // Main runs the loop while the host handles Launcher commands asynchronously.
+            // 런처 명령은 호스트에서 비동기로 처리하고 Main에서 제어 루프를 실행합니다.
             using (var module = RealLinkFactory.Create(config))
             {
                 // One module includes MQTT. Use the same instance for the host and every cycle.
                 // MQTT를 포함한 모듈 하나를 호스트와 제어 루프에서 함께 사용합니다.
                 RegisterHandlers(module);
-                Console.CancelKeyPress += (sender, args) => { args.Cancel = true; stop.Cancel(); };
-                Console.WriteLine("CSharpConsoleApp - Ctrl+C to stop");
-                Task host = ModuleHost.RunAsync(module, cancellationToken: stop.Token);
+                Task host = ModuleHost.RunAsync(module);
                 bool timerRequested = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && timeBeginPeriod(1) == 0;
                 try
                 {
-                    await RunCycleAsync(module, host, stop.Token);
+                    await RunCycleAsync(module, host);
+                    await host;
                 }
                 finally
                 {
                     if (timerRequested) timeEndPeriod(1);
-                    stop.Cancel();
-                    await host;
                 }
             }
         }
 
-        private static async Task RunCycleAsync(IRealLinkModule module, Task host, CancellationToken token)
+        private static async Task RunCycleAsync(IRealLinkModule module, Task host)
         {
             var clock = Stopwatch.StartNew();
             long windowStart = 0;
@@ -79,9 +75,8 @@ namespace CSharpConsoleApp
             var maxAge = TimeSpan.FromMilliseconds(250);
             // Run one control cycle per active iteration, then yield with Thread.Sleep(1).
             // 실행 중에는 반복마다 제어를 한 번 처리하고 Thread.Sleep(1)로 대기합니다.
-            while (true)
+            while (!host.IsCompleted)
             {
-                if (host.IsCompleted || token.IsCancellationRequested) break;
                 long now = clock.ElapsedMilliseconds;
                 if (!IsActive(module))
                 {
@@ -97,6 +92,10 @@ namespace CSharpConsoleApp
                         double value;
                         if (!module.TryRead(Inputs[i], maxAge, out value)) continue;
                         if (Math.Abs(value) > double.MaxValue / 2) continue;
+                        // input and input2 are radii in mm along X and Y. A radius of 75 mm gives a diameter of 150 mm.
+                        // input과 input2는 X·Y 방향의 반지름(mm)입니다. 반지름이 75 mm이면 지름은 150 mm입니다.
+                        // count is the number inspected so far. After 37 wafers, 63 of the 100 remain.
+                        // count는 검사를 마친 웨이퍼 수입니다. 100장 중 37장을 검사했다면 63장이 남습니다.
                         double result = value * 2;
                         // Accept whole counts only. Never round an invalid count.
                         // 생산 수량은 정수만 받습니다. 소수는 반올림하지 않고 건너뜁니다.

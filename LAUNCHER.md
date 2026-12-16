@@ -502,18 +502,12 @@ using SpiralLab.RealLink2;
 
 internal static class Program
 {
-    private static async Task Main(string[] args)
+    private static async Task Main()
     {
         // Use the same project and module ID in Launcher when starting directly.
         var config = new RealLinkModuleConfig { ClientId = "vision", IsAutoReconnect = true };
         using var module = new VisionModule(config);
-        using var stop = new CancellationTokenSource();
-        Console.CancelKeyPress += (sender, e) =>
-        {
-            e.Cancel = true;
-            stop.Cancel();
-        };
-        await ModuleHost.RunAsync(module, "RealLink1", stop.Token);
+        await ModuleHost.RunAsync(module, "RealLink1", CancellationToken.None);
     }
 }
 
@@ -539,7 +533,7 @@ TCP and shared memory can override automatic reconnect.
 
 Use one ID for the module name, MQTT connection and logs. Set `ClientId` in .NET or `client_id` in C for standalone use. If you register the program as `Camera` in Launcher, the broker and logs also show `Camera`. Choose a unique ID for each active connection.
 
-The SDK reads the settings for this process automatically and clears the temporary environment variable. You can use the same `Main` as when running directly. For example, if you enter `--check-json` for CApp, that is its only option. You do not need to set a system variable or add an SDK argument.
+The SDK reads Launcher settings automatically. The demos use the same Main when started directly. Stop the modules from Launcher.
 
 Start [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) with F5. With the broker running, check `equipment/console/sequence/cycleHz` for the measured loop rate.
 

@@ -4,57 +4,120 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="RealLink2 WPF Demo" Width="856" Height="589"
-        MinWidth="570" MinHeight="360" FontFamily="Segoe UI" FontSize="12">
-    <Grid Margin="12">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="136" />
-            <ColumnDefinition Width="12" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-
-        <StackPanel Grid.Column="0">
-            <StackPanel.Resources>
-                <Style TargetType="Button">
-                    <Setter Property="Height" Value="32" />
-                    <Setter Property="Margin" Value="0,0,0,6" />
-                </Style>
-            </StackPanel.Resources>
-            <Button Content="Connect" x:Name="btnConnect" Click="ConnectClicked" />
-            <Button Content="Disconnect" x:Name="btnDisconnect" Click="DisconnectClicked" />
-            <Button Content="Write value" x:Name="btnPublish" Click="PublishClicked" />
-            <Button Content="Read value" x:Name="btnReadValue" Click="ReadClicked" />
-            <Button Content="Request WinForms" x:Name="btnPublishResponse" Click="RequestClicked" />
-        </StackPanel>
-
-        <Grid Grid.Column="2">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="3*" MinHeight="100" />
-                <RowDefinition Height="5" />
-                <RowDefinition Height="2*" MinHeight="92" />
-            </Grid.RowDefinitions>
-            <DockPanel Grid.Row="0">
-                <Label DockPanel.Dock="Top" Content="Message log" Height="24" Padding="0"
-                       VerticalContentAlignment="Center" />
-                <ListBox x:Name="listBox1" SelectionChanged="ShowSelectedMessage"
-                         AutomationProperties.Name="Message log"
-                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
-                    <d:ListBox.Items>
-                        <ListBoxItem Content="10:15:42.103  [Received]  a/test  42" />
-                        <ListBoxItem Content="10:15:41.812  [Status]  Connected" />
-                    </d:ListBox.Items>
-                </ListBox>
-            </DockPanel>
-            <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                          ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" AutomationProperties.Name="Resize log and details" />
-            <DockPanel Grid.Row="2">
-                <Label DockPanel.Dock="Top" Content="Selected message" Height="24" Padding="0"
-                       VerticalContentAlignment="Center" />
-                <TextBox x:Name="payloadText" Text="Select a log entry to inspect its message." IsReadOnly="True"
-                         AutomationProperties.Name="Selected message" TextWrapping="Wrap"
-                         FontFamily="Consolas" FontSize="13.33" VerticalScrollBarVisibility="Auto" />
-            </DockPanel>
+        Title="RealLink2 WPF Demo" Width="720" Height="514"
+        MinWidth="712" MinHeight="510" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="13.33" Background="#F1F5F9" Foreground="#183648">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Width" Value="112"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Margin" Value="10,0,0,0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="#DCE9F0"/>
+            <Setter Property="Foreground" Value="#183648"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="Topic" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="Foreground" Value="#244866"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="MinHeight" Value="26"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="BorderBrush" Value="#9CB3C0"/>
+            <Setter Property="Background" Value="#F1F5F9"/>
+            <Setter Property="Foreground" Value="#244866"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="IsTabStop" Value="False"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="20,8,20,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="68"/>
+            <RowDefinition Height="122"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="*" MinHeight="210"/>
+            <RowDefinition Height="40"/>
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="btnConnect" Content="Connect" Click="ConnectClicked"/>
+                <Button x:Name="btnSubscribe" Content="Subscribe" Click="SubscribeClicked"/>
+                <Button x:Name="btnRequest" Content="Request" Click="RequestClicked"/>
+                <Button x:Name="btnDisconnect" Content="Disconnect" Click="DisconnectClicked"/>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock FontSize="20" FontWeight="SemiBold" Text="X-axis motion"/>
+                <TextBlock x:Name="lblStatus" Text="Disconnected" Foreground="#526B7D"/>
+            </StackPanel>
+        </DockPanel>
+        <Grid Grid.Row="1" Background="White">
+            <Grid Margin="18,10,18,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="54"/>
+                    <RowDefinition Height="16"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" x:Name="btnPublish" Content="Publish" Width="126"
+                            Background="#126457" Foreground="White" Click="PublishClicked"/>
+                    <TextBox DockPanel.Dock="Right" x:Name="txtTarget" AutomationProperties.Name="txtTarget"
+                             VerticalAlignment="Center" Width="132" Margin="20,0,12,0" Background="White"
+                             IsReadOnly="False" IsTabStop="True" Text="100"/>
+                    <TextBlock DockPanel.Dock="Right" Foreground="#526B7D" Text="Move to"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Heading}" Text="Command" Margin="0,0,0,6"/>
+                        <TextBlock Style="{StaticResource Topic}" Text="motion/x/cmd"/>
+                    </StackPanel>
+                </DockPanel>
+                <DockPanel Grid.Row="2">
+                    <TextBlock Width="169" Text="Command ID" Foreground="#526B7D"/>
+                    <TextBox x:Name="txtCommandId" AutomationProperties.Name="txtCommandId"/>
+                </DockPanel>
+            </Grid>
         </Grid>
+        <Grid Grid.Row="3" Background="White">
+            <Grid Margin="18,14,18,18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="34"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="36"/>
+                    <RowDefinition Height="36"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" x:Name="btnRead" Content="Read" Width="126" Click="ReadClicked"/>
+                    <CheckBox DockPanel.Dock="Right" x:Name="chkAutoRead" Content="Auto read" IsChecked="True"
+                              VerticalAlignment="Center" Width="120" Foreground="#183648"/>
+                    <TextBlock Style="{StaticResource Heading}" Text="Latest values" Width="169"/>
+                    <TextBlock x:Name="lblMatch" Text="No result" Foreground="#126457" FontWeight="SemiBold"/>
+                </DockPanel>
+                <DockPanel Grid.Row="2" VerticalAlignment="Top">
+                    <TextBlock Width="169" Style="{StaticResource Topic}" Text="motion/x/state"/>
+                    <TextBox x:Name="txtState" AutomationProperties.Name="txtState" d:Text="Ready"/>
+                </DockPanel>
+                <DockPanel Grid.Row="3" VerticalAlignment="Top">
+                    <TextBlock Width="169" Style="{StaticResource Topic}" Text="motion/x/position"/>
+                    <TextBox x:Name="txtPosition" AutomationProperties.Name="txtPosition" d:Text="100"/>
+                </DockPanel>
+                <DockPanel Grid.Row="4">
+                    <TextBlock Width="169" Style="{StaticResource Topic}" Text="motion/x/result"
+                               VerticalAlignment="Top" Margin="0,5,0,0"/>
+                    <TextBox x:Name="txtResult" AutomationProperties.Name="txtResult" TextWrapping="Wrap"
+                             VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
+                </DockPanel>
+            </Grid>
+        </Grid>
+        <TextBlock x:Name="lblHint" Grid.Row="4" TextWrapping="Wrap" Foreground="#526B7D"
+                   Text="Start CSharpServiceApp, then connect and subscribe."/>
     </Grid>
 </Window>

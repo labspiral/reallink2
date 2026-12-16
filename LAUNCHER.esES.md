@@ -508,18 +508,12 @@ using SpiralLab.RealLink2;
 
 internal static class Program
 {
-    private static async Task Main(string[] args)
+    private static async Task Main()
     {
         // Para el inicio directo, registra el mismo proyecto e ID de módulo en el lanzador.
         var config = new RealLinkModuleConfig { ClientId = "vision", IsAutoReconnect = true };
         using var module = new VisionModule(config);
-        using var stop = new CancellationTokenSource();
-        Console.CancelKeyPress += (sender, e) =>
-        {
-            e.Cancel = true;
-            stop.Cancel();
-        };
-        await ModuleHost.RunAsync(module, "RealLink1", stop.Token);
+        await ModuleHost.RunAsync(module, "RealLink1", CancellationToken.None);
     }
 }
 
@@ -545,7 +539,7 @@ TCP y la memoria compartida permiten elegir la reconexión automática.
 
 El nombre del módulo, el cliente MQTT y los registros comparten un ID. Para la ejecución directa, configura `ClientId` en .NET o `client_id` en C. Si registras el programa como `Camera` y lo inicias desde Launcher, el bróker y los registros también mostrarán `Camera`. Cada conexión simultánea necesita un ID único.
 
-El SDK lee la configuración de inicio del proceso y elimina la variable de entorno temporal. Usa el mismo `Main` que en la ejecución directa. Si indicas solo `--check-json` para CApp, recibirá esa única opción. No tienes que configurar variables de sistema ni añadir argumentos del SDK.
+El SDK lee los ajustes de Launcher automáticamente. El inicio directo usa el mismo Main. Detén los módulos desde Launcher.
 
 Inicia el broker y ejecuta [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) con F5. Consulta las iteraciones reales por segundo en `equipment/console/sequence/cycleHz`.
 

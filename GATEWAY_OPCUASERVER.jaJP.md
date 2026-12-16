@@ -40,7 +40,7 @@ OPC UA で `Chamber.Temperature` を読むと `25.3` が表示されます。
 
 ```powershell
 dotnet run -f net9.0 --project gateway/OpcUaServerGatewayApp -- --check
-dotnet run -f net9.0 --project gateway/OpcUaServerGatewayApp -- .\projects\RealLink1\gateways\OpcUaServer --run
+dotnet run -f net9.0 --project gateway/OpcUaServerGatewayApp -- .\projects\RealLink1\gateways\OpcUaServer
 ```
 
 ## OpcValue

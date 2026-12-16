@@ -21,10 +21,6 @@ internal static class GatewayDemo
         }
         // One module per device instance. Both F5 and Launcher use the same lifecycle.
         // 장치 인스턴스마다 모듈 하나를 만듭니다. F5와 런처 실행 모두 같은 수명 주기를 따릅니다.
-        using (var stop = new CancellationTokenSource())
-        {
-            Console.CancelKeyPress += (sender, e) => { e.Cancel = true; stop.Cancel(); };
-            await GatewayHost.RunModuleAsync(folder, kind, Console.WriteLine, stop.Token, behavior);
-        }
+        await GatewayHost.RunModuleAsync(folder, kind, Console.WriteLine, CancellationToken.None, behavior);
     }
 }

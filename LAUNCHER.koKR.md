@@ -484,18 +484,12 @@ using SpiralLab.RealLink2;
 
 internal static class Program
 {
-    private static async Task Main(string[] args)
+    private static async Task Main()
     {
         // 직접 실행할 때는 런처에 같은 프로젝트와 모듈 ID를 등록하세요.
         var config = new RealLinkModuleConfig { ClientId = "vision", IsAutoReconnect = true };
         using var module = new VisionModule(config);
-        using var stop = new CancellationTokenSource();
-        Console.CancelKeyPress += (sender, e) =>
-        {
-            e.Cancel = true;
-            stop.Cancel();
-        };
-        await ModuleHost.RunAsync(module, "RealLink1", stop.Token);
+        await ModuleHost.RunAsync(module, "RealLink1", CancellationToken.None);
     }
 }
 
@@ -521,7 +515,7 @@ TCP와 공유메모리는 자동 재연결 여부도 지정할 수 있습니다.
 
 모듈 이름, MQTT 클라이언트 ID, 로그에 같은 ID를 씁니다. 직접 실행할 때 쓸 ID는 .NET의 `ClientId` 또는 C의 `client_id`에 한 번만 지정하세요. 런처에 `Camera`로 등록하고 실행하면 브로커와 로그에도 `Camera`로 표시됩니다. 동시에 연결할 프로그램마다 서로 다른 ID를 쓰세요.
 
-SDK가 해당 프로세스의 시작 설정을 읽고 임시 환경 변수를 지웁니다. 직접 실행할 때와 같은 `Main`을 쓰세요. 예를 들어 CApp에 `--check-json`만 지정하면 이 옵션 하나만 받습니다. 시스템 환경 변수를 설정하거나 SDK 인자를 따로 붙일 필요가 없습니다.
+SDK가 런처 설정을 자동으로 읽습니다. 직접 실행할 때도 같은 Main을 씁니다. 런처에서 시작한 모듈은 중지 버튼으로 종료하세요.
 
 브로커를 켜고 [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)을 F5로 시작하세요. `equipment/console/sequence/cycleHz`에서 실측한 초당 반복 횟수를 확인할 수 있습니다.
 

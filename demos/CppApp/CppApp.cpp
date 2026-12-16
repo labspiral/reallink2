@@ -15,8 +15,6 @@ static const rl2_json_field ready_fields[] = {
 };
 
 #define TOPIC "equipment/cppApp/sequence/"
-static const char input[] = TOPIC "input";
-static const char output[] = TOPIC "output";
 
 // JSON booleans and UTF-8 text use ordinary MQTT outside the numeric loop.
 // JSON 불리언과 UTF-8 문자열은 숫자 제어 루프 밖에서 일반 MQTT로 처리합니다.
@@ -104,8 +102,10 @@ static void run_cycle(rl2_mqtt_client *client, const rl2_module_sampled_config *
             for (int i = 0; module_running() && i < samples->read_topic_count; ++i) {
                 double value;
                 if (!rl2_mqtt_try_read(client, samples->read_topics[i], 250, &value)) continue;
-                // Scale measurements. A batch count must be a whole number from 0 to 100.
-                // 측정값은 두 배로 환산합니다. 생산 수량은 0~100 사이 정수만 받습니다.
+                // input and input2 are radii in mm along X and Y. A radius of 75 mm gives a diameter of 150 mm.
+                // input과 input2는 X·Y 방향의 반지름(mm)입니다. 반지름이 75 mm이면 지름은 150 mm입니다.
+                // count is the number inspected so far. After 37 wafers, 63 of the 100 remain.
+                // count는 검사를 마친 웨이퍼 수입니다. 100장 중 37장을 검사했다면 63장이 남습니다.
                 double result = value * 2;
                 if (!strcmp(samples->read_topics[i], TOPIC "count")) {
                     if (value < 0 || value > 100 || value != (int)value) continue;
@@ -132,16 +132,16 @@ static void run_cycle(rl2_mqtt_client *client, const rl2_module_sampled_config *
 
 int main()
 {
-    // Select the periodic module at creation. Both C and C++ use reallink2_c.h.
-    // 생성할 때 주기 모듈을 선택합니다. C와 C++ 모두 reallink2_c.h를 사용합니다.
+    // Select Sampled at creation. Both C and C++ use reallink2_c.h.
+    // 생성할 때 Sampled를 선택합니다. C와 C++ 모두 reallink2_c.h를 사용합니다.
     rl2_config config = {};
     // Launcher uses the registered ID for MQTT and logs. This is the standalone ID.
     // 런처에서 실행하면 등록한 ID가 MQTT와 로그에 적용됩니다. 이 값은 직접 실행할 때 씁니다.
     config.client_id = "CppApp";
     config.is_auto_reconnect = 1;
     // config.is_use_shared_memory = 1;
-    const char* inputs[] = { input, TOPIC "input2", TOPIC "count" };
-    const char* outputs[] = { output, TOPIC "output2", TOPIC "remaining", TOPIC "cycleHz" };
+    const char* inputs[] = { TOPIC "input", TOPIC "input2", TOPIC "count" };
+    const char* outputs[] = { TOPIC "output", TOPIC "output2", TOPIC "remaining", TOPIC "cycleHz" };
     // Pair each input with the output at the same index. cycleHz is output only.
     // 입력마다 같은 인덱스의 출력을 사용합니다. cycleHz는 출력 전용입니다.
     rl2_module_sampled_config samples = {};
@@ -171,7 +171,7 @@ int main()
     module.on_starting = start;
     module.on_stopping = stop;
     module.is_connected = connected;
-    rl2_module_info info = { "default", {0}, "Scale measurements and report remaining pieces.", config.client_id };
+    rl2_module_info info = { "default", {0}, "Wafer inspection: calculate two diameters from measured radii and track wafers left in a 100-wafer batch.", config.client_id };
     int result = 1;
     if (rl2_mqtt_set_handlers(client, &callbacks) && start_console_host(&module, &info)) {
         run_cycle(client, &samples);

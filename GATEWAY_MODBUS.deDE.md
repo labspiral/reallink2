@@ -30,12 +30,12 @@ Lesen Sie einen Wert vom Gerät und zeigen Sie ihn an. Das Gateway übersetzt zw
 2. Konfigurieren Sie in [modbus.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/modbus.json) den MQTT-Broker und die Felder `Modbus`, `ModbusPort`, `UnitId`, `Interval`.
 3. Adressen beginnen bei 0. Standardwerte sind Port 502 und UnitId 1. C und DI verwenden FC01 und FC02 für bis zu 2.000 Bits, HR und IR verwenden FC03 und FC04 für bis zu 125 Wörter. HR16 und HR16.0 stammen aus derselben Abfrage. Bit 0 ist das niederwertigste Bit. Abonnieren Sie für HR16.15 zusätzlich `equipment/eq01/alarm/vacuum`.
 
-Prüfen Sie zuerst den Projektordner. Verbinden Sie das Testgerät mit `--run` und beenden Sie den Vorgang mit Strg+C.
+Prüfen Sie die Dateien zuerst mit `--check`. Der zweite Befehl verbindet das Testgerät. Starten und stoppen Sie registrierte Module in Launcher.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Modbus"
 dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project"
 ```
 
 ## MQTT-Themen

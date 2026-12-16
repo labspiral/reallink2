@@ -3,7 +3,7 @@ function element(id) {
 }
 
 let latest = [];
-let selected = "";
+let selected = "motion/x/result";
 let filterStamp = "";
 let topicStamp = "";
 let pending = false;
@@ -23,17 +23,20 @@ async function request(path, method = "GET", body) {
 }
 
 async function action(path, method, body) {
-  if (pending) return;
+  if (pending) return false;
   pending = true;
   element("error").hidden = true;
+  element("disconnect").disabled = true;
   try {
     if (path) await request(path, method, body);
-    await refresh();
+    await refresh().catch(showUnavailable);
+    return true;
   } catch (error) {
     element("error").textContent = error.message;
     element("error").hidden = false;
   } finally {
     pending = false;
+    element("disconnect").disabled = false;
   }
 }
 
@@ -89,7 +92,7 @@ function renderTopics() {
 function renderValue(value) {
   element("selection").textContent = selected || "Payload";
   if (!value) {
-    element("value").textContent = selected ? "No cached value for this topic." : "Select a topic or use Read value to inspect its payload.";
+    element("value").textContent = selected ? "No cached value for this topic." : "Select a topic or use Read to inspect its payload.";
     return;
   }
   let payload = value.text;
@@ -134,23 +137,45 @@ element("watch").onsubmit = function (event) {
   const filters = element("filter").value.split(/\r?\n/).filter(line => line.length > 0);
   action("/api/watch", "POST", { filters: filters });
 };
-element("publish").onsubmit = function (event) {
+// Reloading the page must not reuse the previous command ID.
+// 페이지를 새로 열어도 이전 명령 ID를 재사용하지 않습니다.
+function newId() {
+  return "web-" + (window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now());
+}
+
+element("payload").value = JSON.stringify({ id: newId(), command: "Move", position: 100 });
+element("publish").onsubmit = async function (event) {
   event.preventDefault();
   try {
+    const topic = element("topic").value;
     const payload = JSON.parse(element("payload").value);
-    action("/api/publish", "POST", {
-      topic: element("topic").value,
+    if (pending) return;
+    const sent = await action("/api/publish", "POST", {
+      topic: topic,
       payload: payload,
       retain: element("retain").checked
     });
+    // Prepare a distinct ID for the next move without changing the sent command.
+    // 방금 보낸 명령은 그대로 두고 다음 명령의 ID만 새로 준비합니다.
+    if (sent && topic === "motion/x/cmd" && payload && payload.id) {
+      element("sentCommand").textContent = "Last published ID · " + payload.id;
+      if (element("topic").value === topic) {
+        let next;
+        try { next = JSON.parse(element("payload").value); } catch { return; }
+        if (next && next.id === payload.id) {
+          next.id = newId();
+          element("payload").value = JSON.stringify(next);
+        }
+      }
+    }
   } catch (error) {
     element("error").textContent = error.message;
     element("error").hidden = false;
   }
 };
 element("read").onclick = function () {
-  const topic = element("topic");
-  if (!topic.reportValidity()) return;
+  const topic = element("readTopic");
+  if (!topic.value || !topic.reportValidity()) return;
   if (pending) return;
   selected = topic.value;
   action();

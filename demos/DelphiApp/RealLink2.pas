@@ -21,9 +21,13 @@ type
     Description, ClientId: PAnsiChar;
   end;
   TModuleAction = function(Action: Integer; Context: Pointer): Integer; cdecl;
-  TConnected = procedure(Context: Pointer); cdecl;
-  TMessageReceived = procedure(Topic: PAnsiChar; Data: Pointer; Bytes: Integer;
-    Context: Pointer); cdecl;
+  TRequest = procedure(Topic: PAnsiChar; Data: Pointer; Bytes: Integer;
+    Reply: PAnsiChar; Ticket, Context: Pointer); cdecl;
+  THandlers = record
+    Connected, Disconnected, MessageReceived: Pointer;
+    Request: TRequest;
+    Context, MessageWithRetain: Pointer;
+  end;
 
   TRealLinkModuleConfig = record
     ClientId, IpAddress: PAnsiChar;
@@ -43,14 +47,18 @@ function rl2_mqtt_disconnect(Client: Pointer): Integer; cdecl; external ClientDl
 function rl2_mqtt_is_connected(Client: Pointer): Integer; cdecl; external ClientDll;
 function rl2_log(Level, EventId: Integer; Text: PAnsiChar): Integer; cdecl; external ClientDll;
 function rl2_module_create(Config: Pointer): Pointer; cdecl; external ClientDll;
-function rl2_mqtt_set_callbacks(Client: Pointer; Connected: TConnected;
-  MessageReceived: TMessageReceived; Context: Pointer): Integer;
-  cdecl; external ClientDll;
+function rl2_mqtt_set_handlers(Client, Handlers: Pointer): Integer; cdecl; external ClientDll;
 function rl2_mqtt_connect(Client: Pointer): Integer; cdecl; external ClientDll;
 function rl2_mqtt_subscribe(Client: Pointer; Filter: PAnsiChar; Qos, NoLocal: Integer): Integer;
   cdecl; external ClientDll;
-function rl2_mqtt_publish(Client: Pointer; Topic: PAnsiChar; Data: Pointer;
-  Bytes, Qos, Retain: Integer): Integer; cdecl; external ClientDll;
+function rl2_mqtt_publish_json(Client: Pointer; Topic, Json: PAnsiChar;
+  Qos, Retain: Integer): Integer; cdecl; external ClientDll;
+function rl2_mqtt_try_read(Client: Pointer; Topic: PAnsiChar; MaxAgeMs: Integer;
+  out Value: Double): Integer; cdecl; external ClientDll;
+function rl2_mqtt_request_json(Client: Pointer; Topic, Json, Reply: PAnsiChar;
+  TimeoutMs, Qos, Retain: Integer; out Bytes: Integer): PAnsiChar; cdecl; external ClientDll;
+function rl2_mqtt_reply_json(Client: Pointer; Reply, Json: PAnsiChar;
+  Ticket: Pointer; Qos, Retain: Integer): Integer; cdecl; external ClientDll;
 procedure rl2_mqtt_destroy(Client: Pointer); cdecl; external ClientDll;
 
 implementation

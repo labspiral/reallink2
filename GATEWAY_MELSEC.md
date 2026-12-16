@@ -30,12 +30,12 @@ Read one number from a device and show it on a screen. A gateway translates betw
 2. Configure the MQTT broker and `Plc`, `PlcPort`, `Interval` in [melsec.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/melsec.json).
 3. Use the PLC's binary SLMP 3E port (example 5000). D words support little-endian Int16, UInt16, Int32, UInt32, Int64, UInt64, Float and Double. M uses Bit. One request reads up to 480 adjacent points. A code such as `SlmpC051` sets values in that block to null. Other blocks continue. The gateway reconnects on transport loss.
 
-Check the project folder first. Use `--run` only with a test endpoint you have configured. Stop with Ctrl+C.
+Check the files with `--check` first. The second command connects to the test device. For registered modules, use Launcher to start and stop them.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Melsec"
 dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project"
 ```
 
 ## MQTT topics

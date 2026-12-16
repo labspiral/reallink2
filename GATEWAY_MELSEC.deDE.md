@@ -30,12 +30,12 @@ Lesen Sie einen Wert vom Gerät und zeigen Sie ihn an. Das Gateway übersetzt zw
 2. Konfigurieren Sie in [melsec.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/melsec.json) den MQTT-Broker und die Felder `Plc`, `PlcPort`, `Interval`.
 3. Verwenden Sie den Port der SPS für binäres SLMP 3E (Beispiel 5000). D unterstützt Int16, UInt16, Int32, UInt32, Int64, UInt64, Float und Double in Little-Endian-Reihenfolge. M verwendet Bit. Eine Anfrage liest bis zu 480 aufeinanderfolgende Punkte. Bei Fehlern wie `SlmpC051` liefert nur der betroffene Block null. Die übrigen Blöcke werden weiter gelesen. Bei Verbindungsabbruch stellt das Gateway die Verbindung wieder her.
 
-Prüfen Sie zuerst den Projektordner. Verbinden Sie das Testgerät mit `--run` und beenden Sie den Vorgang mit Strg+C.
+Prüfen Sie die Dateien zuerst mit `--check`. Der zweite Befehl verbindet das Testgerät. Starten und stoppen Sie registrierte Module in Launcher.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Melsec"
 dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project"
 ```
 
 ## MQTT-Themen

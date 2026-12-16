@@ -1,4 +1,4 @@
-﻿Imports System.Windows.Forms
+Imports System.Windows.Forms
 Imports Microsoft.Extensions.Logging
 Imports SpiralLab.RealLink2
 
@@ -13,8 +13,7 @@ Module Program
         Dim config As New RealLinkMqttConfig With {
             .ClientId = "VbApp",
             .IsAutoReconnect = True,
-            .IsUseSharedMemory = False,
-            .SubscribeTopics = New String() {"a/test", "vbApp/request"}
+            .IsUseSharedMemory = False
         }
         Using client As IMqtt = RealLinkFactory.Create(config)
             client.Logger.LogInformation("Opening VbApp")

@@ -35,12 +35,12 @@ RealLink2 ブローカーを起動します。ブローカーがアプリ間で�
    - HR16 と HR16.0 は同時に読み取り、ビット 0 が最下位です。
    - HR16.15 は `equipment/eq01/alarm/vacuum` を別途購読します。
 
-プロジェクトを検査してから `--run` で試験装置に接続します。Ctrl+C で終了します。
+まず `--check` でファイルを確認します。次のコマンドは試験装置に接続します。登録済みのモジュールはランチャーで起動、停止します。
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Modbus"
 dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project"
 ```
 
 ## MQTT トピック

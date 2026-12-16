@@ -41,7 +41,7 @@ All topics below start with `equipment/eq01/`.
 
 | Module | Topic | Example |
 | --- | --- | --- |
-| Motion control | `motion/X/position` | Publishes the current X position in mm. |
+| Motion control | `motion/x/position` | Publishes the current X position in mm. |
 | Laser control | `laser/process/result` | Reports that job `L01` took 125 ms. |
 | Vision inspection | `vision/inspection/result` | Reports `PASS` and zero defects for image `F01`. |
 | Gateway | `state/count` | Reads the count of 112 panels from PLC register `D101` and publishes it. |
@@ -131,10 +131,8 @@ The [MQTT 5 specification](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5
 
 - **QoS** controls delivery on each MQTT connection.
   - Level 0 means at most once, 1 means at least once (duplicates possible), and 2 means exactly once.
-  - To confirm that equipment finished a task, have the module reply with the result.
+  - Check the result on `motion/x/result` to confirm the move finished.
 - **Retain** lets the broker keep the last retained message per topic for new subscribers. Use it for state such as the active recipe. Leave it off for one-time commands such as `Start`.
-
-The quick start uses one client as both publisher and subscriber so you can try the full flow in one process.
 
 ## Which features do you need?
 
@@ -164,50 +162,11 @@ The `SpiralLab.RealLink2` and `SpiralLab.RealLink2.Gateway` SDKs are free for co
 
 ## Quick start
 
-1. Start [RealLink2 Broker](BROKER.md) or another MQTT 5 broker on `127.0.0.1:1883`.
-2. NuGet `SpiralLab.RealLink2` → `using SpiralLab.RealLink2;`
-3. Run this `Program.cs` on a test broker with an empty topic. The client subscribes, publishes `12.5` and prints the first value received. Give each running client a unique ID.
+Start the broker and the `CSharpServiceApp` simulator. In `WinFormsApp`, `WpfApp` or `VbApp`, choose **Connect → Subscribe**, leave the target at `100`, then choose **Publish**. **Read** shows the last values received. **Auto read** refreshes them every 100 ms.
 
-This example uses `RealLinkMqttConfig` to connect directly. Choose the configuration when calling `RealLinkFactory.Create(config)`.
+`motion/x/cmd` → `motion/x/state` (`Moving`) → `motion/x/position` (25 → 60 → 100) → `motion/x/state` (`Ready`) → `motion/x/result` (`Completed`)
 
-```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        var config = new RealLinkMqttConfig { ClientId = "axis-hmi", IsAutoReconnect = true };
-        using var client = RealLinkFactory.Create(config);
-        const string topic = "equipment/axis/0/speed";
-        var received = new TaskCompletionSource<TopicValue>(TaskCreationOptions.RunContinuationsAsynchronously);
-        client.OnMessageReceivedAsync += e =>
-        {
-            if (e.ApplicationMessage.Topic == topic && client.TryRead(topic, out var value))
-                received.TrySetResult(value);
-            return Task.CompletedTask;
-        };
-
-        await client.ConnectAsync();
-        await client.SubscribeAsync(new[] { "equipment/axis/+/speed", "equipment/vision/#" });
-        await client.PublishAsync(topic, 12.5);
-        var sample = await received.Task.WaitAsync(TimeSpan.FromSeconds(3));
-        Console.WriteLine($"{sample.ReceivedAt:u}  {sample.ReadJson<double>()}");
-    }
-}
-```
-
-**Why wait for delivery?** `PublishAsync` can finish before a subscriber receives the value.
-
-`TryRead` checks only this client's cache.
-
-It returns `false` if no sample is available.
-
-A successful read may still be stale (a *dirty read*).
-
-Check `ReceivedAt` or set an age limit.
+[Try the motion demo](DEMOS.md#motion-demo) · [ConnectAsync → SubscribeAsync → PublishAsync → TryRead](API.md#motion-topics)
 
 [Working with many topics](API.md#topics) · [.NET / Native C API](API.md) · [Payload size](API.md#payload-size) · [Sampled](API.md#sampled-loop)
 
@@ -228,9 +187,9 @@ sequenceDiagram
     B->>B: TryRead("equipment/axis/0/speed") → 12.5
 ```
 
-### Request and reply
+### Advanced · Ask a short question
 
-Use a request when the receiving application must confirm a result. The requester matches each reply using the response topic and correlation data.
+Use `CSharpWebApp` to ask `CSharpServiceApp` for `GetStatus` on `serviceApp/request`. This is a single question with one reply.
 
 ```mermaid
 sequenceDiagram
@@ -239,9 +198,9 @@ sequenceDiagram
     participant B as Responder
     B->>M: Subscribe to request topic
     A->>M: Subscribe to reply topic if needed
-    A->>M: RequestAsync / Request
+    A->>M: RequestAsync
     M->>B: Request + response topic + correlation data
-    B->>M: ReplyAsync / Reply
+    B->>M: ReplyAsync
     M-->>A: Reply with matching correlation data
 ```
 

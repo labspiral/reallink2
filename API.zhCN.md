@@ -4,6 +4,96 @@
 
 [README](README.zhCN.md) · [Broker](BROKER.zhCN.md) · [Launcher](LAUNCHER.zhCN.md) · [Demos](DEMOS.zhCN.md)
 
+<a id="motion-topics"></a>
+
+## 发送 X 轴移动命令并查看进度
+
+用不同的主题查看进度。如果只需查询一次状态，请用[请求与答复](#request-example)。
+
+启动代理和模拟设备 `CSharpServiceApp`。在 `WinFormsApp`、`WpfApp` 或 `VbApp` 中依次单击 **Connect → Subscribe**，保持目标位置为 `100`，再单击 **Publish**。**Read** 显示最后收到的值。开启 **Auto read** 后每 100 毫秒刷新一次。 [试用运动控制示例](DEMOS.zhCN.md#motion-demo)
+
+```text
+HMI                        MQTT Broker                  CSharpServiceApp
+ |---- motion/x/cmd ---------->|---- Move (id=abc, 100) ---->|
+ |<--- motion/x/state ---------|<--- "Moving" ---------------|
+ |<--- motion/x/position ------|<--- 25 ---------------------|
+ |<--- motion/x/position ------|<--- 60 ---------------------|
+ |<--- motion/x/position ------|<--- 100 --------------------|
+ |<--- motion/x/state ---------|<--- "Ready" ----------------|
+ |<--- motion/x/result --------|<--- Completed (id=abc) -----|
+```
+
+### ConnectAsync → SubscribeAsync → PublishAsync → TryRead
+
+窗口关闭前始终使用同一个 `IMqtt` 对象。连接并订阅一次后，每次单击按钮都发布一条新命令。
+
+```csharp
+using System;
+using MQTTnet.Protocol;
+using Newtonsoft.Json.Linq;
+using SpiralLab.RealLink2;
+```
+
+**Connect → Subscribe**
+
+先订阅状态、位置和结果这三个主题。每次移动都生成新的 `id`。发送命令时关闭 Retain，以免新订阅者再次收到旧命令。
+
+```csharp
+var config = new RealLinkMqttConfig { ClientId = "motion-hmi", IsAutoReconnect = true };
+IMqtt client = RealLinkFactory.Create(config);
+await client.ConnectAsync();
+await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
+```
+
+**Publish**
+
+```csharp
+string id = Guid.NewGuid().ToString("N");
+var move = new { id, command = "Move", position = 100 };
+// 仅清除本机缓存中的上一次结果。
+client.Topics.Forget("motion/x/result");
+await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+```
+
+QoS 1 发布成功表示代理已收到命令。缓存中可能仍有旧结果，请先核对新命令的 ID。
+
+**Read**
+
+单击按钮或界面定时器触发时，读取本地已收到的最新值。
+
+```csharp
+if (client.TryRead("motion/x/position", out TopicValue value))
+    txtPosition.Text = value.Text;
+```
+
+两次 `TryRead` 之间可能错过中间位置。要逐条处理收到的消息，请用 `OnMessageReceivedAsync`。在 C 和 C++ 中，用接收回调处理 JSON，用 `rl2_mqtt_try_read` 读取最新数值。
+
+### 检查结果中的 `id` 和 `status`
+
+```json
+{"id":"abc","status":"Completed","position":100}
+```
+
+图中将 ID 简写为 `abc`。**Matched** 表示结果的 ID 与上一条命令相同。还要检查 `status` 是否为 `Completed`，才能确认移动完成。
+
+```csharp
+if (client.TryRead("motion/x/result", out TopicValue result))
+{
+    var data = result.ReadJson<JObject>();
+    if ((string)data["id"] == id && (string)data["status"] == "Completed")
+        Console.WriteLine(data["position"]);
+}
+```
+
+**Disconnect**
+
+```csharp
+await client.DisconnectAsync();
+client.Dispose();
+```
+
+[IMqtt.TryRead](#try-read) · [Native C · JSON](#native-json)
+
 ## 发送一条检测结果
 
 A 工位的相机检查了一个零件。我们把合格结果显示在屏幕上。
@@ -113,9 +203,11 @@ internal class Program
 
 </details>
 
+<a id="native-json"></a>
+
 ### C / C++ · `reallink2_c.h`
 
-传入以零结尾的 UTF-8 字符串。DLL 检查 JSON，标明 `application/json`，发送时去掉末尾的零。返回 `0` 表示失败，`1` 表示已受理。对方的处理结果要看回复。
+传入以零结尾的 UTF-8 字符串。DLL 检查 JSON，标明 `application/json`，发送时去掉末尾的零。返回 `0` 表示失败，`1` 表示已受理。
 
 ```c
 const char *json = "{\"station\":\"A\",\"ok\":true}";
@@ -219,9 +311,30 @@ int main(void)
 
 使用 Sampled 时，将 `demo/result` 等 JSON 主题加入 `directPublishTopics` 或 `direct_publish_topics`，在循环外发布。`writeTopics` 和 `write_topics` 仅用于数值。
 
-## 需要对方回答吗？
+<a id="request-example"></a>
 
-通知结果时直接发布。想知道对方是否就绪时发送请求。先让回答的程序订阅 `cppApp/check`。
+## 进阶 · 发出一次查询并接收一个答复
+
+只需一个答复时，用 `RequestAsync`。在 `CSharpWebApp` 中向 `serviceApp/request` 发送 `{"operation":"GetStatus"}`，`CSharpServiceApp` 会返回当前状态。SDK 自动匹配请求和答复。
+
+下面的 `service` 和 `client` 是两个已连接的客户端。只运行一个应答程序。
+
+```csharp
+const string topic = "serviceApp/request";
+service.RequestReceivedAsync += e =>
+    service.ReplyAsync(e.ApplicationMessage, new { online = service.IsConnected });
+await service.SubscribeAsync(topic);
+```
+
+```csharp
+var reply = await client.RequestAsync("serviceApp/request",
+    new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
+Console.WriteLine(PayloadHelper.FromString(reply));
+```
+
+使用 `await` 等待答复时，界面仍可操作。.NET 的 `Request` 以及 C 的 `rl2_mqtt_request`、`rl2_mqtt_request_json` 会阻塞调用线程。不要在控制循环和接收回调中等待答复。超时表示未在期限内收到答复。命令可能已经执行，重发前请先检查结果。
+
+运行控制台示例时，先启动订阅 `cppApp/check` 的 `CppApp`。
 
 ### [CApp](demos/CApp/main.c) → [CppApp](demos/CppApp/CppApp.cpp)
 
@@ -248,28 +361,40 @@ var answer = await client.RequestAsync("cppApp/check", new { id = 7 }, TimeSpan.
 Console.WriteLine(PayloadHelper.FromString(answer));
 ```
 
-## 读到的是什么？
+<a id="try-read"></a>
 
-程序记住最后收到的数字。若 `12.5` 是两秒前收到的，而你只要 250 毫秒内的值，读取就会失败。只用读取成功的值。JSON 对象要从收到的消息中读取。
+## `IMqtt.TryRead` 会返回什么？
+
+三种 .NET 客户端都支持 `TryRead`。它直接读取本机内存中的值，无需向代理发出查询。
+
+**`RealLinkClient` 和 `RealLinkMqttClient`** · 用 `SubscribeAsync` 订阅新主题后，在收到首条发布消息或保留消息之前，读取会返回 `false`。假设 `motion/x/position` 依次收到 `25 → 60 → 100`，用完整主题名读取时会返回 `true`，`TopicValue.Text` 是 `"100"`。`ReceivedAt` 是本机的接收时间（UTC），`IsRetained` 表示收到的消息是否带有 Retain 标志。
 
 ```csharp
-if (client.TryRead("stage/in", TimeSpan.FromMilliseconds(250), out double speed))
-    Console.WriteLine(speed);
+if (client.TryRead("motion/x/position", out TopicValue value))
+    Console.WriteLine(value.Text + "  " + value.ReceivedAt + "  " + value.IsRetained);
+```
+
+断开连接或取消订阅后，旧值可能仍在。普通缓存最多保存 2,048 个主题。超过 16 KiB 的载荷不会更新缓存，所以可能读到上一个值。请求和答复都不进入此缓存。
+
+**`RealLinkSampledClient`** · 自动订阅 `readTopics` / `read_topics` 中的输入。这些输入只保存本次连接收到的有限数值，并跳过保留消息。收到有效样本前，两种读取方式均返回 `false`。其他主题使用普通缓存。 `TopicValue.Text` 是数字对应的文本，`IsRetained` 为 `false`。
+
+`maxAge` 限制接收后经过的时间。下面的例子只接受 250 毫秒内收到的单个有限 JSON 数字，且最多为 64 字节。值过期、JSON 字符串 `"100"` 或 JSON 对象都会返回 `false`。
+
+```csharp
+if (client.TryRead("motion/x/position", TimeSpan.FromMilliseconds(250), out double position))
+    Console.WriteLine(position);
 ```
 
 ```c
-double speed;
-if (rl2_mqtt_try_read(client, "stage/in", 250, &speed))
-    printf("%.1f\n", speed);
+double position;
+if (rl2_mqtt_try_read(client, "motion/x/position", 250, &position))
+    printf("%.1f\n", position);
 ```
-
-`TryRead` 读取本地最近收到的值，不向代理查询。订阅成功后还需收到保留消息或新发布的消息。请指定完整主题名和有效期。
 
 ## 用 Sampled 读写最新数值
 
 示例中工作线程每 10 ms 检查一次。期间写入 1、2、3 时仅发布 3。超过 150 ms 的未发送值会被丢弃。此设置不决定控制周期。
 
-- 连接时自动订阅 `readTopics` / `read_topics`，忽略保留消息和上次连接的数据。有效期从本地接收时开始计算。
 - `writeTopics` / `write_topics` 只保存每个主题最新的有限数值。`true` 或 `1` 表示本地保存成功。请关闭 Retain。中间值可能被跳过。断线、写入冲突或无效数据返回 `false` 或 `0`。
 - 将循环外直接发布的主题列入 `directPublishTopics` / `direct_publish_topics`。未注册的输出会被拒绝，不发送消息。请求和应答不受此列表限制。请分别处理取消和通信异常。
 
@@ -429,7 +554,7 @@ C 的普通数字缓存最多保存 4,096 个主题。名称总长最多 1,048,5
 
 [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr)
 
-[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/DemoClient.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
+[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/MFCApp.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
 
 <a id="topics"></a>
 
@@ -446,32 +571,6 @@ C 的普通数字缓存最多保存 4,096 个主题。名称总长最多 1,048,5
 | 列出缓存值 | `client.Topics.Snapshot(50, "equipment/axis/")` |
 | 取消订阅 | `await client.UnsubscribeAsync(new[] { "line/+/state", "vision/#" });` |
 | 清除缓存值 | `client.Topics.Forget(topic);` |
-
-### .NET / Native C API
-
-| 操作 | .NET · `IMqtt` | C / C++ |
-| --- | --- | --- |
-| 连接 / 断开 | `ConnectAsync()` · `DisconnectAsync()` | `rl2_mqtt_connect` · `rl2_mqtt_disconnect` |
-| 订阅 | `SubscribeAsync(filter)` · `UnsubscribeAsync(filter)` | `rl2_mqtt_subscribe` · `rl2_mqtt_unsubscribe` |
-| 发布 | `PublishAsync(topic, value)` | `rl2_mqtt_publish` |
-| 读取数值 | `TryRead(topic, age, out double value)` | `rl2_mqtt_try_read` |
-| 发布数值 | `await PublishAsync(topic, value)` | `rl2_mqtt_publish_double` |
-| 请求与回复 | `RequestAsync` / `Request` · `RequestReceivedAsync` → `ReplyAsync` | `rl2_mqtt_request` · `rl2_mqtt_reply` |
-| 发送 JSON | `PublishAsync` | `rl2_mqtt_publish_json` |
-| 用 JSON 请求 | `RequestAsync` | `rl2_mqtt_request_json` |
-| 用 JSON 回复 | `ReplyAsync` | `rl2_mqtt_reply_json` |
-
-对象会自动转成 JSON。已有 JSON 文本时用 `PayloadHelper.ParseJson(text)`。直接传字符串会按 `text/plain` 发送。语法有误时，发送前会抛出 `JsonException`。
-
-传入以零结尾的 UTF-8 字符串。
-
-DLL 检查 JSON，标明 `application/json`，发送时去掉末尾的零。
-
-返回 `0` 表示失败，`1` 表示已受理。
-
-对方的处理结果要看回复。
-
-使用 Sampled 时，将 `demo/result` 等 JSON 主题加入 `directPublishTopics` 或 `direct_publish_topics`，在循环外发布。`writeTopics` 和 `write_topics` 仅用于数值。
 
 <details>
 <summary>查看细节</summary>
@@ -513,37 +612,6 @@ client.OnMessageReceivedAsync += e =>
     return Task.CompletedTask;
 };
 ```
-
-<a id="request-example"></a>
-
-### RequestAsync / ReplyAsync
-
-```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        using var vision = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "vision-0" });
-        using var hmi = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "hmi-0" });
-        const string request = "equipment/vision/0/request";
-
-        vision.RequestReceivedAsync += e =>
-            vision.ReplyAsync(e.ApplicationMessage, new { ready = true });
-        await vision.ConnectAsync();
-        await vision.SubscribeAsync(request);
-        await hmi.ConnectAsync();
-
-        var reply = await hmi.RequestAsync(request, new { operation = "GetStatus" }, TimeSpan.FromSeconds(2));
-        Console.WriteLine(PayloadHelper.FromString(reply));
-    }
-}
-```
-
-省略回复主题时会自动生成。阻塞式 `Request` 只能在工作线程调用，请勿阻塞 UI 或接收回调。C++ 的 `rl2_mqtt_reply` 必须在回调返回前使用传入的主题和票据。
 
 <a id="sampled-loop"></a>
 

@@ -74,12 +74,12 @@ Ads,MAIN.Lot,Ascii8,equipment/eq01/state/ads/lot,,,
 
 ## AdsGatewayApp
 
-先检查项目目录。仅在配置好测试设备后使用 `--run`，按 Ctrl+C 停止。
+先用 `--check` 检查文件。第二条命令会连接测试设备。已注册的模块可在启动器中启动和停止。
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Ads"
 dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project"
 ```
 
 仅通过模拟设备验证。部署前请用测试 PLC 核对地址、类型和轮询负载。

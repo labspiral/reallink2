@@ -524,18 +524,12 @@ using SpiralLab.RealLink2;
 
 internal static class Program
 {
-    private static async Task Main(string[] args)
+    private static async Task Main()
     {
         // 単独で起動するときは、ランチャーに同じプロジェクトとモジュール ID を登録します。
         var config = new RealLinkModuleConfig { ClientId = "vision", IsAutoReconnect = true };
         using var module = new VisionModule(config);
-        using var stop = new CancellationTokenSource();
-        Console.CancelKeyPress += (sender, e) =>
-        {
-            e.Cancel = true;
-            stop.Cancel();
-        };
-        await ModuleHost.RunAsync(module, "RealLink1", stop.Token);
+        await ModuleHost.RunAsync(module, "RealLink1", CancellationToken.None);
     }
 }
 
@@ -561,7 +555,7 @@ TCP と共有メモリでは自動再接続も指定できます。
 
 モジュール名、MQTT クライアント、ログに同じ ID を使います。単独起動用に .NET の `ClientId` または C の `client_id` を設定します。ランチャーに `Camera` として登録して起動すると、ブローカーとログにも `Camera` と表示されます。同時に接続するプログラムには別々の ID を指定してください。
 
-SDK がこのプロセスの起動設定を読み取り、一時環境変数を削除します。直接起動と同じ `Main` を使えます。CApp に `--check-json` だけを指定すると、受け取るオプションはその一つだけです。システム環境変数の設定や SDK 用の引数は不要です。
+SDK はランチャーの設定を自動で読み取ります。直接起動時も同じ Main を使います。ランチャーからモジュールを停止します。
 
 ブローカーを起動し、F5 で [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) を実行します。`equipment/console/sequence/cycleHz` に実測した毎秒のループ回数が届きます。
 

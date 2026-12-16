@@ -71,12 +71,12 @@ Si falla la lectura, el valor es null y quality indica la causa. Al perder la co
 
 ## S7GatewayApp
 
-Compruebe primero la carpeta del proyecto. Conecte el equipo de prueba con `--run` y deténgalo con Ctrl+C.
+Comprueba los archivos con `--check`. El segundo comando conecta el equipo de prueba. Usa Launcher para iniciar y detener los módulos registrados.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\S7"
 dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project"
 ```
 
 Solo se ha probado con simuladores. Verifique direcciones, tipos y carga de sondeo en un PLC de prueba antes del despliegue.

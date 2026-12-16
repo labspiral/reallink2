@@ -30,12 +30,12 @@ Khởi động broker RealLink2. Broker chuyển tin giữa các ứng dụng.
 2. Cấu hình broker MQTT và các trường `Modbus`, `ModbusPort`, `UnitId`, `Interval` trong [modbus.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/modbus.json).
 3. Địa chỉ bắt đầu từ 0. Mặc định dùng cổng 502 và UnitId 1. C và DI dùng FC01 và FC02 để đọc tối đa 2.000 bit. HR và IR dùng FC03 và FC04 để đọc tối đa 125 từ. HR16 và HR16.0 được đọc cùng lúc. Bit 0 là bit thấp nhất. Đăng ký riêng `equipment/eq01/alarm/vacuum` để nhận HR16.15.
 
-Kiểm tra thư mục dự án trước. Dùng `--run` để kết nối thiết bị thử nghiệm và Ctrl+C để dừng.
+Kiểm tra các tệp bằng `--check` trước. Lệnh thứ hai kết nối với thiết bị thử nghiệm. Dùng Launcher để chạy và dừng các mô-đun đã đăng ký.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Modbus"
 dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project"
 ```
 
 ## Chủ đề MQTT

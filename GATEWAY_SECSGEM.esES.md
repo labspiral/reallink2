@@ -24,12 +24,12 @@ SVID identifica un valor de estado y CEID un evento. RPTID identifica el grupo d
 2. Configure el bróker MQTT y los campos `GemBind`, `GemPort`, `DeviceId`, `MaxAge` en [secsgem.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.json).
 3. El equipo HSMS-SS pasivo escucha en `GemBind:GemPort` (ejemplo `127.0.0.1:5001`). Use el mismo DeviceId en ambos extremos. Antes de probar MQTT, el host activo se conecta y envía S1F13 y después S1F17.
 
-Compruebe primero la carpeta del proyecto. Conecte el equipo de prueba con `--run` y deténgalo con Ctrl+C.
+Comprueba los archivos con `--check`. El segundo comando conecta el equipo de prueba. Usa Launcher para iniciar y detener los módulos registrados.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\SecsGem"
 dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project"
 ```
 
 ## Temporizadores y monitor HSMS

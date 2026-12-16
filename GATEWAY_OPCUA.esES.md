@@ -30,12 +30,12 @@ Lea un valor del equipo y muéstrelo en pantalla. La pasarela traduce los datos 
 2. Configure el bróker MQTT y los campos `OpcEndpoint`, `OpcSecurity`, `Interval` en [opcua.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/opcua.json).
 3. Use Auto con NodeId o ExpandedNodeId. Si los índices de espacio de nombres cambian, use `nsu=urn:plant;s=Chamber.Temperature`. El URI se resuelve al iniciar la sesión. El ejemplo local desactiva la seguridad para pruebas aisladas. Los proyectos nuevos de Launcher requieren firma y cifrado de forma predeterminada. Verifique los certificados antes de confiar en ellos en la carpeta `pki` del proyecto.
 
-Compruebe primero la carpeta del proyecto. Conecte el equipo de prueba con `--run` y deténgalo con Ctrl+C.
+Comprueba los archivos con `--check`. El segundo comando conecta el equipo de prueba. Usa Launcher para iniciar y detener los módulos registrados.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\OpcUa"
 dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project"
 ```
 
 ## Temas MQTT

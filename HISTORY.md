@@ -4,6 +4,10 @@
 
 [README](README.md)
 
+## v1.0.2
+
+- The desktop demos now use separate topics for motion commands, state, position and results.
+
 ## v1.0.1 (2026.12.15)
 
 - Fixed a crash when starting modules from Launcher while the broker is offline.

@@ -40,7 +40,7 @@ flowchart LR
 
 | 模块 | 主题 | 示例 |
 | --- | --- | --- |
-| 运动控制 | `motion/X/position` | 发布 X 轴的当前位置，单位为 mm。 |
+| 运动控制 | `motion/x/position` | 发布 X 轴的当前位置，单位为 mm。 |
 | 激光控制 | `laser/process/result` | 报告任务 `L01` 的加工用时为 125 ms。 |
 | 视觉检测 | `vision/inspection/result` | 发布图像 `F01` 的检测结果 `PASS` 和缺陷数 0。 |
 | 网关 | `state/count` | 从 PLC 的 `D101` 读取生产数量 112 片并发布。 |
@@ -130,15 +130,13 @@ QoS 0 最多一次，1 至少一次（可能重复），2 恰好一次。
 
 这是每条连接的传递语义。
 
-确认设备动作完成需由应用回复。
+请查看 `motion/x/result`，确认移动是否完成。
 
 Retain 为新订阅者保存每个主题的最后一条保留消息。
 
 用于状态，请勿用于一次性命令。
 
 [MQTT](https://mqtt.org/) · [MQTT 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html)
-
-<a id="start"></a>
 
 ## 需要哪些功能？
 
@@ -166,48 +164,15 @@ Retain 为新订阅者保存每个主题的最后一条保留消息。
 
 [代理服务器许可协议全文](LICENSE.zhCN.md)
 
+<a id="start"></a>
+
 ## 快速入门
 
-在 `127.0.0.1:1883` 启动 MQTT 5 测试代理。
+启动代理和模拟设备 `CSharpServiceApp`。在 `WinFormsApp`、`WpfApp` 或 `VbApp` 中依次单击 **Connect → Subscribe**，保持目标位置为 `100`，再单击 **Publish**。**Read** 显示最后收到的值。开启 **Auto read** 后每 100 毫秒刷新一次。
 
-在 .NET 8+ 控制台项目中引用 NuGet 包或项目 `SpiralLab.RealLink2`，将下列代码放入 `Program.cs`。
+`motion/x/cmd` → `motion/x/state` (`Moving`) → `motion/x/position` (25 → 60 → 100) → `motion/x/state` (`Ready`) → `motion/x/result` (`Completed`)
 
-请选择无保留值的主题，每个客户端使用唯一 ID。
-
-[RealLink2 代理服务器](BROKER.zhCN.md) · NuGet `SpiralLab.RealLink2` → `using SpiralLab.RealLink2;`
-
-本例使用 `RealLinkMqttConfig` 直接连接。传给 `RealLinkFactory.Create(config)` 的配置决定可用功能。
-
-```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        var config = new RealLinkMqttConfig { ClientId = "axis-hmi", IsAutoReconnect = true };
-        using var client = RealLinkFactory.Create(config);
-        const string topic = "equipment/axis/0/speed";
-        var received = new TaskCompletionSource<TopicValue>(TaskCreationOptions.RunContinuationsAsynchronously);
-        client.OnMessageReceivedAsync += e =>
-        {
-            if (e.ApplicationMessage.Topic == topic && client.TryRead(topic, out var value))
-                received.TrySetResult(value);
-            return Task.CompletedTask;
-        };
-
-        await client.ConnectAsync();
-        await client.SubscribeAsync(new[] { "equipment/axis/+/speed", "equipment/vision/#" });
-        await client.PublishAsync(topic, 12.5);
-        var sample = await received.Task.WaitAsync(TimeSpan.FromSeconds(3));
-        Console.WriteLine($"{sample.ReceivedAt:u}  {sample.ReadJson<double>()}");
-    }
-}
-```
-
-`PublishAsync` 完成时订阅者可能还未收到消息。`TryRead` 仅读取本地缓存，无数据时返回 `false`，有数据也可能过期（脏读）。请检查 `ReceivedAt` 或设置有效期。
+[试用运动控制示例](DEMOS.zhCN.md#motion-demo) · [ConnectAsync → SubscribeAsync → PublishAsync → TryRead](API.zhCN.md#motion-topics)
 
 [管理多个主题](API.zhCN.md#topics) · [.NET / Native C API](API.zhCN.md) · [载荷大小](API.zhCN.md#payload-size) · [Sampled](API.zhCN.md#sampled-loop)
 
@@ -230,7 +195,9 @@ sequenceDiagram
     B->>B: TryRead("equipment/axis/0/speed") → 12.5
 ```
 
-### 请求与回复
+### 进阶 · 发出一次查询并接收一个答复
+
+在 `CSharpWebApp` 中向 `serviceApp/request` 发送 `GetStatus`，`CSharpServiceApp` 会回复一次当前状态。
 
 ```mermaid
 sequenceDiagram
@@ -239,9 +206,9 @@ sequenceDiagram
     participant B as 响应方
     B->>M: 订阅请求主题
     A->>M: 按需订阅回复主题
-    A->>M: RequestAsync / Request
+    A->>M: RequestAsync
     M->>B: 请求、回复主题和关联数据
-    B->>M: ReplyAsync / Reply
+    B->>M: ReplyAsync
     M-->>A: 回传相同的关联数据
 ```
 

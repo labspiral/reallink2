@@ -438,11 +438,15 @@ RL2_API int __cdecl rl2_mqtt_subscribe(rl2_mqtt_client *client, const char *filt
 /// Read a finite JSON number (1–64 bytes) from the local cache by exact topic, within max_age_ms.
 /// Ordinary subscriptions cache up to 4096 numeric topics and 1 MiB of names. Connecting subscribes to read_topics.
 /// These inputs use only live samples from this connection. Failure returns 0 without changing *value.
+/// Subscribe to motion/x/position before publishing to motion/x/cmd. Poll the position from a UI timer.
+/// Read state and result text in the message callback. The latest number can skip intermediate updates.
 /// </para>
 /// <para>
 /// 모든 역할에서 정확한 토픽 이름으로 max_age_ms 이내의 로컬 숫자값을 읽습니다. 유한한 JSON 숫자(1~64바이트)를 사용하세요.
 /// 일반 구독은 숫자 토픽 4096개, 이름 합계 1 MiB까지 보관합니다. read_topics는 연결 시 자동 구독합니다.
-/// 주기 입력은 현재 연결의 실시간 샘플만 사용합니다. 읽기 실패 시 0을 반환하고 *value를 변경하지 않습니다.
+/// Sampled 입력은 현재 연결의 실시간 샘플만 사용합니다. 읽기 실패 시 0을 반환하고 *value를 변경하지 않습니다.
+/// motion/x/position을 먼저 구독하고 motion/x/cmd에 발행하세요. 화면 타이머에서 위치를 읽고 상태와 결과 텍스트는
+/// 수신 콜백에서 받습니다. 최신 숫자만 읽으면 중간값은 생략될 수 있습니다.
 /// </para>
 /// <example>
 /// <code language="text">
@@ -646,12 +650,14 @@ RL2_API int __cdecl rl2_mqtt_publish_json(rl2_mqtt_client *client, const char *t
 
 /// <summary>
 /// <para>
-/// Send a NUL-terminated UTF-8 JSON request and block until a reply or timeout. Use outside callbacks and control loops.
+/// For a short query, send NUL-terminated UTF-8 JSON. This blocks the calling thread. Keep it off UI threads, callbacks and control loops.
+/// Publish long jobs as commands and subscribe to their state and result topics. A timeout leaves execution uncertain.
 /// NULL for response_topic selects the automatic reply topic. Never free the reply.
 /// Returns NULL on invalid JSON, failure or timeout. The reply can be any format. Copy response_bytes bytes before the next request on this thread.
 /// </para>
 /// <para>
-/// 널로 끝나는 UTF-8 JSON 요청을 보내고 응답을 기다립니다. 콜백과 제어 루프 밖에서 호출하세요.
+/// 짧은 조회를 널로 끝나는 UTF-8 JSON으로 보냅니다. 호출 스레드를 차단하므로 화면 스레드, 콜백, 제어 루프 밖에서 호출하세요.
+/// 긴 작업은 명령을 발행하고 상태와 결과 토픽을 구독하세요. 시간 초과만으로 실행 여부를 판단할 수 없습니다.
 /// response_topic이 NULL이면 응답 토픽을 자동으로 정합니다. 받은 포인터를 직접 해제하지 마세요.
 /// JSON 오류, 통신 실패, 시간 초과 시 NULL입니다. 응답 형식은 상대가 정합니다. 같은 스레드에서 다음 요청 전까지 response_bytes만큼 복사하세요.
 /// </para>

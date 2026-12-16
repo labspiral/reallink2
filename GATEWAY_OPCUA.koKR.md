@@ -30,12 +30,12 @@ RealLink2 브로커를 시작합니다. 브로커가 앱 사이에서 메시지�
 2. [opcua.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/opcua.json)에서 MQTT 브로커 설정과 `OpcEndpoint`, `OpcSecurity`, `Interval` 항목을 확인하세요.
 3. NodeId 또는 ExpandedNodeId의 자료형은 Auto로 설정합니다. 네임스페이스 번호가 달라지면 `nsu=urn:plant;s=Chamber.Temperature`처럼 세션 시작 시 해석할 URI를 지정하세요. 로컬 예제는 격리 시험용으로 보안을 끕니다. Launcher의 새 프로젝트는 기본적으로 서명과 암호화를 요구합니다. 인증서를 확인한 뒤 프로젝트의 `pki` 폴더에 신뢰를 설정하세요.
 
-프로젝트 폴더를 먼저 검사하세요. `--run`으로 지정한 시험 장치에 연결하고 Ctrl+C로 종료합니다.
+`--check`로 파일을 먼저 검사하세요. 두 번째 명령은 시험 장치에 연결합니다. 런처에 등록한 모듈은 런처에서 시작하고 중지하세요.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\OpcUa"
 dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project"
 ```
 
 ## MQTT 토픽

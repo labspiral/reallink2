@@ -24,12 +24,12 @@ SVID benennt einen Statuswert, CEID ein Ereignis. RPTID bestimmt die mitgesendet
 2. Konfigurieren Sie in [secsgem.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.json) den MQTT-Broker und die Felder `GemBind`, `GemPort`, `DeviceId`, `MaxAge`.
 3. Das passive HSMS-SS-Gerät wartet an `GemBind:GemPort` (Beispiel `127.0.0.1:5001`). Verwenden Sie dieselbe DeviceId auf beiden Seiten. Vor dem MQTT-Test verbindet sich der aktive Host und sendet zuerst S1F13 und dann S1F17.
 
-Prüfen Sie zuerst den Projektordner. Verbinden Sie das Testgerät mit `--run` und beenden Sie den Vorgang mit Strg+C.
+Prüfen Sie die Dateien zuerst mit `--check`. Der zweite Befehl verbindet das Testgerät. Starten und stoppen Sie registrierte Module in Launcher.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\SecsGem"
 dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project"
 ```
 
 ## HSMS-Timer und Monitor

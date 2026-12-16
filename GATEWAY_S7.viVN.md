@@ -71,12 +71,12 @@ Khi đọc lỗi, giá trị là null và quality cho biết nguyên nhân. Khi 
 
 ## S7GatewayApp
 
-Kiểm tra thư mục dự án trước. Dùng `--run` để kết nối thiết bị thử nghiệm và Ctrl+C để dừng.
+Kiểm tra các tệp bằng `--check` trước. Lệnh thứ hai kết nối với thiết bị thử nghiệm. Dùng Launcher để chạy và dừng các mô-đun đã đăng ký.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\S7"
 dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project"
 ```
 
 Mới chỉ kiểm tra bằng mô phỏng. Hãy xác nhận địa chỉ, kiểu dữ liệu và tải truy vấn trên PLC thử nghiệm trước khi triển khai.

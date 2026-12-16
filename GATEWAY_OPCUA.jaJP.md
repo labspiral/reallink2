@@ -36,12 +36,12 @@ RealLink2 ブローカーを起動します。ブローカーがアプリ間で�
    - Launcher の新規プロジェクトでは署名と暗号化が既定です。
    - 証明書を確認し、プロジェクトの `pki` で信頼を設定します。
 
-プロジェクトを検査してから `--run` で試験装置に接続します。Ctrl+C で終了します。
+まず `--check` でファイルを確認します。次のコマンドは試験装置に接続します。登録済みのモジュールはランチャーで起動、停止します。
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\OpcUa"
 dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/OpcUaGatewayApp -- "$project"
 ```
 
 ## MQTT トピック

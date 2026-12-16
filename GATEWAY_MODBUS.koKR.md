@@ -30,12 +30,12 @@ RealLink2 브로커를 시작합니다. 브로커가 앱 사이에서 메시지�
 2. [modbus.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/modbus.json)에서 MQTT 브로커 설정과 `Modbus`, `ModbusPort`, `UnitId`, `Interval` 항목을 확인하세요.
 3. 주소는 0부터 시작합니다. 기본 포트는 502, UnitId는 1입니다. C와 DI는 FC01·FC02로 최대 2,000비트, HR과 IR은 FC03·FC04로 최대 125워드를 읽습니다. HR16과 HR16.0은 한 번에 읽으며 0번은 최하위 비트입니다. HR16.15는 `equipment/eq01/alarm/vacuum` 토픽을 별도로 구독하세요.
 
-프로젝트 폴더를 먼저 검사하세요. `--run`으로 지정한 시험 장치에 연결하고 Ctrl+C로 종료합니다.
+`--check`로 파일을 먼저 검사하세요. 두 번째 명령은 시험 장치에 연결합니다. 런처에 등록한 모듈은 런처에서 시작하고 중지하세요.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Modbus"
 dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/ModbusGatewayApp -- "$project"
 ```
 
 ## MQTT 토픽

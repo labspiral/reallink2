@@ -492,18 +492,12 @@ using SpiralLab.RealLink2;
 
 internal static class Program
 {
-    private static async Task Main(string[] args)
+    private static async Task Main()
     {
         // 直接运行时，请在启动器中注册相同的项目和模块 ID。
         var config = new RealLinkModuleConfig { ClientId = "vision", IsAutoReconnect = true };
         using var module = new VisionModule(config);
-        using var stop = new CancellationTokenSource();
-        Console.CancelKeyPress += (sender, e) =>
-        {
-            e.Cancel = true;
-            stop.Cancel();
-        };
-        await ModuleHost.RunAsync(module, "RealLink1", stop.Token);
+        await ModuleHost.RunAsync(module, "RealLink1", CancellationToken.None);
     }
 }
 
@@ -529,7 +523,7 @@ TCP 和共享内存均可指定是否自动重连。
 
 模块名称、MQTT 客户端和日志共用一个 ID。直接运行时只需设置 .NET 的 `ClientId` 或 C 的 `client_id`。如果在启动器中注册为 `Camera`，从启动器运行时，代理和日志也会显示 `Camera`。每个并发连接都需要唯一的 ID。
 
-SDK 会自动读取此进程的启动设置并清除临时环境变量。直接运行和从启动器运行都用同一个 `Main`。例如，给 CApp 填入 `--check-json`，它就只收到这一个选项。无需设置系统环境变量或添加 SDK 参数。
+SDK 自动读取启动器设置。直接运行时使用同一个 Main。在启动器中停止模块。
 
 启动代理，按 F5 运行 [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)。在 `equipment/console/sequence/cycleHz` 查看每秒实际循环次数。
 

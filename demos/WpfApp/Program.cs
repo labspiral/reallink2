@@ -11,14 +11,13 @@ namespace WpfApp
         {
             var app = new App();
 
-            // Connect is a UI action. The client restores these subscriptions after a reconnect.
-            // 연결은 화면에서 요청합니다. 재연결되면 아래 구독도 자동으로 복원됩니다.
+            // The user connects and subscribes in the window. The client restores these topics on reconnect.
+            // 사용자가 화면에서 연결하고 구독합니다. 재연결 시 구독이 자동으로 복원됩니다.
             var config = new RealLinkMqttConfig
             {
                 ClientId = "WpfApp",
                 IsAutoReconnect = true,
-                IsUseSharedMemory = false,
-                SubscribeTopics = new[] { "b/test", "wpfApp/request" }
+                IsUseSharedMemory = false
             };
             // The window only needs IMqtt. Main owns the client and disposes it after the window closes.
             // 화면은 IMqtt로 통신합니다. 클라이언트는 Main에서 만들고 창이 닫히면 해제합니다.

@@ -24,12 +24,12 @@ SVID là mã giá trị trạng thái. CEID là mã sự kiện. RPTID cho biế
 2. Cấu hình broker MQTT và các trường `GemBind`, `GemPort`, `DeviceId`, `MaxAge` trong [secsgem.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.json).
 3. Thiết bị HSMS-SS thụ động lắng nghe tại `GemBind:GemPort` (ví dụ `127.0.0.1:5001`). Đặt DeviceId giống nhau ở hai phía. Trước khi thử MQTT, host chủ động kết nối rồi gửi lần lượt S1F13 và S1F17.
 
-Kiểm tra thư mục dự án trước. Dùng `--run` để kết nối thiết bị thử nghiệm và Ctrl+C để dừng.
+Kiểm tra các tệp bằng `--check` trước. Lệnh thứ hai kết nối với thiết bị thử nghiệm. Dùng Launcher để chạy và dừng các mô-đun đã đăng ký.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\SecsGem"
 dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project"
 ```
 
 ## Bộ định thời và màn hình HSMS

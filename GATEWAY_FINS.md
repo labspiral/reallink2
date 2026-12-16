@@ -70,12 +70,12 @@ If a read fails, reject the value. The gateway reports a null value and a qualit
 
 ## FinsGatewayApp
 
-Check the project folder first. Use `--run` only with a test endpoint you have configured. Stop with Ctrl+C.
+Check the files with `--check` first. The second command connects to the test device. For registered modules, use Launcher to start and stop them.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Fins"
 dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project"
 ```
 
 Only simulated peers have been tested. Confirm addresses, types and polling load on a test PLC before deployment.

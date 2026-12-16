@@ -70,12 +70,12 @@ Bei Lesefehlern ist der Wert null und quality enthält die Ursache. Nach Verbind
 
 ## AdsGatewayApp
 
-Prüfen Sie zuerst den Projektordner. Verbinden Sie das Testgerät mit `--run` und beenden Sie den Vorgang mit Strg+C.
+Prüfen Sie die Dateien zuerst mit `--check`. Der zweite Befehl verbindet das Testgerät. Starten und stoppen Sie registrierte Module in Launcher.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Ads"
 dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project"
 ```
 
 Bisher nur simuliert. Prüfen Sie vor der Inbetriebnahme Adressen, Datentypen und Abfragelast an einer Test-SPS.

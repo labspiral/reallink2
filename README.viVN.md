@@ -40,7 +40,7 @@ Các chủ đề trong bảng đều bắt đầu bằng `equipment/eq01/`.
 
 | Mô-đun | Chủ đề | Ví dụ |
 | --- | --- | --- |
-| Điều khiển chuyển động | `motion/X/position` | Gửi vị trí hiện tại của trục X theo mm. |
+| Điều khiển chuyển động | `motion/x/position` | Gửi vị trí hiện tại của trục X theo mm. |
 | Điều khiển laser | `laser/process/result` | Báo thời gian thực hiện công việc `L01` là 125 ms. |
 | Kiểm tra thị giác | `vision/inspection/result` | Gửi kết quả `PASS` và số lỗi bằng 0 cho ảnh `F01`. |
 | Gateway | `state/count` | Đọc số lượng 112 tấm từ thanh ghi `D101` của PLC rồi gửi lên broker. |
@@ -130,15 +130,13 @@ QoS áp dụng cho từng kết nối.
 
 Mức 0 là tối đa một lần, 1 là ít nhất một lần và có thể trùng, 2 là đúng một lần.
 
-Dùng phản hồi để xác nhận thiết bị đã hoàn tất.
+Kiểm tra `motion/x/result` để biết trục đã di chuyển xong chưa.
 
 Retain giữ bản tin lưu giữ gần nhất của từng chủ đề cho bên đăng ký mới.
 
 Dùng cho trạng thái, tắt với lệnh chạy một lần.
 
 [MQTT](https://mqtt.org/) · [MQTT 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html)
-
-<a id="start"></a>
 
 ## Bạn cần chức năng nào?
 
@@ -166,48 +164,15 @@ Bạn có thể dùng miễn phí `SpiralLab.RealLink2` và `SpiralLab.RealLink2
 
 [Toàn văn thỏa thuận cấp phép broker](LICENSE.viVN.md)
 
+<a id="start"></a>
+
 ## Bắt đầu nhanh
 
-Khởi động broker MQTT 5 thử nghiệm tại `127.0.0.1:1883`.
+Khởi động broker và trình mô phỏng `CSharpServiceApp`. Trong `WinFormsApp`, `WpfApp` hoặc `VbApp`, chọn **Connect → Subscribe**, giữ vị trí đích là `100` rồi chọn **Publish**. **Read** hiển thị các giá trị nhận gần nhất. **Auto read** cập nhật màn hình mỗi 100 ms.
 
-Trong ứng dụng console .NET 8 trở lên, tham chiếu gói NuGet hoặc dự án `SpiralLab.RealLink2` rồi đặt mã sau trong `Program.cs`.
+`motion/x/cmd` → `motion/x/state` (`Moving`) → `motion/x/position` (25 → 60 → 100) → `motion/x/state` (`Ready`) → `motion/x/result` (`Completed`)
 
-Dùng chủ đề chưa có giá trị lưu giữ và ID riêng cho mỗi máy khách.
-
-[RealLink2 Broker](BROKER.viVN.md) · NuGet `SpiralLab.RealLink2` → `using SpiralLab.RealLink2;`
-
-Ví dụ này dùng `RealLinkMqttConfig` để kết nối trực tiếp. Chọn chức năng qua cấu hình truyền cho `RealLinkFactory.Create(config)`.
-
-```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        var config = new RealLinkMqttConfig { ClientId = "axis-hmi", IsAutoReconnect = true };
-        using var client = RealLinkFactory.Create(config);
-        const string topic = "equipment/axis/0/speed";
-        var received = new TaskCompletionSource<TopicValue>(TaskCreationOptions.RunContinuationsAsynchronously);
-        client.OnMessageReceivedAsync += e =>
-        {
-            if (e.ApplicationMessage.Topic == topic && client.TryRead(topic, out var value))
-                received.TrySetResult(value);
-            return Task.CompletedTask;
-        };
-
-        await client.ConnectAsync();
-        await client.SubscribeAsync(new[] { "equipment/axis/+/speed", "equipment/vision/#" });
-        await client.PublishAsync(topic, 12.5);
-        var sample = await received.Task.WaitAsync(TimeSpan.FromSeconds(3));
-        Console.WriteLine($"{sample.ReceivedAt:u}  {sample.ReadJson<double>()}");
-    }
-}
-```
-
-Khi `PublishAsync` hoàn tất, bên nhận có thể vẫn chưa có dữ liệu. `TryRead` đọc bộ nhớ đệm cục bộ, trả về `false` nếu chưa có mẫu. Mẫu có thể đã cũ (dirty read). Kiểm tra `ReceivedAt` hoặc đặt tuổi tối đa.
+[Thử bản demo chuyển động](DEMOS.viVN.md#motion-demo) · [ConnectAsync → SubscribeAsync → PublishAsync → TryRead](API.viVN.md#motion-topics)
 
 [Quản lý nhiều chủ đề](API.viVN.md#topics) · [.NET / Native C API](API.viVN.md) · [Kích thước dữ liệu](API.viVN.md#payload-size) · [Sampled](API.viVN.md#sampled-loop)
 
@@ -230,7 +195,9 @@ sequenceDiagram
     B->>B: TryRead("equipment/axis/0/speed") → 12.5
 ```
 
-### Yêu cầu và phản hồi
+### Nâng cao · Gửi một truy vấn ngắn và nhận một phản hồi
+
+Trong `CSharpWebApp`, gửi `GetStatus` đến `serviceApp/request`. `CSharpServiceApp` phản hồi một lần với trạng thái hiện tại.
 
 ```mermaid
 sequenceDiagram
@@ -239,9 +206,9 @@ sequenceDiagram
     participant B as Bên trả lời
     B->>M: Đăng ký chủ đề yêu cầu
     A->>M: Đăng ký chủ đề trả lời nếu cần
-    A->>M: RequestAsync / Request
+    A->>M: RequestAsync
     M->>B: Yêu cầu, chủ đề trả lời và dữ liệu tương quan
-    B->>M: ReplyAsync / Reply
+    B->>M: ReplyAsync
     M-->>A: Phản hồi với cùng dữ liệu tương quan
 ```
 

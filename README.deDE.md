@@ -40,7 +40,7 @@ Alle folgenden Topics beginnen mit `equipment/eq01/`.
 
 | Modul | Topic | Beispiel |
 | --- | --- | --- |
-| Achssteuerung | `motion/X/position` | Sendet die aktuelle X-Position in mm. |
+| Achssteuerung | `motion/x/position` | Sendet die aktuelle X-Position in mm. |
 | Lasersteuerung | `laser/process/result` | Meldet für Auftrag `L01` eine Bearbeitungszeit von 125 ms. |
 | Bildprüfung | `vision/inspection/result` | Meldet für Bild `F01` das Ergebnis `PASS` und null Fehler. |
 | Gateway | `state/count` | Liest die Stückzahl 112 aus dem SPS-Register `D101` und sendet sie. |
@@ -130,15 +130,13 @@ QoS gilt je Verbindung.
 
 0 bedeutet höchstens einmal, 1 mindestens einmal mit möglichen Duplikaten, 2 genau einmal.
 
-Die Ausführung eines Auftrags per Antwort bestätigen lassen.
+Prüfen Sie über `motion/x/result`, ob die Bewegung abgeschlossen ist.
 
 Retain hält die letzte gespeicherte Nachricht pro Thema für neue Abonnenten vor.
 
 Für Zustände verwenden, bei einmaligen Befehlen ausschalten.
 
 [MQTT](https://mqtt.org/) · [MQTT 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html)
-
-<a id="start"></a>
 
 ## Welche Funktionen benötigen Sie?
 
@@ -166,48 +164,15 @@ Zum direkten Verbinden rufen Sie `ConnectAsync` auf. Soll die EXE Start-, Stopp-
 
 [Vollständige Lizenzvereinbarung für den Broker](LICENSE.deDE.md)
 
+<a id="start"></a>
+
 ## Schnellstart
 
-Einen MQTT-5-Testbroker auf `127.0.0.1:1883` starten.
+Starten Sie den Broker und den Simulator `CSharpServiceApp`. Wählen Sie in `WinFormsApp`, `WpfApp` oder `VbApp` **Connect → Subscribe**. Lassen Sie die Zielposition auf `100` und klicken Sie auf **Publish**. **Read** zeigt die zuletzt empfangenen Werte an. **Auto read** aktualisiert die Anzeige alle 100 ms.
 
-In einer .NET-8+-Konsole das NuGet-Paket oder Projekt `SpiralLab.RealLink2` referenzieren und den Code in `Program.cs` einfügen.
+`motion/x/cmd` → `motion/x/state` (`Moving`) → `motion/x/position` (25 → 60 → 100) → `motion/x/state` (`Ready`) → `motion/x/result` (`Completed`)
 
-Ein Thema ohne gespeicherte Nachricht und eindeutige Client-IDs verwenden.
-
-[RealLink2 Broker](BROKER.deDE.md) · NuGet `SpiralLab.RealLink2` → `using SpiralLab.RealLink2;`
-
-Dieses Beispiel verbindet sich direkt mit `RealLinkMqttConfig`. Die Konfiguration für `RealLinkFactory.Create(config)` legt die Funktionen fest.
-
-```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        var config = new RealLinkMqttConfig { ClientId = "axis-hmi", IsAutoReconnect = true };
-        using var client = RealLinkFactory.Create(config);
-        const string topic = "equipment/axis/0/speed";
-        var received = new TaskCompletionSource<TopicValue>(TaskCreationOptions.RunContinuationsAsynchronously);
-        client.OnMessageReceivedAsync += e =>
-        {
-            if (e.ApplicationMessage.Topic == topic && client.TryRead(topic, out var value))
-                received.TrySetResult(value);
-            return Task.CompletedTask;
-        };
-
-        await client.ConnectAsync();
-        await client.SubscribeAsync(new[] { "equipment/axis/+/speed", "equipment/vision/#" });
-        await client.PublishAsync(topic, 12.5);
-        var sample = await received.Task.WaitAsync(TimeSpan.FromSeconds(3));
-        Console.WriteLine($"{sample.ReceivedAt:u}  {sample.ReadJson<double>()}");
-    }
-}
-```
-
-Nach `PublishAsync` steht der Empfang möglicherweise noch aus. `TryRead` liest den lokalen Cache und liefert ohne Wert `false`. Auch ein Treffer kann veraltet sein (Dirty Read). `ReceivedAt` prüfen oder ein Höchstalter setzen.
+[Bewegungsdemo ausprobieren](DEMOS.deDE.md#motion-demo) · [ConnectAsync → SubscribeAsync → PublishAsync → TryRead](API.deDE.md#motion-topics)
 
 [Viele Themen verwalten](API.deDE.md#topics) · [.NET / Native C API](API.deDE.md) · [Nutzdatengröße](API.deDE.md#payload-size) · [Sampled](API.deDE.md#sampled-loop)
 
@@ -230,7 +195,9 @@ sequenceDiagram
     B->>B: TryRead("equipment/axis/0/speed") → 12.5
 ```
 
-### Anfrage und Antwort
+### Für Fortgeschrittene · Eine kurze Abfrage mit einer Antwort
+
+Senden Sie in `CSharpWebApp` die Anfrage `GetStatus` an `serviceApp/request`. `CSharpServiceApp` antwortet einmal mit dem aktuellen Zustand.
 
 ```mermaid
 sequenceDiagram
@@ -239,9 +206,9 @@ sequenceDiagram
     participant B as Antwortender Client
     B->>M: Anfragethema abonnieren
     A->>M: Bei Bedarf Antwortthema abonnieren
-    A->>M: RequestAsync / Request
+    A->>M: RequestAsync
     M->>B: Anfrage, Antwortthema und Korrelationsdaten
-    B->>M: ReplyAsync / Reply
+    B->>M: ReplyAsync
     M-->>A: Antwort mit passenden Korrelationsdaten
 ```
 

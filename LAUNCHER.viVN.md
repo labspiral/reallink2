@@ -492,18 +492,12 @@ using SpiralLab.RealLink2;
 
 internal static class Program
 {
-    private static async Task Main(string[] args)
+    private static async Task Main()
     {
         // Khi chạy trực tiếp, hãy đăng ký cùng dự án và ID mô-đun trong Launcher.
         var config = new RealLinkModuleConfig { ClientId = "vision", IsAutoReconnect = true };
         using var module = new VisionModule(config);
-        using var stop = new CancellationTokenSource();
-        Console.CancelKeyPress += (sender, e) =>
-        {
-            e.Cancel = true;
-            stop.Cancel();
-        };
-        await ModuleHost.RunAsync(module, "RealLink1", stop.Token);
+        await ModuleHost.RunAsync(module, "RealLink1", CancellationToken.None);
     }
 }
 
@@ -529,7 +523,7 @@ TCP và bộ nhớ dùng chung đều cho phép chọn tự kết nối lại.
 
 Tên mô-đun, kết nối MQTT và nhật ký dùng chung một ID. Đặt `ClientId` trong .NET hoặc `client_id` trong C để chạy độc lập. Nếu đăng ký và chạy chương trình với ID `Camera` trong Launcher, broker và nhật ký cũng hiển thị `Camera`. Mỗi kết nối đồng thời cần một ID riêng.
 
-SDK tự đọc cấu hình khởi động của tiến trình rồi xóa biến môi trường tạm thời. Hãy dùng cùng hàm `Main` như khi chạy trực tiếp. Nếu bạn chỉ nhập `--check-json` cho CApp, ứng dụng chỉ nhận tùy chọn này. Bạn không cần đặt biến hệ thống hay thêm đối số cho SDK.
+SDK tự đọc cấu hình từ Launcher. Khi chạy trực tiếp, ứng dụng vẫn dùng cùng hàm Main. Dừng mô-đun trong Launcher.
 
 Khởi động broker rồi chạy [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) bằng F5. Xem số vòng lặp thực tế mỗi giây tại `equipment/console/sequence/cycleHz`.
 

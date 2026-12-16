@@ -61,6 +61,58 @@ Ordnen Sie die Module in einer Liste durch Ziehen der ersten Spalte. Der Launche
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="motion-demo"></a>
+
+## Eine Bewegung der X-Achse simulieren
+
+Mit Connect → Subscribe → Request fragen Sie über serviceApp/request den Status von CSharpServiceApp ab. Mit Publish starten Sie eine Bewegung. Vergleichen Sie die ID auf motion/x/result. MFCApp.cpp nutzt die C API direkt.
+
+1. Starten Sie den Broker und dann **CSharpServiceApp**. Die Simulation beginnt jedes Mal bei null und benötigt keine Hardware.
+
+   ```powershell
+   dotnet run -f net9.0-windows --project demos/CSharpServiceApp
+   ```
+
+2. Öffnen Sie **WinFormsApp**, **VbApp**, **WpfApp**, **MFCApp** oder **CppBuilderApp**. Klicken Sie auf **Connect** und dann auf **Subscribe**, um vor dem Senden Zustand, Position und Ergebnis zu abonnieren.
+3. Lassen Sie das Ziel auf 100 und klicken Sie einmal auf **Publish**. Verwenden Sie für jeden Auftrag eine neue ID. Lassen Sie Retain ausgeschaltet. Im Beispiel lautet die ID `m01`.
+
+```json
+{"id":"m01","command":"Move","position":100}
+```
+
+```mermaid
+sequenceDiagram
+    participant App as WinFormsApp
+    participant Broker
+    participant Service as CSharpServiceApp
+    App->>Broker: motion/x/cmd · Move 100 (m01)
+    Broker->>Service: Move 100 (m01)
+    Service->>Broker: Moving
+    Broker->>App: motion/x/state · Moving
+    Service->>Broker: 25.0
+    Broker->>App: motion/x/position · 25.0
+    Service->>Broker: 60.0
+    Broker->>App: motion/x/position · 60.0
+    Service->>Broker: 100.0
+    Broker->>App: motion/x/position · 100.0
+    Service->>Broker: Ready
+    Broker->>App: motion/x/state · Ready
+    Service->>Broker: Completed (m01)
+    Broker->>App: motion/x/result · Completed (m01)
+```
+
+Mit **Auto read** liest die Anzeige alle 100 ms die letzten Werte. Klicken Sie zum einmaligen Lesen auf **Read**. Nur `Completed` mit der gesendeten ID bestätigt den Erfolg dieses Auftrags. Aus `Ready` allein geht die ID nicht hervor.
+
+```json
+{"id":"m01","status":"Completed","position":100.0}
+```
+
+Die Anzeige liest den zuletzt empfangenen Wert und kann Zwischenpositionen überspringen. Die einzelnen Nachrichten finden Sie im Verlauf des Brokers. Ein weiterer Auftrag während der Fahrt erhält `Busy`, ein Ziel außerhalb von 0 bis 1000 erhält `Rejected`. Prüfen Sie nach einem Verbindungsabbruch die Achse vor dem nächsten Auftrag.
+
+Mit **CSharpWebApp** können Sie denselben Ablauf unter `http://127.0.0.1:5080` testen. **Send request** fragt den Dienststatus über `serviceApp/request` ab und wartet bis zu drei Sekunden. Das geht auch während der Fahrt. Das Ergebnis der Fahrt steht in `motion/x/result`.
+
+[API · Die vier Topics](API.deDE.md#motion-topics) · [CSharpServiceApp](#platform-service) · [CSharpWebApp](#platform-web)
+
 <a id="demo-framework"></a>
 
 ## .NET-Version für die Beispiele wählen
@@ -135,13 +187,9 @@ Ab dem zweiten Start genügt der zweite Befehl.
 [CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp) · [.NET / Native C API](API.deDE.md)
 
 1. Erstellen Sie `CApp` und `CppApp` mit derselben Konfiguration. Starten Sie den Broker auf `127.0.0.1:1883`. Abonnieren Sie im Testclient `cApp/ready` und `cppApp/ready`.
-2. Starten Sie zuerst `CppApp.exe`. Öffnen Sie in einem zweiten Terminal den Ausgabeordner von CApp und führen Sie diesen Befehl aus.
+2. Starten Sie zuerst CppApp und dann CApp ohne Argumente. In Launcher steht CppApp über CApp.
 
-```powershell
-.\CApp.exe --check-json
-```
-
-CApp sendet `{"id":7}` an `cppApp/check`. CppApp antwortet im Rückruf. CApp wartet vor Beginn der Schleife höchstens zwei Sekunden. Beenden Sie beide Programme jeweils mit Strg+C.
+Vor der Schleife sendet CApp {"id":7} an cppApp/check und wartet höchstens 500 ms. CppApp antwortet mit {"ready":true}. Die Schleife startet auch ohne Antwort.
 
 **RealLink2 Broker**
 
@@ -154,12 +202,9 @@ cApp/ready      {"from":"CApp","value":42}
 
 ```text
 cppApp/check -> {"ready":true}
-{
-  "ready": true
-}
 ```
 
-Öffnen Sie [main.c](demos/CApp/main.c). Beide Apps nutzen die Felder `from` und `value`. `rl2_mqtt_json_encode` wandelt sie in JSON um. `rl2_mqtt_json_decode` liest sie wieder ein. CApp zeigt zuerst die Originalantwort und dann mit `rl2_mqtt_json_dump` eine eingerückte Kopie.
+Die Startmeldung nutzt rl2_mqtt_json_encode und rl2_mqtt_json_decode. Mit rl2_mqtt_json_dump formatieren Sie eine Kopie.
 
 Tragen Sie bei Sampled JSON-Topics wie `cApp/ready` in `directPublishTopics` oder `direct_publish_topics` ein und senden Sie außerhalb der Schleife. `writeTopics` und `write_topics` sind Zahlen vorbehalten.
 
@@ -185,9 +230,11 @@ Senden Sie 12.5 an den Eingang und prüfen Sie den Ausgang auf 25. Die Schleife 
 | CSharpConsoleApp · `RealLinkFactory.Create` + `RealLinkSampledModuleConfig` | `TryRead` | `PublishAsync` |
 | CApp · CppApp · `rl2_module_sampled_create` | `rl2_mqtt_try_read` | `rl2_mqtt_publish_double` |
 
-Starten Sie CApp ohne `--once`, CppApp oder CSharpConsoleApp. Abonnieren Sie `equipment/+/sequence/output` und senden Sie einmal `12.5` ohne Retain an den jeweiligen Eingang. Sie erhalten mehrmals `25`, bis der Eingang 250 ms alt ist.
+Starten Sie CApp, CppApp oder CSharpConsoleApp. Abonnieren Sie `equipment/+/sequence/output` und senden Sie einmal `12.5` ohne Retain an den jeweiligen Eingang. Sie erhalten mehrmals `25`, bis der Eingang 250 ms alt ist.
 
 Nach jedem Durchlauf wartet die Schleife mit `Sleep(1)` oder `Thread.Sleep(1)`. Nur der MQTT-Worker prüft die Ausgaben alle 10 ms. Zwischenwerte können entfallen.
+
+Die Waferprüfung misst zwei Radien in mm. Der Wert 75 auf input ergibt den Durchmesser 150 auf output. Die zweite Achse nutzt input2 und output2. Bei 37 geprüften Wafern auf count zeigt remaining noch 63 von 100 an.
 
 | Demos | Eingang | Ausgang |
 | --- | --- | --- |
@@ -227,39 +274,29 @@ Vergleichen Sie CApp, CppApp und CSharpConsoleApp. Sobald jede App einmal gesend
 
 ## Clients für Windows und das Web
 
-Verbinden Sie beide Anwendungen. Schreiben Sie den Wert in einem Fenster mit **Write value** und lesen Sie ihn im anderen mit **Read value**. Wählen Sie eine Protokollzeile aus, um das JSON anzuzeigen.
-
 | Demos | Aktion |
 | --- | --- |
-| [WinFormsApp](demos/WinFormsApp) ↔ [WpfApp](demos/WpfApp) | Tauschen Sie Werte über `a/test` aus. Prüfen Sie die Antwort mit **Request WPF** oder **Request WinForms**. |
-| [MFCApp](demos/MFCApp/MFCApp.vcxproj) | Verbinden Sie MFCApp und WinFormsApp. Schreiben Sie in MFCApp einen Wert in `a/test` und lesen Sie ihn in WinFormsApp. Prüfen Sie die Antwort in MFCApp mit **Request WinForms**. |
-| [CSharpWebApp](demos/CSharpWebApp) | `http://127.0.0.1:5080` · `equipment/#` abonnieren, JSON senden und mit dem genauen Themennamen lesen. Starten Sie CSharpConsoleApp und wählen Sie für `consoleApp/request` **Send request**. Die Web-App wartet drei Sekunden auf `ReplyAsync`. Prüfen Sie bei einer Zeitüberschreitung vor einem erneuten Versuch das Modulprotokoll, da das Ergebnis unklar ist. |
-| [CSharpServiceApp](demos/CSharpServiceApp) | Antwortet als Konsolenanwendung oder Windows-Dienst auf `serviceApp/request`. |
-| [CppBuilderApp](demos/CppBuilderApp) | Öffnen Sie `CppBuilderApp.cbproj` in C++Builder XE4 oder neuer. Beim Build für Win32 oder Win64 wird die passende DLL neben die EXE kopiert. Verbinden Sie sich und schreiben und lesen Sie `a/test`. Klicken Sie bei laufender CSharpServiceApp auf **Request Service**. |
+| [CSharpServiceApp](#platform-service) | Abonnieren Sie beim Start `motion/x/cmd` und `serviceApp/request`. Senden Sie den Fortschritt während der Fahrt. Verwenden Sie `ReplyAsync` nur für kurze, getrennte Abfragen. |
+| [WinFormsApp](#platform-winforms) · [WpfApp](#platform-wpf) · [VbApp](#platform-vb) | [Connect → Subscribe → Publish → Read](#motion-demo) · Nach dem Empfang liest `TryRead` die lokalen Werte. Der Timer bestimmt nur, wie oft die Anzeige aktualisiert wird. |
+| [MFCApp](#platform-mfc) | Der Empfangs-Callback speichert die letzten Texte für Zustand und Ergebnis. Die numerische Position lesen Sie aus dem SDK. Die letzte 0 beim Senden deaktiviert Retain. |
+| [CppBuilderApp](#platform-builder) | Erstellen Sie das Projekt mit C++Builder ab XE4 für Win32 oder Win64. Es kopiert die passende DLL. |
+| [CSharpWebApp](#platform-web) | [Publish](#motion-demo) → Read · [Send request](API.deDE.md#request-example) |
 
-```powershell
-dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
-dotnet run -f net9.0-windows --project demos/CSharpServiceApp
-```
+<a id="speed-demo"></a>
 
-## C · Python · VB.NET · Delphi
+## Bandgeschwindigkeit mit Python und Delphi lesen
 
-Im Testclient `equipment/demo/+/speed` abonnieren. Jedes Beispiel sendet die JSON-Zahl `12.5` mit QoS 1 ohne Retain und liest sie zurück. Das erste Argument ändert den Port.
+Abonnieren Sie equipment/demo/+/speed im Broker. Jede App sendet 12.5 mm/s ohne Retain und liest den empfangenen Wert mit rl2_mqtt_try_read. Ändern Sie den Port in Launcher.
 
 `equipment/demo/PythonApp/speed = 12.5 mm/s`
 
 | Demos | Komponente |
 | --- | --- |
-| [CApp](demos/CApp/main.c) | C17 · Visual Studio v143 · x64 / Win32 |
 | [PythonApp](demos/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/PythonApp/reallink.py) |
-| [VbApp](demos/VbApp/Form1.vb) | WinForms · Connect → Write value → Read value · 12.5 mm/s |
 | [DelphiApp](demos/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/DelphiApp/RealLink2.pas) |
 
 ```powershell
-msbuild demos/CApp/CApp.vcxproj /p:Configuration=Release /p:Platform=x64
-./bin/Release/projects/default/modules/CApp/x64/CApp.exe --once
-python demos/PythonApp/main.py --once
-dotnet run -f net9.0-windows --project demos/VbApp
+python demos/PythonApp/main.py
 ```
 
 - `/p:Platform=Win32` → `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`
@@ -384,35 +421,25 @@ internal class Program
 <details>
 <summary>VB.NET · WinForms</summary>
 
-Öffnen Sie Form1.vb im Visual Studio-Designer. Klicken Sie auf Connect und dann auf Write value. Sobald bei Received der Wert 12.5 steht, zeigt Read value den Wert 12.5 mm/s an. Der MQTT-Callback legt Nachrichten in eine Warteschlange. Ein Timer aktualisiert die Liste alle 100 ms. Verbinden Sie für Request WinForms zuerst WinFormsApp.
-
 [Program.vb](demos/VbApp/Program.vb) · [Form1.vb](demos/VbApp/Form1.vb) · [Form1.Designer.vb](demos/VbApp/Form1.Designer.vb)
 
-```vb
-Imports System.Windows.Forms
-Imports Microsoft.Extensions.Logging
-Imports SpiralLab.RealLink2
+[Connect → Subscribe → Publish](#motion-demo)
 
-Module Program
-    <STAThread>
-    Public Sub Main()
-        Application.EnableVisualStyles()
-        Application.SetCompatibleTextRenderingDefault(False)
+```vbnet
+Await client.ConnectAsync()
+Await client.SubscribeAsync(New String() {"motion/x/state", "motion/x/position", "motion/x/result"})
 
-        Dim config As New RealLinkMqttConfig With {
-            .ClientId = "VbApp",
-            .IsAutoReconnect = True,
-            .IsUseSharedMemory = False,
-            .SubscribeTopics = New String() {"a/test", "vbApp/request"}
-        }
-        Using client As IMqtt = RealLinkFactory.Create(config)
-            client.Logger.LogInformation("Opening VbApp")
-            Using window As New Form1(client)
-                Application.Run(window)
-            End Using
-        End Using
-    End Sub
-End Module
+Dim id As String = Guid.NewGuid().ToString("N")
+Dim move = New With {.id = id, .command = "Move", .position = 100}
+client.Topics.Forget("motion/x/result")
+Await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce)
+```
+
+Nach dem Empfang liest `TryRead` die lokalen Werte. Der Timer bestimmt nur, wie oft die Anzeige aktualisiert wird.
+
+```vbnet
+Dim value As TopicValue = Nothing
+If client.TryRead("motion/x/position", value) Then txtPosition.Text = value.Text
 ```
 
 </details>
@@ -422,42 +449,27 @@ End Module
 <details>
 <summary>WinForms · C#</summary>
 
-Öffnen Sie [Form1.cs](demos/WinFormsApp/Form1.cs) im Visual Studio-Designer. Der parameterlose Konstruktor lädt die Oberfläche. Main übergibt IMqtt zur Laufzeit. Klicken Sie auf Connect und Write value. Nach Empfang von a/test zeigt Read value den Wert 42.
+[Program.cs](demos/WinFormsApp/Program.cs) · [Form1.cs](demos/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs)
 
-In Form1.cs legt der MQTT-Callback eine Vorschau in die Warteschlange des Fensters. Der Windows Forms Timer zeigt alle 100 ms bis zu 32 Einträge an. Anfragen werden sofort beantwortet. Der Auszug zeigt die zentralen Aufrufe.
+[Connect → Subscribe → Publish](#motion-demo)
 
 ```csharp
-private readonly IMqtt client;
-private const string ValueTopic = "a/test";
+await client.ConnectAsync();
+await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
 
-public Form1()
-{
-    InitializeComponent();
-}
-
-public Form1(IMqtt client) : this()
-{
-    this.client = client;
-    client.OnMessageReceivedAsync += ReceivedAsync;
-    client.RequestReceivedAsync += RequestReceivedAsync;
-    // ...
-}
-
-private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
-{
-    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
-    return Task.CompletedTask;
-}
-
-private void ReadClicked(object sender, EventArgs e)
-{
-    TopicValue value;
-    if (client.TryRead(ValueTopic, out value))
-        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
-}
+string id = Guid.NewGuid().ToString("N");
+var move = new { id, command = "Move", position = 100 };
+client.Topics.Forget("motion/x/result");
+await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
 ```
 
-[Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs) · [DemoLogEntry.cs](demos/Shared/DemoLogEntry.cs)
+Nach dem Empfang liest `TryRead` die lokalen Werte. Der Timer bestimmt nur, wie oft die Anzeige aktualisiert wird.
+
+```csharp
+TopicValue value;
+if (client.TryRead("motion/x/position", out value))
+    txtPosition.Text = value.Text;
+```
 
 </details>
 
@@ -466,40 +478,17 @@ private void ReadClicked(object sender, EventArgs e)
 <details>
 <summary>WPF · C#</summary>
 
-Öffnen Sie [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) im Visual Studio-Designer. Der parameterlose Konstruktor lädt die Oberfläche. Main übergibt IMqtt zur Laufzeit. Klicken Sie auf Connect und Write value. Nach Empfang von a/test zeigt Read value den Wert 42.
+[Program.cs](demos/WpfApp/Program.cs) · [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs)
 
-In [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs) legt der MQTT-Callback eine Vorschau in die Warteschlange des Fensters. Der DispatcherTimer zeigt alle 100 ms bis zu 32 Einträge an. Anfragen werden sofort beantwortet. Der Auszug zeigt die zentralen Aufrufe.
+[Connect → Subscribe → Publish](#platform-winforms) · Nach dem Empfang liest `TryRead` die lokalen Werte. Der Timer bestimmt nur, wie oft die Anzeige aktualisiert wird.
 
 ```csharp
-private readonly IMqtt client;
-private const string ValueTopic = "a/test";
-
-public MainWindow()
-{
-    InitializeComponent();
-}
-
-public MainWindow(IMqtt client) : this()
-{
-    this.client = client;
-    client.OnMessageReceivedAsync += ReceivedAsync;
-    client.RequestReceivedAsync += RequestReceivedAsync;
-    // ...
-}
-
-private Task ReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
-{
-    QueueMessage(DemoLogEntry.Preview(e.ApplicationMessage, "Received"));
-    return Task.CompletedTask;
-}
-
-private void ReadClicked(object sender, RoutedEventArgs e)
-{
-    TopicValue value;
-    if (client.TryRead(ValueTopic, out value))
-        QueueMessage(DemoLogEntry.Status(value.Text, "Read", ValueTopic));
-}
+TopicValue value;
+if (client.TryRead("motion/x/position", out value))
+    txtPosition.Text = value.Text;
 ```
+
+Mit **Auto read** liest die Anzeige alle 100 ms die letzten Werte. Klicken Sie zum einmaligen Lesen auf **Read**. Nur `Completed` mit der gesendeten ID bestätigt den Erfolg dieses Auftrags. Aus `Ready` allein geht die ID nicht hervor.
 
 </details>
 
@@ -508,56 +497,20 @@ private void ReadClicked(object sender, RoutedEventArgs e)
 <details>
 <summary>Windows-Dienst · .NET Worker</summary>
 
-Zuerst den Dienst mit dem ersten Block starten, dann den zweiten in einer eigenen .NET-8-Konsole ausführen. [CSharpServiceApp.csproj](demos/CSharpServiceApp/CSharpServiceApp.csproj) · [ServiceModule](demos/CSharpServiceApp/ServiceModule.cs)
+[Program.cs](demos/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/CSharpServiceApp/ServiceModule.cs)
+
+Abonnieren Sie beim Start `motion/x/cmd` und `serviceApp/request`. Senden Sie den Fortschritt während der Fahrt. Verwenden Sie `ReplyAsync` nur für kurze, getrennte Abfragen.
 
 ```csharp
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main(string[] args)
-    {
-        var builder = Host.CreateApplicationBuilder(args);
-        builder.Services.AddWindowsService();
-        builder.Services.AddHostedService<StatusWorker>();
-        using var host = builder.Build();
-        await host.RunAsync();
-    }
-}
-
-public sealed class StatusWorker : BackgroundService
-{
-    protected override async Task ExecuteAsync(CancellationToken stop)
-    {
-        using var client = RealLinkFactory.Create(new RealLinkModuleConfig { ClientId = "guide-service", SubscribeTopics = new[] { "serviceApp/request" }, IsAutoReconnect = true });
-        client.RequestReceivedAsync += e =>
-            client.ReplyAsync(e.ApplicationMessage, new { ready = true });
-        await ModuleHost.RunAsync(client, cancellationToken: stop);
-    }
-}
+await PublishAsync("motion/x/position", target * fraction, Qos, cancellationToken: token);
 ```
 
 ```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        using var client = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "guide-hmi" });
-        await client.ConnectAsync();
-        var reply = await client.RequestAsync("serviceApp/request",
-            new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
-        Console.WriteLine(PayloadHelper.FromString(reply));
-    }
-}
+await PublishAsync("motion/x/result", new { id, status = "Completed", position = target },
+    Qos, cancellationToken: token);
 ```
+
+[motion/x/cmd → motion/x/result](#motion-demo)
 
 </details>
 
@@ -620,67 +573,22 @@ int main()
 <details>
 <summary>MFC · C++</summary>
 
-Die Klasse vor `MFCApp` einfügen und in `InitInstance` statt `MainDialog` den `SpeedDialog` verwenden. [MFCApp](demos/MFCApp/MFCApp.vcxproj) · [resource.h](demos/MFCApp/resource.h) · [DemoClient](demos/MFCApp/DemoClient.cpp) · [MFC v143](DEMOS.deDE.md)
+[MFCApp.cpp](demos/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/MFCApp/MFCApp.vcxproj)
+
+Der Empfangs-Callback speichert die letzten Texte für Zustand und Ergebnis. Die numerische Position lesen Sie aus dem SDK. Die letzte 0 beim Senden deaktiviert Retain.
 
 ```cpp
-#include <afxwin.h>
-#include <afxdialogex.h>
-#include <atlconv.h>
-#include "DemoClient.h"
-#include "resource.h"
-
-class SpeedDialog : public CDialogEx
-{
-    DemoClient client{ rl2_config{ "guide-mfc", "127.0.0.1", 1883, 0, nullptr, 1 } };
-public:
-    SpeedDialog() : CDialogEx(IDD_MFCAPP) {}
-
-    BOOL OnInitDialog() override
-    {
-        CDialogEx::OnInitDialog();
-        GetDlgItem(IDC_REQUEST_WINFORMS)->ShowWindow(SW_HIDE);
-        SetTimer(1, 100, nullptr);
-        return TRUE;
-    }
-    afx_msg void OnTimer(UINT_PTR)
-    {
-        const bool ready = client.is_connected();
-        GetDlgItem(IDC_WRITE_VALUE)->EnableWindow(ready);
-        GetDlgItem(IDC_DISCONNECT)->EnableWindow(ready);
-        SetDlgItemText(IDC_CONNECTION, ready ? L"Connected" : L"Disconnected");
-    }
-
-    afx_msg void OnConnect()
-    {
-        if (!client.connect()) AfxMessageBox(L"connect failed");
-    }
-
-    afx_msg void OnWrite()
-    {
-        if (!client.WriteValue()) AfxMessageBox(L"Check connection");
-    }
-
-    afx_msg void OnRead()
-    {
-        CStringA value;
-        if (client.TryReadValue(value))
-            SetDlgItemText(IDC_PAYLOAD, CA2W(value, CP_UTF8));
-        else
-            SetDlgItemText(IDC_PAYLOAD, L"Waiting...");
-    }
-
-    afx_msg void OnDisconnect() { client.disconnect(); }
-    DECLARE_MESSAGE_MAP()
-};
-
-BEGIN_MESSAGE_MAP(SpeedDialog, CDialogEx)
-    ON_WM_TIMER()
-    ON_BN_CLICKED(IDC_CONNECT, &SpeedDialog::OnConnect)
-    ON_BN_CLICKED(IDC_WRITE_VALUE, &SpeedDialog::OnWrite)
-    ON_BN_CLICKED(IDC_READ_VALUE, &SpeedDialog::OnRead)
-    ON_BN_CLICKED(IDC_DISCONNECT, &SpeedDialog::OnDisconnect)
-END_MESSAGE_MAP()
+bool subscribed = rl2_mqtt_subscribe(client_, "motion/x/state", 1, 0)
+    && rl2_mqtt_subscribe(client_, "motion/x/position", 1, 0)
+    && rl2_mqtt_subscribe(client_, "motion/x/result", 1, 0);
 ```
+
+```cpp
+const char json[] = "{\"id\":\"m01\",\"command\":\"Move\",\"position\":100}";
+bool sent = subscribed && rl2_mqtt_publish_json(client_, "motion/x/cmd", json, 1, 0);
+```
+
+Lassen Sie das Ziel auf 100 und klicken Sie einmal auf **Publish**. Verwenden Sie für jeden Auftrag eine neue ID. Lassen Sie Retain ausgeschaltet. Im Beispiel lautet die ID `m01`. [motion/x/result](#motion-demo)
 
 </details>
 
@@ -689,23 +597,22 @@ END_MESSAGE_MAP()
 <details>
 <summary>C++Builder · VCL</summary>
 
-C und C++ verwenden dieselbe UTF-8-C-API in `reallink2_c.h`. MSVC bindet die passende Importbibliothek ein. C++Builder lädt Funktionen über `GetProcAddress`. [Unit1.cpp](demos/CppBuilderApp/Unit1.cpp)
+[Unit1.cpp](demos/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/CppBuilderApp/CppBuilderApp.cbproj)
+
+Erstellen Sie das Projekt mit C++Builder ab XE4 für Win32 oder Win64. Es kopiert die passende DLL. Der Empfangs-Callback speichert die letzten Texte für Zustand und Ergebnis. Die numerische Position lesen Sie aus dem SDK. Die letzte 0 beim Senden deaktiviert Retain.
 
 ```cpp
-#include "RealLinkApi.h"
-
-bool check_dll(HMODULE dll)
-{
-    RealLinkApi api;
-    if (!api.load(dll)) return false;
-    rl2_config config = { 0 };
-    config.client_id = "vcl-view";
-    rl2_mqtt_client *client = api.create(&config);
-    if (!client) return false;
-    api.destroy(client);
-    return true;
-}
+bool subscribed = api.subscribe(client, "motion/x/state", 1, 0)
+    && api.subscribe(client, "motion/x/position", 1, 0)
+    && api.subscribe(client, "motion/x/result", 1, 0);
 ```
+
+```cpp
+const char json[] = "{\"id\":\"m01\",\"command\":\"Move\",\"position\":100}";
+bool sent = subscribed && api.publish_json(client, "motion/x/cmd", json, 1, 0);
+```
+
+Lassen Sie das Ziel auf 100 und klicken Sie einmal auf **Publish**. Verwenden Sie für jeden Auftrag eine neue ID. Lassen Sie Retain ausgeschaltet. Im Beispiel lautet die ID `m01`. [motion/x/result](#motion-demo)
 
 </details>
 
@@ -770,28 +677,20 @@ int main(void)
 <details>
 <summary>Python 3 · ctypes</summary>
 
-Im selben Ordner ablegen · [main.py](demos/PythonApp/main.py) + [reallink.py](demos/PythonApp/reallink.py) · `SpiralLab.RealLink2.CApi/lib/x64` / `SpiralLab.RealLink2.CApi/lib/Win32`
+[main.py](demos/PythonApp/main.py) · [reallink.py](demos/PythonApp/reallink.py)
+
+Der Ausschnitt beginnt nach dem Verbinden. Das Beispiel prüft die Aufrufe, wartet bis zu fünf Sekunden auf die Nachricht und trennt beim Stoppen die Verbindung.
 
 ```python
-import json
-import queue
-from reallink import Client
-
-topic = "equipment/demo/python/speed"
-inbox = queue.Queue(maxsize=1)
-
-def on_message(name, payload):
-    if name == topic and not inbox.full():
-        inbox.put_nowait(payload)
-
-client = Client("guide-python", 1883, on_message)
-try:
-    client.connect()
-    client.subscribe("equipment/demo/+/speed")
-    client.publish(topic, json.dumps(12.5))
-    print(json.loads(inbox.get(timeout=5)))
-finally:
-    client.close()
+speed = ct.c_double()
+if api.rl2_mqtt_subscribe(client, topic, 1, 0):
+    if api.rl2_mqtt_publish_json(client, topic, b"12.5", 1, 0):
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            if api.rl2_mqtt_try_read(client, topic, 5000, ct.byref(speed)):
+                print(speed.value)
+                break
+            time.sleep(0.01)
 ```
 
 </details>
@@ -801,64 +700,20 @@ finally:
 <details>
 <summary>Delphi · Win32 / Win64</summary>
 
-Im selben Ordner ablegen · [DelphiApp.dpr](demos/DelphiApp/DelphiApp.dpr) + [RealLink2.pas](demos/DelphiApp/RealLink2.pas) + DLL.
+[DelphiApp.dpr](demos/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/DelphiApp/RealLink2.pas)
 
-Erst nach dem Verbindungscallback abonnieren.
-
-Daten im Empfangscallback kopieren und Callbacks bis zur Rückkehr von `rl2_mqtt_destroy` gültig halten.
-
-Die Demos warten fünf Sekunden und liefern im Fehlerfall einen Wert ungleich null.
+Der Ausschnitt beginnt nach dem Verbinden. Das Beispiel prüft die Aufrufe, wartet bis zu fünf Sekunden auf die Nachricht und trennt beim Stoppen die Verbindung.
 
 ```pascal
-program SpeedDemo;
-{$APPTYPE CONSOLE}
-uses Winapi.Windows, System.SysUtils, RealLink2;
-
-var
-  Client: Pointer;
-  Config: TRealLinkModuleConfig;
-  Received: THandle;
-  Topic, Speed: UTF8String;
-  Sample: array[0..63] of AnsiChar;
-
-procedure OnConnected(Context: Pointer); cdecl;
+if rl2_mqtt_subscribe(Client, SpeedTopic, 1, 0) = 0 then Exit;
+if rl2_mqtt_publish_json(Client, SpeedTopic, '12.5', 1, 0) = 0 then Exit;
+Deadline := GetTickCount64 + 5000;
+while rl2_mqtt_try_read(Client, SpeedTopic, 5000, Speed) = 0 do
 begin
-  if rl2_mqtt_subscribe(Context, PAnsiChar(Topic), 1, 0) <> 0 then
-    rl2_mqtt_publish(Context, PAnsiChar(Topic), PAnsiChar(Speed), Length(Speed), 1, 0);
+  if GetTickCount64 >= Deadline then Exit;
+  Sleep(10);
 end;
-
-procedure OnMessage(Name: PAnsiChar; Data: Pointer; Bytes: Integer;
-  Context: Pointer); cdecl;
-begin
-  if (Bytes <= 0) or (Bytes >= SizeOf(Sample)) then Exit;
-  if WaitForSingleObject(Received, 0) = WAIT_OBJECT_0 then Exit;
-  Move(Data^, Sample[0], Bytes);
-  Sample[Bytes] := #0;
-  SetEvent(Received);
-end;
-
-begin
-  Topic := 'equipment/demo/delphi/speed';
-  Speed := '12.5';
-  Received := CreateEvent(nil, True, False, nil);
-  if Received = 0 then RaiseLastOSError;
-  try
-    Config := Default(TRealLinkModuleConfig);
-    Config.ClientId := 'guide-delphi';
-    Config.IsAutoReconnect := 1;
-    Client := rl2_module_create(@Config);
-    if Client = nil then raise Exception.Create('Client unavailable');
-    if rl2_mqtt_set_callbacks(Client, OnConnected, OnMessage, Client) = 0 then
-      raise Exception.Create('Callback registration failed');
-    if rl2_mqtt_connect(Client) = 0 then raise Exception.Create('Connect failed');
-    if WaitForSingleObject(Received, 5000) <> WAIT_OBJECT_0 then
-      raise Exception.Create('Receive timed out');
-    Writeln(string(UTF8String(PAnsiChar(@Sample[0]))));
-  finally
-    if Client <> nil then rl2_mqtt_destroy(Client);
-    CloseHandle(Received);
-  end;
-end.
+Writeln(AnsiString(SpeedTopic), ' = ', Speed:0:1, ' mm/s');
 ```
 
 </details>
@@ -868,39 +723,17 @@ end.
 <details>
 <summary>Web · ASP.NET Core + JavaScript</summary>
 
-Auf der vom Gateway bereitgestellten Seite ausführen. 404 bedeutet, dass noch kein Wert vorliegt. Trennen betrifft alle Tabs am selben Gateway. [ASP.NET Core](demos/CSharpWebApp/Program.cs) · [CSharpWebApp](demos/CSharpWebApp/wwwroot/app.js)
+[Program.cs](demos/CSharpWebApp/Program.cs) · [app.js](demos/CSharpWebApp/wwwroot/app.js)
 
-```javascript
-async function send(method, path, body) {
-    const response = await fetch("/api/" + path, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-    });
-    if (!response.ok) throw new Error(await response.text());
-}
+Mit **CSharpWebApp** können Sie denselben Ablauf unter `http://127.0.0.1:5080` testen. **Send request** fragt den Dienststatus über `serviceApp/request` ab und wartet bis zu drei Sekunden. Das geht auch während der Fahrt. Das Ergebnis der Fahrt steht in `motion/x/result`.
 
-async function readSpeed(topic) {
-    const url = "/api/value?topic=" + encodeURIComponent(topic);
-    for (let i = 0; i < 50; i++) {
-        const response = await fetch(url, { cache: "no-store" });
-        if (response.ok) return (await response.json()).text;
-        if (response.status !== 404) throw new Error(await response.text());
-        await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    throw new Error("Receive timed out");
-}
+```powershell
+dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+```
 
-const topic = "equipment/demo/web/speed";
-await send("POST", "connect");
-try {
-    await send("POST", "watch", { filters: [topic] });
-    await send("POST", "publish", { topic, payload: 12.5 });
-    console.log(await readSpeed(topic));
-    await send("DELETE", "watch?filter=" + encodeURIComponent(topic));
-} finally {
-    await send("POST", "disconnect");
-}
+```csharp
+var reply = await mqtt.RequestAsync("serviceApp/request",
+    new { operation = "GetStatus" }, TimeSpan.FromSeconds(3), token);
 ```
 
 </details>

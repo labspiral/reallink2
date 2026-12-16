@@ -4,6 +4,96 @@
 
 [README](README.viVN.md) · [Broker](BROKER.viVN.md) · [Launcher](LAUNCHER.viVN.md) · [Demos](DEMOS.viVN.md)
 
+<a id="motion-topics"></a>
+
+## Di chuyển trục X và theo dõi tiến độ
+
+Dùng các chủ đề riêng để theo dõi tiến độ. Nếu chỉ cần xem trạng thái một lần, hãy dùng [truy vấn ngắn](#request-example).
+
+Khởi động broker và trình mô phỏng `CSharpServiceApp`. Trong `WinFormsApp`, `WpfApp` hoặc `VbApp`, chọn **Connect → Subscribe**, giữ vị trí đích là `100` rồi chọn **Publish**. **Read** hiển thị các giá trị nhận gần nhất. **Auto read** cập nhật màn hình mỗi 100 ms. [Thử bản demo chuyển động](DEMOS.viVN.md#motion-demo)
+
+```text
+HMI                        MQTT Broker                  CSharpServiceApp
+ |---- motion/x/cmd ---------->|---- Move (id=abc, 100) ---->|
+ |<--- motion/x/state ---------|<--- "Moving" ---------------|
+ |<--- motion/x/position ------|<--- 25 ---------------------|
+ |<--- motion/x/position ------|<--- 60 ---------------------|
+ |<--- motion/x/position ------|<--- 100 --------------------|
+ |<--- motion/x/state ---------|<--- "Ready" ----------------|
+ |<--- motion/x/result --------|<--- Completed (id=abc) -----|
+```
+
+### ConnectAsync → SubscribeAsync → PublishAsync → TryRead
+
+Dùng cùng một đối tượng `IMqtt` cho đến khi đóng cửa sổ. Kết nối và đăng ký một lần, sau đó gửi một lệnh mới mỗi khi nhấn nút.
+
+```csharp
+using System;
+using MQTTnet.Protocol;
+using Newtonsoft.Json.Linq;
+using SpiralLab.RealLink2;
+```
+
+**Connect → Subscribe**
+
+Đăng ký trước ba chủ đề nhận trạng thái, vị trí và kết quả. Mỗi lệnh di chuyển có một `id` mới. Tắt Retain khi gửi lệnh để ứng dụng mới đăng ký không nhận lại lệnh cũ.
+
+```csharp
+var config = new RealLinkMqttConfig { ClientId = "motion-hmi", IsAutoReconnect = true };
+IMqtt client = RealLinkFactory.Create(config);
+await client.ConnectAsync();
+await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
+```
+
+**Publish**
+
+```csharp
+string id = Guid.NewGuid().ToString("N");
+var move = new { id, command = "Move", position = 100 };
+// Chỉ xóa kết quả trước trong bộ nhớ đệm của máy khách này.
+client.Topics.Forget("motion/x/result");
+await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+```
+
+Với QoS 1, broker xác nhận đã nhận lệnh. Bộ nhớ đệm có thể vẫn chứa kết quả cũ. Hãy so sánh ID với lệnh mới.
+
+**Read**
+
+Khi nhấn nút hoặc khi bộ định giờ của giao diện chạy, hãy đọc giá trị mới nhất mà ứng dụng đã lưu.
+
+```csharp
+if (client.TryRead("motion/x/position", out TopicValue value))
+    txtPosition.Text = value.Text;
+```
+
+Giữa hai lần gọi `TryRead`, trục có thể đã đi qua nhiều vị trí. Dùng `OnMessageReceivedAsync` để xử lý từng tin nhắn nhận được. Trong C và C++, dùng hàm gọi lại khi nhận để xử lý JSON và `rl2_mqtt_try_read` để đọc số mới nhất.
+
+### Kiểm tra `id` và `status` trong kết quả
+
+```json
+{"id":"abc","status":"Completed","position":100}
+```
+
+Sơ đồ viết tắt ID là `abc`. **Matched** cho biết ID của kết quả khớp với lệnh gần nhất. Kiểm tra thêm `status` có bằng `Completed` hay không để xác nhận trục đã di chuyển xong.
+
+```csharp
+if (client.TryRead("motion/x/result", out TopicValue result))
+{
+    var data = result.ReadJson<JObject>();
+    if ((string)data["id"] == id && (string)data["status"] == "Completed")
+        Console.WriteLine(data["position"]);
+}
+```
+
+**Disconnect**
+
+```csharp
+await client.DisconnectAsync();
+client.Dispose();
+```
+
+[IMqtt.TryRead](#try-read) · [Native C · JSON](#native-json)
+
 ## Gửi một kết quả kiểm tra
 
 Camera ở trạm A vừa kiểm tra một linh kiện. Hãy hiển thị kết quả đạt lên màn hình.
@@ -113,9 +203,11 @@ internal class Program
 
 </details>
 
+<a id="native-json"></a>
+
 ### C / C++ · `reallink2_c.h`
 
-Truyền chuỗi UTF-8 kết thúc bằng byte 0. DLL kiểm tra JSON, bỏ byte cuối rồi gửi với kiểu `application/json`. `0` là thất bại, `1` là đã nhận để gửi. Xem phản hồi để biết ứng dụng kia đã làm gì.
+Truyền chuỗi UTF-8 kết thúc bằng byte 0. DLL kiểm tra JSON, bỏ byte cuối rồi gửi với kiểu `application/json`. `0` là thất bại, `1` là đã nhận để gửi.
 
 ```c
 const char *json = "{\"station\":\"A\",\"ok\":true}";
@@ -219,9 +311,30 @@ int main(void)
 
 Với Sampled, đăng ký topic JSON như `demo/result` trong `directPublishTopics` hoặc `direct_publish_topics` và gửi ngoài vòng lặp. `writeTopics` và `write_topics` chỉ dùng cho số.
 
-## Bạn cần nhận câu trả lời?
+<a id="request-example"></a>
 
-Chỉ cần báo kết quả thì gửi tin. Muốn biết ứng dụng kia đã sẵn sàng chưa thì gửi yêu cầu. Bên trả lời cần đăng ký `cppApp/check` trước.
+## Nâng cao · Gửi một truy vấn ngắn và nhận một phản hồi
+
+Dùng `RequestAsync` khi chỉ cần một phản hồi. Trong `CSharpWebApp`, gửi `{"operation":"GetStatus"}` đến `serviceApp/request`. `CSharpServiceApp` trả về trạng thái hiện tại. SDK ghép phản hồi với yêu cầu tương ứng.
+
+Ở đây `service` và `client` là hai máy khách đã kết nối. Chỉ chạy một ứng dụng trả lời truy vấn.
+
+```csharp
+const string topic = "serviceApp/request";
+service.RequestReceivedAsync += e =>
+    service.ReplyAsync(e.ApplicationMessage, new { online = service.IsConnected });
+await service.SubscribeAsync(topic);
+```
+
+```csharp
+var reply = await client.RequestAsync("serviceApp/request",
+    new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
+Console.WriteLine(PayloadHelper.FromString(reply));
+```
+
+Với `await`, giao diện vẫn hoạt động khi chờ phản hồi. `Request` trong .NET cùng với `rl2_mqtt_request` và `rl2_mqtt_request_json` trong C chặn luồng gọi. Không chờ phản hồi trong vòng lặp điều khiển hay hàm gọi lại khi nhận tin. Hết thời gian chờ nghĩa là phản hồi chưa đến đúng hạn. Lệnh có thể đã chạy nên hãy kiểm tra kết quả trước khi gửi lại.
+
+Với các ví dụ chạy trong cửa sổ dòng lệnh, hãy khởi động `CppApp` trước để đăng ký `cppApp/check`.
 
 ### [CApp](demos/CApp/main.c) → [CppApp](demos/CppApp/CppApp.cpp)
 
@@ -248,28 +361,40 @@ var answer = await client.RequestAsync("cppApp/check", new { id = 7 }, TimeSpan.
 Console.WriteLine(PayloadHelper.FromString(answer));
 ```
 
-## Tôi đọc được giá trị nào?
+<a id="try-read"></a>
 
-Ứng dụng nhớ số cuối cùng đã nhận. Nếu nhận `12.5` từ hai giây trước và chỉ chấp nhận số trong 250 ms thì lần đọc sẽ thất bại. Chỉ dùng số khi đọc thành công. Đọc đối tượng JSON từ tin nhận được.
+## `IMqtt.TryRead` trả về gì?
+
+Cả ba máy khách .NET đều hỗ trợ `TryRead`. Hàm đọc ngay giá trị trong bộ nhớ của máy khách mà không gửi truy vấn đến broker.
+
+**`RealLinkClient` và `RealLinkMqttClient`** · Sau khi đăng ký chủ đề mới bằng `SubscribeAsync`, hàm trả về `false` cho đến khi nhận được bản tin mới hoặc bản tin lưu giữ. Nếu `motion/x/position` lần lượt nhận `25 → 60 → 100`, khi đọc theo đúng tên chủ đề này, hàm trả về `true` và `TopicValue.Text` chứa `"100"`. `ReceivedAt` là thời điểm máy khách nhận tin theo UTC. `IsRetained` cho biết cờ Retain của bản tin nhận được.
 
 ```csharp
-if (client.TryRead("stage/in", TimeSpan.FromMilliseconds(250), out double speed))
-    Console.WriteLine(speed);
+if (client.TryRead("motion/x/position", out TopicValue value))
+    Console.WriteLine(value.Text + "  " + value.ReceivedAt + "  " + value.IsRetained);
+```
+
+Sau khi ngắt kết nối hoặc hủy đăng ký, giá trị cũ có thể vẫn còn. Bộ nhớ đệm thông thường lưu tối đa 2.048 chủ đề. Dữ liệu lớn hơn 16 KiB không cập nhật bộ nhớ đệm, nên có thể bạn vẫn đọc được giá trị trước đó. Yêu cầu và phản hồi không được lưu ở đây.
+
+**`RealLinkSampledClient`** · Máy khách tự đăng ký các đầu vào trong `readTopics` / `read_topics`. Các đầu vào này chỉ lưu số hữu hạn nhận qua kết nối hiện tại và bỏ qua bản tin lưu giữ. Cả hai cách đọc đều trả về `false` cho đến khi có mẫu hợp lệ. Các chủ đề khác dùng bộ nhớ đệm thông thường. `TopicValue.Text` chứa số dưới dạng văn bản và `IsRetained` là `false`.
+
+`maxAge` giới hạn thời gian kể từ lúc nhận tại máy khách. Ví dụ chỉ nhận một số JSON hữu hạn dài tối đa 64 byte trong vòng 250 ms. Nếu dữ liệu quá cũ, là chuỗi JSON `"100"` hoặc đối tượng JSON, hàm trả về `false`.
+
+```csharp
+if (client.TryRead("motion/x/position", TimeSpan.FromMilliseconds(250), out double position))
+    Console.WriteLine(position);
 ```
 
 ```c
-double speed;
-if (rl2_mqtt_try_read(client, "stage/in", 250, &speed))
-    printf("%.1f\n", speed);
+double position;
+if (rl2_mqtt_try_read(client, "motion/x/position", 250, &position))
+    printf("%.1f\n", position);
 ```
-
-`TryRead` đọc giá trị nhận gần nhất trong bộ nhớ cục bộ. Sau khi đăng ký, hãy đợi bản tin lưu giữ hoặc lần phát mới. Kiểm tra tên chủ đề chính xác và tuổi của dữ liệu.
 
 ## Đọc và ghi giá trị mới nhất với Sampled
 
 Ví dụ kiểm tra đầu ra mỗi 10 ms. Nếu ghi 1, 2 và 3 giữa hai lần kiểm tra thì chỉ giữ 3. Giá trị chưa gửi quá 150 ms bị loại bỏ. Các khoảng này không quy định chu kỳ điều khiển.
 
-- Kết nối sẽ tự đăng ký `readTopics` / `read_topics`. Các đầu vào này bỏ qua bản tin lưu giữ và dữ liệu từ phiên trước. Tuổi dữ liệu tính từ lúc nhận cục bộ.
 - `writeTopics` / `write_topics` lưu số hữu hạn mới nhất cho mỗi chủ đề. `true` hoặc `1` chỉ xác nhận đã lưu cục bộ. Tắt Retain. Giá trị trung gian có thể bị bỏ qua. Mất kết nối, ghi đồng thời hoặc mẫu không hợp lệ trả về `false` hoặc `0`.
 - Đăng ký các chủ đề phát trực tiếp ngoài vòng lặp trong `directPublishTopics` / `direct_publish_topics`. Đầu ra chưa đăng ký bị từ chối mà không gửi. Yêu cầu và phản hồi độc lập với danh sách này. Xử lý riêng lỗi mạng và hủy thao tác.
 
@@ -429,7 +554,7 @@ Dùng `rl2_module_host_run` để nhận lệnh khởi động và dừng, hoặ
 
 [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr)
 
-[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/DemoClient.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
+[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/MFCApp.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
 
 <a id="topics"></a>
 
@@ -446,26 +571,6 @@ Khi đăng ký, `+` khớp một cấp và `#` khớp mọi cấp còn lại. Đ
 | Liệt kê bộ đệm | `client.Topics.Snapshot(50, "equipment/axis/")` |
 | Hủy đăng ký | `await client.UnsubscribeAsync(new[] { "line/+/state", "vision/#" });` |
 | Xóa giá trị đệm | `client.Topics.Forget(topic);` |
-
-### .NET / Native C API
-
-| Thao tác | .NET · `IMqtt` | C / C++ |
-| --- | --- | --- |
-| Kết nối / Ngắt kết nối | `ConnectAsync()` · `DisconnectAsync()` | `rl2_mqtt_connect` · `rl2_mqtt_disconnect` |
-| Đăng ký | `SubscribeAsync(filter)` · `UnsubscribeAsync(filter)` | `rl2_mqtt_subscribe` · `rl2_mqtt_unsubscribe` |
-| Gửi | `PublishAsync(topic, value)` | `rl2_mqtt_publish` |
-| Đọc số | `TryRead(topic, age, out double value)` | `rl2_mqtt_try_read` |
-| Phát số | `await PublishAsync(topic, value)` | `rl2_mqtt_publish_double` |
-| Yêu cầu và phản hồi | `RequestAsync` / `Request` · `RequestReceivedAsync` → `ReplyAsync` | `rl2_mqtt_request` · `rl2_mqtt_reply` |
-| Gửi JSON | `PublishAsync` | `rl2_mqtt_publish_json` |
-| Hỏi bằng JSON | `RequestAsync` | `rl2_mqtt_request_json` |
-| Trả lời bằng JSON | `ReplyAsync` | `rl2_mqtt_reply_json` |
-
-Đối tượng tự chuyển thành JSON. Nếu có sẵn văn bản JSON, dùng `PayloadHelper.ParseJson(text)`. Chuỗi thông thường được gửi dưới dạng `text/plain`. JSON sai cú pháp gây ra `JsonException` trước khi gửi.
-
-Truyền chuỗi UTF-8 kết thúc bằng byte 0. DLL kiểm tra JSON, bỏ byte cuối rồi gửi với kiểu `application/json`. `0` là thất bại, `1` là đã nhận để gửi. Xem phản hồi để biết ứng dụng kia đã làm gì.
-
-Với Sampled, đăng ký topic JSON như `demo/result` trong `directPublishTopics` hoặc `direct_publish_topics` và gửi ngoài vòng lặp. `writeTopics` và `write_topics` chỉ dùng cho số.
 
 <details>
 <summary>Xem chi tiết</summary>
@@ -505,37 +610,6 @@ client.OnMessageReceivedAsync += e =>
     return Task.CompletedTask;
 };
 ```
-
-<a id="request-example"></a>
-
-### RequestAsync / ReplyAsync
-
-```csharp
-using System;
-using System.Threading.Tasks;
-using SpiralLab.RealLink2;
-
-internal class Program
-{
-    public static async Task Main()
-    {
-        using var vision = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "vision-0" });
-        using var hmi = RealLinkFactory.Create(new RealLinkMqttConfig { ClientId = "hmi-0" });
-        const string request = "equipment/vision/0/request";
-
-        vision.RequestReceivedAsync += e =>
-            vision.ReplyAsync(e.ApplicationMessage, new { ready = true });
-        await vision.ConnectAsync();
-        await vision.SubscribeAsync(request);
-        await hmi.ConnectAsync();
-
-        var reply = await hmi.RequestAsync(request, new { operation = "GetStatus" }, TimeSpan.FromSeconds(2));
-        Console.WriteLine(PayloadHelper.FromString(reply));
-    }
-}
-```
-
-Chủ đề phản hồi được tạo tự động nếu bỏ trống. Chạy `Request` đồng bộ trên luồng nền để tránh chặn giao diện và hàm nhận. Trong C++, gọi `rl2_mqtt_reply` với chủ đề và mã được cấp trước khi hàm nhận kết thúc.
 
 <a id="sampled-loop"></a>
 

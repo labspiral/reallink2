@@ -24,12 +24,12 @@ SVID는 상태값 번호, CEID는 사건 번호입니다. RPTID는 사건과 함
 2. [secsgem.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.json)에서 MQTT 브로커 설정과 `GemBind`, `GemPort`, `DeviceId`, `MaxAge` 항목을 확인하세요.
 3. HSMS-SS 장비는 수동 모드로 `GemBind:GemPort`(예제 `127.0.0.1:5001`)에서 접속을 기다립니다. 양쪽 DeviceId를 맞추세요. MQTT 시험 전에 호스트가 먼저 접속해 S1F13과 S1F17을 순서대로 보냅니다.
 
-프로젝트 폴더를 먼저 검사하세요. `--run`으로 지정한 시험 장치에 연결하고 Ctrl+C로 종료합니다.
+`--check`로 파일을 먼저 검사하세요. 두 번째 명령은 시험 장치에 연결합니다. 런처에 등록한 모듈은 런처에서 시작하고 중지하세요.
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\SecsGem"
 dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/SecsGemGatewayApp -- "$project"
 ```
 
 ## HSMS 타이머와 모니터

@@ -35,12 +35,12 @@ RealLink2 ブローカーを起動します。ブローカーがアプリ間で�
    - `SlmpC051` などのエラー時は該当ブロックの値だけが null になり、他のブロックの収集は続きます。
    - 通信断時は再接続します。
 
-プロジェクトを検査してから `--run` で試験装置に接続します。Ctrl+C で終了します。
+まず `--check` でファイルを確認します。次のコマンドは試験装置に接続します。登録済みのモジュールはランチャーで起動、停止します。
 
 ```powershell
 $project = "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\launcher\projects\RealLink1\gateways\Melsec"
 dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --check
-dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project" --run
+dotnet run -f net9.0 --project gateway/MelsecGatewayApp -- "$project"
 ```
 
 ## MQTT トピック

@@ -4,6 +4,10 @@
 
 [README](README.deDE.md)
 
+## v1.0.2
+
+- Die Desktop-Demos nutzen separate Themen für Bewegungsbefehle, Zustand, Position und Ergebnis.
+
 ## v1.0.1 (2026.12.15)
 
 - Ein Modul stürzt beim Start über den Launcher nicht mehr ab, wenn der Broker offline ist.
