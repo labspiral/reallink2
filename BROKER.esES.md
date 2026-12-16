@@ -23,7 +23,7 @@ Usa una red de pruebas aislada porque el bróker admite conexiones TCP anónimas
 Abre **RealLink2 Broker** desde el escritorio o el menú Inicio de Windows. Si usaste la ruta predeterminada, también puedes ejecutar el siguiente comando.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe"
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe"
 ```
 
 1. **Proyecto → Iniciar bróker** · `127.0.0.1:1883`
@@ -82,7 +82,7 @@ Pasa el cursor sobre un icono para ver su función. El engranaje abre la configu
 La pestaña **Seguimiento** de la parte inferior muestra los últimos valores de varios temas. No necesitas crear un cliente de prueba ni suscribirte por separado.
 
 1. Arrastra la fila `equipment/axis/0/speed` desde **Monitor de temas** hasta **Seguimiento**. También puedes hacer clic derecho y elegir **Añadir a seguimiento** o seleccionar la fila y pulsar `Insert`.
-2. Envía `12.5` y luego `13` al mismo tema. Si el resaltado está activo, el `13` de **Último valor** se ilumina unos dos segundos. Al enviar de nuevo `13`, la hora de **Última recepción** se ilumina medio segundo. En el monitor y en la lista de vigilancia, la fila seleccionada conserva su color. Una línea fina marca el borde izquierdo de la celda actualizada.
+2. Envía `12.5` y luego `13` al mismo tema. Si el resaltado está activo, el `13` de **Último valor** se ilumina unos dos segundos. Al enviar de nuevo `13`, la hora de **Última recepción** se ilumina medio segundo. En el monitor y en la lista de vigilancia, la fila seleccionada conserva su color. Un recuadro redondeado indica la actualización. En la fila seleccionada solo se resalta el borde de la celda.
 
 - Para añadir un tema antes del primer mensaje, escribe el nombre exacto en la búsqueda y pulsa `Enter` si no hay resultados. Si solo hay coincidencias parciales, `Enter` no añade nada.
 - Busca `equipment/axis/+/speed` y pulsa **+ Resultados**. Solo se añaden las coincidencias actuales, sin duplicados. Repite la operación para añadir ejes nuevos. Borrar la búsqueda conserva la lista.

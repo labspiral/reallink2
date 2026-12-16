@@ -65,6 +65,8 @@ Kéo cột đầu tiên để sắp xếp mô-đun trong một danh sách. Launc
 
 ## Chạy máy mô phỏng
 
+Xem danh sách đăng ký tại `hmi/Program.cs` và cách gửi `control/cmd` tại `hmi/OperatorWindow.xaml.cs`. `Controller.cs` kiểm tra yêu cầu và giao việc cho thiết bị. `Device.cs` trả kết quả cùng ID. HMI đọc `state` để cập nhật màn hình.
+
 Không cần thiết bị thật. HMI gửi yêu cầu. Bộ điều khiển kiểm tra phản hồi của từng thiết bị rồi chọn bước tiếp theo. Hãy thử **5 wafers** trên EFEM trước.
 
 Mỗi ví dụ có đầy đủ mã nguồn riêng. Nếu chỉ sao chép ví dụ EFEM, hãy giữ `demos/example_efem/` và `SpiralLab.RealLink2.CApi/` trong cùng một thư mục gốc. Dự án C++ dùng các tệp tiêu đề và thư viện trong thư mục thứ hai.
@@ -87,6 +89,8 @@ Mỗi ví dụ có đầy đủ mã nguồn riêng. Nếu chỉ sao chép ví d�
 
 Trong ví dụ GEM, chọn **Home → Remote → Host start**. HMI phải hiển thị **Online Remote**. Khi gateway trả lời `S2F41 START` bằng `S2F42 / HCACK 0`, máy chủ mô phỏng gửi `{"Id":"d01","Name":"START","HCACK":0}` đến `equipment/gem_equipment/01/gem/remote/start` với Retain tắt. Bộ điều khiển kiểm tra ID yêu cầu đang chờ và điều kiện vận hành trước khi chạy. Khi máy chủ kết nối lại, trạng thái trở về **Online Local**.
 
+Màn hình GEM tách riêng giao tiếp, quyền điều khiển và trạng thái xử lý. Máy chủ mẫu đọc SVID 105, 106 và 107 qua `S1F3 → S1F4`. Khi chạy từ xa, màn hình hiển thị `Communicating / Online Remote / Executing`.
+
 Xem `topics.csv` trong dự án. Với EFEM, đăng ký `equipment/efem/01/#`. Dùng Id mới cho từng lệnh và tắt Retain. Trục dừng sau 350 ms nếu không nhận lệnh mới. Mô phỏng không thay thế hệ thống an toàn của máy.
 
 GEM và PLC lần lượt dùng cổng TCP cục bộ 15501 và 15502. Hãy sao chép cả các thư mục con của bản dựng thông thường. Để đóng gói một tệp thực thi cùng JSON và CSV có thể chỉnh sửa trên Windows x64, hãy dùng các lệnh sau. Cần có môi trường chạy .NET 9.
@@ -106,11 +110,14 @@ Bạn có thể kiểm tra tấm wafer 300 mm mô phỏng mà không cần camer
 2. Trong Launcher, đặt thư mục chứa các dự án là `bin/Debug/projects`. Chọn `wafer_inspection`, nhấn **Detect modules** rồi chọn một tệp thực thi cho mỗi thư mục. Ví dụ dưới đây dùng .NET 9.
 3. Đăng ký theo thứ tự `vision` → `motion` → `hmi` rồi nhấn **Equipment Start**. Trong HMI, nhấn **Connect**. Khi thấy **CAM 01 / Online**, nhấn **Start**.
 
+Biên dịch với **Debug / x64**. Trong Launcher, chỉ đăng ký một bản `motion` bằng [C#](demos/example_wafer_inspection/motion/Program.cs) hoặc [C++](demos/example_wafer_inspection/motion_cpp/motion.cpp). Cả hai dùng cùng ID, lệnh, bản đồ wafer và số lượng theo bin. Giữ nguyên `vision` và `hmi`.
+
 ```text
 bin/Debug/projects/wafer_inspection/
   topics.csv
   modules/vision/net9.0/
   modules/motion/net9.0/
+  modules/motion/x64/
   modules/hmi/net9.0-windows/
 ```
 

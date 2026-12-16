@@ -20,7 +20,7 @@ namespace Equipment
                 string id = value.Labels[i + 4];
                 if (id == null || id == ids[i]) continue;
                 TopicValue item;
-                if (!client.TryRead(Link.Root + (i == 0 ? "left/image" : "right/image"), out item) || item.IsRetained)
+                if (!client.TryRead(Station.Root + (i == 0 ? "left/image" : "right/image"), out item) || item.IsRetained)
                     continue;
                 var frame = item.ReadJson<JObject>();
                 if (frame == null || (string)frame["Id"] != id) continue;

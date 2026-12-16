@@ -37,7 +37,7 @@
       <Setter Property="Foreground" Value="#57708A"/>
     </Style>
   </Window.Resources>
-  <Grid>
+  <Grid Background="#F0F4F8">
     <Grid.RowDefinitions>
       <RowDefinition Height="74"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>

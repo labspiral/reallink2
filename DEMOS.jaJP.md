@@ -67,6 +67,8 @@ bin/<Debug|Release>/projects/default/
 
 ## 仮想装置を動かす
 
+`hmi/Program.cs` で購読先を確認し、`hmi/OperatorWindow.xaml.cs` で `control/cmd` の発行を追います。`Controller.cs` が要求を確認して作業を指示し、`Device.cs` が同じ ID で結果を返します。HMI は `state` を読んで画面を更新します。
+
 実機は不要です。HMI が要求を送り、制御モジュールが各装置の応答を確認して次の工程を決めます。まず EFEM の **5 wafers** を試してください。
 
 各装置のサンプルには必要なソースコードがすべて含まれています。EFEM だけをコピーする場合は、同じルートに `demos/example_efem/` と `SpiralLab.RealLink2.CApi/` を配置してください。C++ プロジェクトは後者のヘッダーとライブラリを使います。
@@ -89,6 +91,8 @@ bin/<Debug|Release>/projects/default/
 
 GEM の例では **Home → Remote → Host start** を選び、HMI に **Online Remote** と表示されることを確認します。ゲートウェイが `S2F41 START` に `S2F42 / HCACK 0` を返すと、模擬ホストが `equipment/gem_equipment/01/gem/remote/start` に `{"Id":"d01","Name":"START","HCACK":0}` を Retain なしで送ります。制御モジュールは待機中の要求 ID と運転条件を確認してから動作を開始します。ホストの再接続後は **Online Local** に戻ります。
 
+GEM 画面では通信、制御権、処理の状態を個別に表示します。サンプルホストは `S1F3 → S1F4` で SVID 105、106、107 を読みます。リモート運転中は `Communicating / Online Remote / Executing` と表示されます。
+
 通信内容は各プロジェクトの `topics.csv` にあります。EFEM では `equipment/efem/01/#` を購読します。毎回新しい Id を使い、Retain はオフにします。指令が 350 ms 途切れると軸は停止します。実機の安全回路としては使用できません。
 
 GEM と PLC はローカル TCP ポート 15501 と 15502 を使用します。通常のビルドはサブフォルダーごとコピーします。Windows x64 で実行ファイルと編集用 JSON、CSV だけを配布するには、次の手順で発行します。.NET 9 ランタイムが必要です。
@@ -108,11 +112,14 @@ dotnet publish demos/example_plc_equipment/modbus/modbus.csproj -c Release -f ne
 2. Launcher のプロジェクト一覧のフォルダーを `bin/Debug/projects` に設定します。`wafer_inspection` を選び、**Detect modules** で各フォルダーから実行ファイルを1つずつ選びます。以下は .NET 9 の例です。
 3. `vision` → `motion` → `hmi` の順に登録して **Equipment Start** を押します。HMI で **Connect** を押し、**CAM 01 / Online** が表示されたら **Start** を押します。
 
+**Debug / x64** でビルドします。ランチャーで `motion` は [C#](demos/example_wafer_inspection/motion/Program.cs) か [C++](demos/example_wafer_inspection/motion_cpp/motion.cpp) の一方だけを登録します。ID、コマンド、ウェーハマップ、ビン別の集計は共通です。`vision` と `hmi` はそのまま使えます。
+
 ```text
 bin/Debug/projects/wafer_inspection/
   topics.csv
   modules/vision/net9.0/
   modules/motion/net9.0/
+  modules/motion/x64/
   modules/hmi/net9.0-windows/
 ```
 

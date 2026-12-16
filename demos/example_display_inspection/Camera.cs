@@ -58,7 +58,7 @@ namespace Equipment
 
         protected override Task BeforeReplyAsync(Command request, Reply reply, CancellationToken token)
         {
-            return PublishAsync(Link.Root + side + "/image",
+            return PublishAsync(Station.Root + side + "/image",
                 new { request.Id, request.Number, image = new { format = "png", data = image } }, cancellationToken: token);
         }
     }

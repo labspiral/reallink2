@@ -23,7 +23,7 @@ Nutzen Sie für die anonymen, unverschlüsselten TCP-Verbindungen ein isoliertes
 Öffnen Sie **RealLink2 Broker** über den Desktop oder das Windows-Startmenü. Bei einer Installation im Standardordner funktioniert auch der folgende Befehl.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe"
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe"
 ```
 
 1. **Projekt → Broker starten** · `127.0.0.1:1883`
@@ -86,7 +86,7 @@ Im Nutzdateneditor speichert die Diskette die Eingabe und die Uhr lädt die zule
 Auf dem unteren Tab **Beobachten** sehen Sie aktuelle Werte mehrerer Themen zusammen. Dazu brauchen Sie weder einen Testclient noch ein eigenes Abonnement.
 
 1. Ziehen Sie `equipment/axis/0/speed` vom **Themenmonitor** auf die **Beobachten**. Alternativ wählen Sie per Rechtsklick **Zur Beobachtungsliste hinzufügen** oder markieren die Zeile und drücken `Insert`.
-2. Senden Sie erst `12.5`, dann `13` an dasselbe Thema. Bei aktivierter Hervorhebung leuchtet die `13` unter **Letzter Wert** etwa zwei Sekunden lang auf. Senden Sie erneut `13`, leuchtet die Uhrzeit unter **Letzter Empfang** eine halbe Sekunde lang auf. Im Themenmonitor und in der Beobachtungsliste behält die ausgewählte Zeile ihre Farbe. Eine schmale Linie links markiert die aktualisierte Zelle.
+2. Senden Sie erst `12.5`, dann `13` an dasselbe Thema. Bei aktivierter Hervorhebung leuchtet die `13` unter **Letzter Wert** etwa zwei Sekunden lang auf. Senden Sie erneut `13`, leuchtet die Uhrzeit unter **Letzter Empfang** eine halbe Sekunde lang auf. Im Themenmonitor und in der Beobachtungsliste behält die ausgewählte Zeile ihre Farbe. Ein abgerundetes Feld kennzeichnet die Aktualisierung. In ausgewählten Zeilen wird nur der Rand hervorgehoben.
 
 - Um ein Thema vor der ersten Nachricht hinzuzufügen, geben Sie den vollständigen Namen in die Suche ein und drücken bei leerer Trefferliste `Enter`. Bei ausschließlich teilweisen Treffern fügt `Enter` nichts hinzu.
 - Suchen Sie nach `equipment/axis/+/speed` und klicken Sie auf **+ Treffer**. Nur aktuelle Treffer werden aufgenommen, jeder einmal. Für neue Achsen wiederholen Sie den Vorgang. Beim Leeren des Suchfelds bleibt die Liste erhalten.

@@ -23,7 +23,7 @@ Dùng mạng thử nghiệm cách ly vì broker cho phép kết nối TCP ẩn d
 Mở **RealLink2 Broker** từ màn hình nền hoặc menu Start của Windows. Nếu đã cài vào thư mục mặc định, bạn cũng có thể chạy lệnh sau.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe"
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe"
 ```
 
 1. **Dự án → Chạy broker** · `127.0.0.1:1883`
@@ -82,7 +82,7 @@ Di chuột lên biểu tượng để xem chức năng. Nhấn bánh răng để
 Thẻ **Theo dõi** phía dưới hiển thị giá trị mới nhất của nhiều chủ đề. Bạn không cần tạo máy khách thử nghiệm hay đăng ký nhận riêng.
 
 1. Kéo dòng `equipment/axis/0/speed` từ **Theo dõi chủ đề** vào **Theo dõi**. Bạn cũng có thể nhấp chuột phải và chọn **Thêm vào danh sách theo dõi** hoặc chọn dòng rồi nhấn `Insert`.
-2. Gửi `12.5` rồi gửi `13` đến cùng chủ đề. Khi bật hiệu ứng, số `13` trong cột **Giá trị mới nhất** sẽ sáng lên khoảng 2 giây. Gửi lại `13`, thời gian ở cột **Nhận lần cuối** sẽ sáng lên 0,5 giây. Trong bảng chủ đề và danh sách theo dõi, hàng đã chọn giữ nguyên màu. Một vạch mảnh ở mép trái cho biết ô vừa cập nhật.
+2. Gửi `12.5` rồi gửi `13` đến cùng chủ đề. Khi bật hiệu ứng, số `13` trong cột **Giá trị mới nhất** sẽ sáng lên khoảng 2 giây. Gửi lại `13`, thời gian ở cột **Nhận lần cuối** sẽ sáng lên 0,5 giây. Trong bảng chủ đề và danh sách theo dõi, hàng đã chọn giữ nguyên màu. Ô vừa cập nhật có nền bo góc. Trên hàng đã chọn, chỉ đường viền của ô được tô sáng.
 
 - Để thêm chủ đề trước khi nhận tin đầu tiên, nhập tên chính xác vào ô tìm kiếm và nhấn `Enter` khi không có kết quả. Nếu chỉ có kết quả khớp một phần, `Enter` sẽ không thêm chủ đề.
 - Tìm `equipment/axis/+/speed` rồi nhấn **+ Kết quả**. Chỉ các chủ đề hiện có được thêm, mỗi chủ đề một lần. Khi có trục mới, hãy lặp lại thao tác này. Xóa từ khóa không làm mất danh sách.

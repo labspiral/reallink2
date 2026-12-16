@@ -130,7 +130,9 @@ Cancelar termina sin registrar.
 
 El lanzador detecta los comandos disponibles. Cada carpeta situada directamente en `modules/` ocupa una fila. Si `Camera/` contiene `Debug/Camera.exe` y `Release/Sensor.dll`, elija una ruta en esa fila. **Seleccionar todo** también registra un solo archivo por carpeta. Para ejecutar ambos programas, coloque cada uno en una carpeta distinta dentro de `modules/`.
 
-Si al iniciar el equipo aparece la dirección de un bróker local, compruebe que esté activo y vuelva a intentarlo. Se usa la configuración efectiva de cada módulo.
+Launcher comprueba el bróker antes de iniciar o reiniciar módulos. Si no responde, se aplaza toda la operación y los módulos en marcha siguen activos. Inicie el bróker en la dirección indicada y vuelva a pulsar **Iniciar** o **Iniciar equipo**. Las aplicaciones con conexión manual se pueden abrir por separado.
+
+En el modo de configuración del programa, `mqtt.default.json` junto al ejecutable de cada ejemplo de consola indica la dirección que Launcher debe comprobar. Actualice el archivo si cambia la dirección en el código. Los programas sin dirección declarada gestionan su propia conexión.
 
 Selecciona un módulo y pulsa **Abrir carpeta del módulo** en la barra inferior para ver la carpeta del ejecutable en el Explorador.
 

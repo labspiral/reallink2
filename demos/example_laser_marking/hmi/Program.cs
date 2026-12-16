@@ -10,14 +10,13 @@ namespace Equipment
         [STAThread]
         private static void Main()
         {
-            // No direct commands to the devices. Observe the controller and the camera feeds.
-            // 장치에 직접 명령하지 않습니다. 제어기 상태와 카메라 영상을 구독합니다.
+            // Connect restores these subscriptions. The controller sends the state and acknowledges each command.
+            // 연결하면 아래 토픽을 구독합니다. 제어기가 현재 상태와 명령별 승인 결과를 보냅니다.
             var config = new RealLinkMqttConfig
             {
                 ClientId = Station.Project + "_hmi",
                 IsAutoReconnect = true,
-                SubscribeTopics = new[] { Link.Root + "state", Link.Root + "control/ack",
-                    Link.Root + "alarm", Link.Root + "result", Link.Root + "+/image" }
+                SubscribeTopics = new[] { Station.Root + "state", Station.Root + "control/ack" }
             };
             using (IMqtt client = RealLinkFactory.Create(config))
             {

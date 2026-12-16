@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="..\mqtt.default.json" Link="mqtt.default.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
     <Compile Include="..\Station.cs" Link="Station.cs" />
     <Compile Include="..\Contract.cs" Link="Contract.cs" />

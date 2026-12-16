@@ -128,7 +128,9 @@ Hủy sẽ dừng quét mà không đăng ký.
 
 Launcher tự nhận diện các lệnh được hỗ trợ. Mỗi thư mục ngay dưới `modules/` có một dòng. Ví dụ, nếu `Camera/` chứa `Debug/Camera.exe` và `Release/Sensor.dll`, hãy chọn một đường dẫn trên dòng đó. **Chọn tất cả** cũng chỉ đăng ký một tệp cho mỗi thư mục. Để chạy cả hai chương trình, hãy đặt chúng vào hai thư mục riêng ngay dưới `modules/`.
 
-Nếu khi khởi động thiết bị có thông báo về địa chỉ broker cục bộ, hãy kiểm tra broker tại đó rồi thử lại. Launcher kiểm tra cấu hình kết nối thực tế của từng mô-đun.
+Launcher kiểm tra broker trước khi khởi động hoặc khởi động lại. Nếu không kết nối được, Launcher hoãn toàn bộ thao tác và giữ nguyên các mô-đun đang chạy. Bật broker tại địa chỉ hiển thị rồi nhấn lại **Khởi động** hoặc **Khởi động thiết bị**. Bạn vẫn có thể mở riêng các ứng dụng kết nối thủ công.
+
+Khi dùng cấu hình của chương trình, các ví dụ console dùng tệp `mqtt.default.json` cạnh tệp thực thi để báo cho Launcher địa chỉ cần kiểm tra. Nếu đổi địa chỉ trong mã, hãy cập nhật cả tệp này. Chương trình không khai báo địa chỉ sẽ tự xử lý kết nối.
 
 Chọn một mô-đun rồi nhấn **Mở thư mục mô-đun** ở thanh công cụ bên dưới để mở thư mục chứa tệp thực thi trong Explorer. Với mô-đun chạy độc lập, thư mục này là nơi chứa tệp đang chạy.
 

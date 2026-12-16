@@ -4,143 +4,15 @@
 
 **RealLink2 ist eine Plattform für Kommunikation und Modulverwaltung in Anlagen zur Halbleiter- und Displayfertigung.** Entwickeln Sie die Steuerung von Motoren und Aktoren, die Bedienoberfläche (HMI), die Bildprüfung und die Lasersteuerung als eigene Programme. Module in .NET, C und C++ tauschen auch auf unterschiedlichen Plattformen Daten über MQTT 5 aus.
 
-Eine Anlage markiert jedes Display mit einer Kennung. Auf einem Bildschirm sieht das Bedienpersonal die Position, die Bearbeitungszeit, das Prüfergebnis und die Stückzahl.
-
-[![RealLink2 · MQTT](https://github.com/user-attachments/assets/cb89980f-c78b-46bf-8590-99b46512e783)](https://github.com/user-attachments/assets/cb89980f-c78b-46bf-8590-99b46512e783)
-
-[Broker](BROKER.deDE.md) · [Launcher](LAUNCHER.deDE.md) · [Demos](DEMOS.deDE.md) · [Änderungsverlauf](HISTORY.deDE.md) · [Drittlizenzen](THIRDPARTY-LICENSE.deDE.md) · [Ein .NET-Modul erstellen](DEMOS.deDE.md#module-template) · [.NET / Native C API](API.deDE.md)
-
 [Entwicklerhandbuch](https://github.com/labspiral/reallink2/blob/main/docs/RealLink2_Developer_Manual.deDE.docx) · [Produktpräsentation auf Englisch](https://github.com/labspiral/reallink2/blob/main/docs/RealLink2_Overview.pptx) · [Produktpräsentation auf Koreanisch](https://github.com/labspiral/reallink2/blob/main/docs/RealLink2_Overview.koKR.pptx)
 
-## Vorteile
+## MQTT im Überblick
 
-- **Bereitstellung und Betrieb je Projekt.** Importieren Sie die veröffentlichten Modulordner in den Launcher, legen Sie die Startreihenfolge fest und prüfen Sie die Verbindungen. Das gemeinsame Protokoll zeigt Warnungen und Fehler aller Module in zeitlicher Reihenfolge.
-- **[Gateways](GATEWAY.deDE.md)** — Verbinden Sie SPS und Fabrikrechner über integrierte oder eigene Gateways.
-- Mehrere Clients gleichzeitig erreichen und Abonnements im Betrieb gesammelt ändern.
-- Asynchrone Anfragen oder synchrones Warten mit Zeitlimit. **Sampled** — Aktuelle Messwerte lokal lesen und schreiben. MQTT läuft im Hintergrund.
-- QoS 0 / 1 / 2 · Retain · TCP_NODELAY
+MQTT verteilt Nachrichten nach Namen. Der Name heißt **Topic**, der Inhalt **Payload**. Sendet die Achse `25.0` an `motion/x/position`, erhalten das Bedienpanel und die Protokollierung den Wert, sofern beide dieses Topic abonniert haben.
 
-[MQTT](#mqtt) · [Schnellstart](#start) · [MQTT-Nachrichtenfluss](#flow) · [Sampled](API.deDE.md#sampled-loop) · [Plattformbeispiele](#examples)
+## Module entwickeln und verbinden
 
-## Fünf Module für die Displaybeschriftung
-
-Die Achssteuerung positioniert das Display. Die Lasersteuerung bringt die Kennung auf. Die Bildprüfung kontrolliert mit einer Kamera, ob die Kennung lesbar ist. Ein Gateway liest die Stückzahl aus der SPS. Alle vier Module senden ihre Daten an den Broker. Die Bedienoberfläche abonniert die benötigten Topics.
-
-```mermaid
-flowchart LR
-    M["Achssteuerung"] -->|Position| B["RealLink2 Broker"]
-    L["Lasersteuerung"] -->|Auftragsergebnis| B
-    V["Bildprüfung"] -->|Prüfergebnis| B
-    PLC["PLC"] -->|D101| G["Gateway"]
-    G -->|Stückzahl| B
-    B -->|Abonnierte Werte| UI["Bedienoberfläche · HMI"]
-```
-
-Alle folgenden Topics beginnen mit `equipment/eq01/`.
-
-| Modul | Topic | Beispiel |
-| --- | --- | --- |
-| Achssteuerung | `motion/x/position` | Sendet die aktuelle X-Position in mm. |
-| Lasersteuerung | `laser/process/result` | Meldet für Auftrag `L01` eine Bearbeitungszeit von 125 ms. |
-| Bildprüfung | `vision/inspection/result` | Meldet für Bild `F01` das Ergebnis `PASS` und null Fehler. |
-| Gateway | `state/count` | Liest die Stückzahl 112 aus dem SPS-Register `D101` und sendet sie. |
-| Bedienoberfläche (HMI) | `motion/+/position` | Zeigt mit einem Abonnement die Positionen der X- und Y-Achse an. |
-
-Ein weiterer Bildschirm kann dieselben Topics abonnieren, ohne den Sender zu ändern.
-
-Zeitkritische Achsbewegungen und Verriegelungen gehören in die lokale Steuerung. Prüfen Sie das Alter der letzten Position, bevor Sie den gespeicherten Wert verwenden.
-
-## Einstieg mit der Beispiellösung
-
-1. Laden Sie das gemeinsame Installationsprogramm für RealLink2 Broker und Launcher für Windows x64 von [GitHub Releases](https://github.com/labspiral/reallink2/releases) herunter. Installieren Sie zuerst .NET 10 Desktop Runtime und ASP.NET Core 10 Runtime (x64). Lassen Sie beide Anwendungen ausgewählt.
-2. Erstellen Sie `reallink2.sln` im Debug-Modus mit dem .NET 9 SDK und Visual Studio 2022 ab 17.12. Das Client-SDK kommt von NuGet.org.
-3. Klicken Sie im Broker auf **Broker starten**. Verwenden Sie ein getrenntes Testnetz. Die Standardadresse ist `127.0.0.1:1883`.
-4. Wählen Sie im Launcher unter **Einstellungen → Allgemein → Projektverzeichnis** den unten angegebenen übergeordneten Ordner aller Projekte. Wählen Sie weder `default` noch `modules`. `bin\Debug\projects`
-5. Wählen Sie `default` und **Module erkennen**. Prüfen Sie Pfade und IDs, markieren Sie `CSharpConsoleApp`, speichern Sie und klicken Sie auf **Anlage starten**.
-6. Suchen Sie im Broker nach `equipment/console/sequence/cycleHz`. Wird der Wert aktualisiert, sendet die Konsole Daten.
-
-```text
-projects/
-├── default/
-│   ├── modules/
-│   │   └── CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
-│   ├── modules.json
-│   ├── mqtt.json
-│   ├── gateways/
-│   └── logs/
-└── RealLink1/
-    └── modules/
-```
-
-Jedes Projekt speichert seine Module und die Startreihenfolge in `modules.json`. Bei manueller Verbindung klicken Sie nach dem Start auf **Verbinden**.
-
-[MCP — Anlagenzustand mit KI prüfen](MCP.deDE.md)
-
-[Module als EXE oder .NET-DLL](LAUNCHER.deDE.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
-
-## Ein Prüfergebnis senden
-
-Die Kamera an Station A hat ein Teil geprüft. Auf dem Bildschirm soll zu sehen sein, dass es die Prüfung bestanden hat.
-
-Das **Topic** ist der gemeinsame Name. Beide Apps verwenden `demo/result`.
-
-Die **Nutzdaten** sind der Inhalt. JSON gibt den Werten Namen. `station` nennt den Prüfplatz. `ok` ist bei Erfolg `true`, bei einem Fehler `false`.
-
-```json
-{"station":"A","ok":true}
-```
-
-1. Starten Sie den RealLink2-Broker. Er leitet Nachrichten zwischen den Apps weiter.
-2. Öffnen Sie einen Testclient und verbinden Sie ihn. Abonnieren Sie `demo/result`. So weiß der Broker, welche Nachrichten Sie empfangen möchten.
-3. Verbinden Sie einen zweiten Client mit einer anderen ID. Wählen Sie JSON und senden Sie den Inhalt oben an `demo/result`. Lassen Sie Retain ausgeschaltet.
-4. Im ersten Client erscheinen `A` und `true`.
-5. Ziehen Sie im Broker die Zeile `demo/result` auf die [Beobachten](BROKER.deDE.md#watch-list). Setzen Sie `ok` auf `false` und senden Sie erneut. Der Wert wird auch während der Suche nach anderen Themen aktualisiert.
-
-### Aus der eigenen App senden
-
-Nach dem Verbinden kann eines dieser Beispiele den zweiten Client ersetzen.
-
-**.NET**
-
-```csharp
-await client.PublishAsync("demo/result", new { station = "A", ok = true });
-```
-
-**C / C++**
-
-```c
-rl2_mqtt_publish_json(client, "demo/result", "{\"station\":\"A\",\"ok\":true}", 1, 0);
-```
-
-[Ohne Code ausprobieren](BROKER.deDE.md) · [.NET / Native C API](API.deDE.md) · [JSON mit C und C++ testen](DEMOS.deDE.md#native-json)
-
-## MQTT
-
-Jeder Client verbindet sich mit einem Broker.
-
-Dieser verteilt Nachrichten nach Thema.
-
-Der Sender braucht keine Empfängeradressen.
-
-Abonniert das HMI `equipment/axis/+/speed` und der Logger `equipment/axis/#`, erhalten beide die JSON-Zahl `12.5` für `equipment/axis/0/speed`.
-
-Format und Einheit wie mm/s vorher vereinbaren.
-
-QoS gilt je Verbindung.
-
-0 bedeutet höchstens einmal, 1 mindestens einmal mit möglichen Duplikaten, 2 genau einmal.
-
-Prüfen Sie über `motion/x/result`, ob die Bewegung abgeschlossen ist.
-
-Retain hält die letzte gespeicherte Nachricht pro Thema für neue Abonnenten vor.
-
-Für Zustände verwenden, bei einmaligen Befehlen ausschalten.
-
-[MQTT](https://mqtt.org/) · [MQTT 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html)
-
-## Welche Funktionen benötigen Sie?
-
-Wählen Sie eine Konfiguration nach den benötigten Funktionen. Alle Clients können publizieren, abonnieren, Anfragen beantworten und protokollieren. Dies gilt für Programme mit und ohne Fenster.
+Legen Sie für jedes Modul eine Aufgabe sowie die Topics und Datenformate fest. Das HMI fordert eine Bewegung an. Die Steuerung prüft die Anlage und beauftragt den Antrieb. Die Kamera meldet das Prüfergebnis, der Laser das Ende der Markierung.
 
 | Funktionen | .NET · `RealLinkFactory.Create(config)` | C / C++ · `rl2_config` |
 | --- | --- | --- |
@@ -148,71 +20,76 @@ Wählen Sie eine Konfiguration nach den benötigten Funktionen. Alle Clients kö
 | MQTT + Start, Stopp und Reset | `RealLinkModuleConfig` → `RealLinkClient` | `rl2_module_create` |
 | Sampled · zusätzlich lokale Messwerte | `RealLinkSampledModuleConfig` → `RealLinkSampledClient` | `rl2_module_sampled_create` |
 
-Zum direkten Verbinden rufen Sie `ConnectAsync` auf. Soll die EXE Start-, Stopp- und Reset-Befehle verarbeiten, verwenden Sie `ModuleHost.RunAsync`.
+[.NET / Native C API](API.deDE.md) · [Demos](DEMOS.deDE.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2)
 
-**Client-Beispiele** — [WinForms](demos/WinFormsApp/Program.cs) · [WPF](demos/WpfApp/Program.cs) · [C#](demos/CSharpConsoleApp/Program.cs) · [C++](demos/CppApp/CppApp.cpp) · [C](demos/CApp/main.c)
+## Broker
 
-## Lizenz
+Der Broker verbindet Module auf mehreren PCs. Prüfen Sie Topics, Empfangszeiten und Werte. Nehmen Sie wichtige Topics in die Beobachtungsliste auf. [Broker](BROKER.deDE.md)
 
-`SpiralLab.RealLink2` und `SpiralLab.RealLink2.Gateway` sind auch für die gewerbliche Nutzung kostenlos. Sie dürfen die unveränderten DLLs mit einer fertigen Anwendung kostenlos weitergeben. Änderungen und der separate Weiterverkauf der SDKs sind untersagt. (NuGet · `SDK-LICENSE.txt`)
+<a href="https://github.com/user-attachments/assets/f9b14364-365d-45fd-afc4-5bd4a68f6ab7"><img src="https://github.com/user-attachments/assets/f9b14364-365d-45fd-afc4-5bd4a68f6ab7" width="560" alt="Broker"></a>
 
-- Für die gewerbliche Nutzung des RealLink2-Brokers ist der Kauf einer Lizenz erforderlich.
-- Mit einem gültigen Lizenzschlüssel für SpiralLab.Sirius3 nutzen Sie den RealLink2-Broker kostenlos. Ein zusätzlicher Kauf ist nicht erforderlich.
-- E-Mail · [hcchoi@spirallab.co.kr](mailto:hcchoi@spirallab.co.kr) | [https://spirallab.co.kr](https://spirallab.co.kr)
+## Launcher
 
-> Ohne Lizenzschlüssel läuft der Broker 30 Minuten im Testmodus.
+Registrieren Sie Module je Projekt, legen Sie die Startreihenfolge fest und prüfen Sie Verbindungen und Protokolle. [Launcher](LAUNCHER.deDE.md) · [MCP](MCP.deDE.md)
 
-[Vollständige Lizenzvereinbarung für den Broker](LICENSE.deDE.md)
+<a href="https://github.com/user-attachments/assets/120ea00c-bb40-40e2-89cf-5aef54315394"><img src="https://github.com/user-attachments/assets/120ea00c-bb40-40e2-89cf-5aef54315394" width="560" alt="Launcher"></a>
 
 <a id="start"></a>
 
-## Schnellstart
+## Schnellstart mit der Demo-Lösung
 
-Starten Sie den Broker und den Simulator `CSharpServiceApp`. Wählen Sie in `WinFormsApp`, `WpfApp` oder `VbApp` **Connect → Subscribe**. Lassen Sie die Zielposition auf `100` und klicken Sie auf **Publish**. **Read** zeigt die zuletzt empfangenen Werte an. **Auto read** aktualisiert die Anzeige alle 100 ms.
+1. Laden Sie das gemeinsame Installationsprogramm für RealLink2 Broker und Launcher für Windows x64 von [GitHub Releases](https://github.com/labspiral/reallink2/releases) herunter. Installieren Sie zuerst .NET 10 Desktop Runtime und ASP.NET Core 10 Runtime (x64). Lassen Sie beide Anwendungen ausgewählt.
+2. Erstellen Sie [reallink2.sln](reallink2.sln) im Debug-Modus mit dem .NET 9 SDK und Visual Studio 2022 ab 17.12. Das Client-SDK kommt von NuGet.org.
+3. Klicken Sie im Broker auf **Broker starten**. Verwenden Sie ein getrenntes Testnetz. Die Standardadresse ist `127.0.0.1:1883`.
+4. Wählen Sie im Launcher unter **Einstellungen → Allgemein → Projektverzeichnis** den unten angegebenen übergeordneten Ordner aller Projekte. Wählen Sie weder `default` noch `modules`. `bin\Debug\projects`
+5. Wählen Sie `default` und **Module erkennen**. Prüfen Sie Pfade und IDs, markieren Sie `CSharpConsoleApp`, speichern Sie und klicken Sie auf **Anlage starten**.
+6. Suchen Sie im Broker nach `equipment/console/sequence/cycleHz`. Wird der Wert aktualisiert, sendet die Konsole Daten.
 
-`motion/x/cmd` → `motion/x/state` (`Moving`) → `motion/x/position` (25 → 60 → 100) → `motion/x/state` (`Ready`) → `motion/x/result` (`Completed`)
+```text
+bin/Debug/projects/
+├─ default/
+│  ├─ modules.json
+│  └─ modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe
+└─ wafer_inspection/
+   └─ modules/   (motion, vision, hmi)
+```
 
-[Bewegungsdemo ausprobieren](DEMOS.deDE.md#motion-demo) · [ConnectAsync → SubscribeAsync → PublishAsync → TryRead](API.deDE.md#motion-topics)
+## Erweiterte Demos
 
-[Viele Themen verwalten](API.deDE.md#topics) · [.NET / Native C API](API.deDE.md) · [Nutzdatengröße](API.deDE.md#payload-size) · [Sampled](API.deDE.md#sampled-loop)
+Erstellen Sie die Lösung im Beispielordner und wählen Sie das zugehörige Projekt im Launcher. Registrieren Sie je Achse entweder die C#- oder die C++-Version. [DEMOS](DEMOS.deDE.md#equipment-examples)
 
-<a id="flow"></a>
+| Ansicht | Anlagenbeispiel |
+| --- | --- |
+| <a href="https://github.com/user-attachments/assets/90e3e08e-985b-4f68-bd7f-65ca943047ea"><img src="https://github.com/user-attachments/assets/90e3e08e-985b-4f68-bd7f-65ca943047ea" width="228" alt="Prüfen Sie Defekte und Stückzahlen je Bin auf der Waferkarte."></a> | [`example_wafer_inspection`](demos/example_wafer_inspection/example_wafer_inspection.sln)<br>Prüfen Sie Defekte und Stückzahlen je Bin auf der Waferkarte. |
+| <a href="https://github.com/user-attachments/assets/efbcd1e9-2978-4134-a208-55cf85d72d1b"><img src="https://github.com/user-attachments/assets/efbcd1e9-2978-4134-a208-55cf85d72d1b" width="228" alt="Verfolgen Sie einen Wafer vom Ladeport über die Ausrichtung zum Zielport."></a> | [`example_efem`](demos/example_efem/example_efem.sln)<br>Verfolgen Sie einen Wafer vom Ladeport über die Ausrichtung zum Zielport. |
+| <a href="https://github.com/user-attachments/assets/3ab83f30-b5de-48fd-9015-ed8e1062f0d6"><img src="https://github.com/user-attachments/assets/3ab83f30-b5de-48fd-9015-ed8e1062f0d6" width="228" alt="Verfolgen Sie Ausrichtung, Markierung und Prüfung nach Rezept."></a> | [`example_laser_marking`](demos/example_laser_marking/example_laser_marking.sln)<br>Verfolgen Sie Ausrichtung, Markierung und Prüfung nach Rezept. |
+| <a href="https://github.com/user-attachments/assets/4605d208-cc67-460a-a116-8743b8ba8efa"><img src="https://github.com/user-attachments/assets/4605d208-cc67-460a-a116-8743b8ba8efa" width="228" alt="Sortieren Sie geprüfte Teile auf einem Förderband."></a> | [`example_conveyor`](demos/example_conveyor/example_conveyor.sln)<br>Sortieren Sie geprüfte Teile auf einem Förderband. |
+| <a href="https://github.com/user-attachments/assets/22af9095-0482-42b0-b6f9-ab40f862d919"><img src="https://github.com/user-attachments/assets/22af9095-0482-42b0-b6f9-ab40f862d919" width="228" alt="Starten Sie vom Host und beobachten Sie Kommunikation, Steuerung und Prozess in GEM."></a> | [`example_gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln)<br>Starten Sie vom Host und beobachten Sie Kommunikation, Steuerung und Prozess in GEM. |
+| <a href="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f"><img src="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f" width="228" alt="Vergleichen Sie zwei Kamerabilder auf Paneldefekte."></a> | [`example_display_inspection`](demos/example_display_inspection/example_display_inspection.sln)<br>Vergleichen Sie zwei Kamerabilder auf Paneldefekte. |
+| <a href="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6"><img src="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6" width="228" alt="Vergleichen Sie Modbus-TCP-Register und simulierten Druck."></a> | [`example_plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln)<br>Vergleichen Sie Modbus-TCP-Register und simulierten Druck. |
 
 ## MQTT-Nachrichtenfluss
 
-### Abonnieren · Senden · Letzten Wert lesen
+Abonnieren Sie zuerst die Rückmeldungen. Verwenden Sie `PublishAsync` und `TryRead` für mehrere Aktualisierungen je Befehl, `RequestAsync` und `ReplyAsync` für eine kurze Abfrage mit einer Antwort.
 
 ```mermaid
 sequenceDiagram
-    participant A as Sender
-    participant M as MQTT-Broker
-    participant B as Empfänger
-    B->>M: SubscribeAsync("equipment/axis/+/speed")
-    M-->>B: SUBACK
-    A->>M: PublishAsync("equipment/axis/0/speed", 12.5)
-    M->>B: PUBLISH 12.5
-    B->>B: Cache aktualisieren und OnMessageReceivedAsync aufrufen
-    B->>B: TryRead("equipment/axis/0/speed") → 12.5
+    participant H as WpfApp
+    participant B as Broker
+    participant M as CSharpServiceApp
+    H->>B: SubscribeAsync motion/x/state, motion/x/position, motion/x/result
+    M->>B: SubscribeAsync motion/x/cmd
+    H->>B: PublishAsync motion/x/cmd · Move 100
+    B->>M: motion/x/cmd
+    M->>B: motion/x/state · Moving
+    B->>H: Moving
+    M->>B: motion/x/position · 25 → 60 → 100
+    B->>H: 25 → 60 → 100
+    M->>B: motion/x/state · Ready
+    B->>H: Ready
+    M->>B: motion/x/result
+    B->>H: motion/x/result · Completed
 ```
-
-### Für Fortgeschrittene · Eine kurze Abfrage mit einer Antwort
-
-Senden Sie in `CSharpWebApp` die Anfrage `GetStatus` an `serviceApp/request`. `CSharpServiceApp` antwortet einmal mit dem aktuellen Zustand.
-
-```mermaid
-sequenceDiagram
-    participant A as Anfragender Client
-    participant M as MQTT-Broker
-    participant B as Antwortender Client
-    B->>M: Anfragethema abonnieren
-    A->>M: Bei Bedarf Antwortthema abonnieren
-    A->>M: RequestAsync
-    M->>B: Anfrage, Antwortthema und Korrelationsdaten
-    B->>M: ReplyAsync
-    M-->>A: Antwort mit passenden Korrelationsdaten
-```
-
-[RequestAsync / ReplyAsync](API.deDE.md#request-example)
 
 ## Unterstützte Laufzeiten
 
@@ -228,13 +105,29 @@ sequenceDiagram
 
 [.NET-Version für die Beispiele wählen](DEMOS.deDE.md#demo-framework) · `net8.0` / `net9.0` / `net10.0` / `net481`
 
-<a id="examples"></a>
-
 ## Plattformbeispiele
 
 - [C# · Konsole (.NET 8+)](DEMOS.deDE.md#platform-console) · [VB.NET · WinForms](DEMOS.deDE.md#platform-vb) · [WinForms · C#](DEMOS.deDE.md#platform-winforms)
 - [WPF · C#](DEMOS.deDE.md#platform-wpf) · [Windows-Dienst · .NET Worker](DEMOS.deDE.md#platform-service) · [MSVC C++ · Konsole](DEMOS.deDE.md#platform-cpp)
 - [MFC · C++](DEMOS.deDE.md#platform-mfc) · [C++Builder · VCL](DEMOS.deDE.md#platform-builder) · [C17 · Windows](DEMOS.deDE.md#platform-c)
 - [Python 3 · ctypes](DEMOS.deDE.md#platform-python) · [Delphi · Win32 / Win64](DEMOS.deDE.md#platform-delphi) · [Web · ASP.NET Core + JavaScript](DEMOS.deDE.md#platform-web)
+
+## Gateway einrichten
+
+Wählen Sie im Launcher unter **Gateways** ein Protokoll wie SECS/GEM, OPC UA oder Modbus TCP und ordnen Sie Geräteadressen den Topics zu. [GATEWAY](GATEWAY.deDE.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
+
+## Lizenz
+
+`SpiralLab.RealLink2` und `SpiralLab.RealLink2.Gateway` sind auch für die gewerbliche Nutzung kostenlos. Sie dürfen die unveränderten DLLs mit einer fertigen Anwendung kostenlos weitergeben. Änderungen und der separate Weiterverkauf der SDKs sind untersagt. (NuGet · `SDK-LICENSE.txt`)
+
+- Für die gewerbliche Nutzung des RealLink2-Brokers ist der Kauf einer Lizenz erforderlich.
+- Mit einem gültigen Lizenzschlüssel für SpiralLab.Sirius3 nutzen Sie den RealLink2-Broker kostenlos. Ein zusätzlicher Kauf ist nicht erforderlich.
+- E-Mail · [hcchoi@spirallab.co.kr](mailto:hcchoi@spirallab.co.kr) | [https://spirallab.co.kr](https://spirallab.co.kr)
+
+> Ohne Lizenzschlüssel läuft der Broker 30 Minuten im Testmodus.
+
+[Vollständige Lizenzvereinbarung für den Broker](LICENSE.deDE.md)
+
+[Änderungsverlauf](HISTORY.deDE.md) · [Drittlizenzen](THIRDPARTY-LICENSE.deDE.md)
 
 Copyright (c) [SpiralLAB](https://spirallab.co.kr). Alle Rechte vorbehalten.

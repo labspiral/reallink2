@@ -26,6 +26,8 @@ int main()
     samples.publish_interval_ms = 25;
     samples.max_output_age_ms = 100;
 
+    // RealLink2 subscribes to order on connect and publishes the latest axis samples.
+    // 연결 시 RealLink2가 order를 구독하고 축의 최신 샘플을 주기적으로 보냅니다.
     rl2_mqtt_client* client = rl2_module_sampled_create(&config, &samples);
     if (!client) return 1;
     // The host processes Launcher commands while the main thread runs the axis.

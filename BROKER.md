@@ -23,7 +23,7 @@ Use an isolated test network because the broker allows anonymous, unencrypted TC
 Open **RealLink2 Broker** from the desktop or the Windows Start menu. For the default installation path, you can also run this command.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe"
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe"
 ```
 
 1. Select a **Project** and click **Start broker**. The default address is `127.0.0.1:1883`.
@@ -96,7 +96,7 @@ Adding a topic to the watch list increases its preview to 4,096 Bytes starting w
 The **Watch** tab shows the latest value for each topic you choose. You can use it without creating a test client or subscribing.
 
 1. Drag `equipment/axis/0/speed` from **Topic monitor** to **Watch**. You can also right-click the row and choose **Add to watch list** or select it and press `Insert`.
-2. Publish `12.5` to this topic, then `13`. With highlighting enabled, **Latest value** highlights `13` for about two seconds. Send `13` again and **Last received** lights up for half a second. A selected row in Topic monitor or Watch keeps its selection color. A thin line marks the left edge of the updated cell.
+2. Publish `12.5` to this topic, then `13`. With highlighting enabled, **Latest value** highlights `13` for about two seconds. Send `13` again and **Last received** lights up for half a second. A selected row in Topic monitor or Watch keeps its selection color. A rounded badge marks the updated cell. On a selected row, only the outline flashes so the selection stays visible.
 
 - Before the first message, enter the full topic name and press `Enter` if the search returns no rows. If it finds only partial matches, pressing `Enter` adds nothing.
 - Search for `equipment/axis/+/speed` and click **+ Results**. This adds the current matches once each. Repeat the search to add new axes. Clearing the search leaves the list intact.

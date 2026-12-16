@@ -5,6 +5,7 @@ namespace Equipment
     internal static class Station
     {
         internal const string Project = "efem";
+        internal const string Root = "equipment/" + Project + "/01/";
         internal const string Title = "EFEM";
         internal const string Subtitle = "Wafer transfer";
         internal const string Axis = "motion";

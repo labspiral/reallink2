@@ -25,8 +25,8 @@ namespace Equipment
         private readonly ConcurrentQueue<Command> commands = new ConcurrentQueue<Command>();
         private readonly Queue<string> recent = new Queue<string>();
         private volatile bool disconnected;
-        protected Snapshot S = new Snapshot();
-        protected const string Root = Link.Root;
+        protected Snapshot Status = new Snapshot();
+        protected const string Root = Station.Root;
         protected const MqttQualityOfServiceLevel Qos = MqttQualityOfServiceLevel.AtLeastOnce;
 
         private const string Axis = Root + Station.Axis + "/";
@@ -36,9 +36,21 @@ namespace Equipment
         private string remoteId;
         private readonly Stopwatch remoteWait = new Stopwatch();
 
-        protected Controller() : base(Link.Configure(Station.Owner, Station.Title + " sequence and interlocks",
-            Root + "control/cmd", Root + "+/ready", Root + "+/result", Root + "feedback/#",
-            Root + "gem/remote/start", Axis + "position", Axis + "done", Axis + "homed"))
+        // HMI commands arrive on control/cmd. Devices answer under their own topic names.
+        // 화면 명령은 control/cmd로 들어오고 각 장치는 자기 토픽에 결과를 보냅니다.
+        protected Controller() : base(new RealLinkModuleConfig
+        {
+            ProjectName = Station.Project,
+            ClientId = Station.Project + "_" + Station.Owner,
+            Description = Station.Title + " sequence and interlocks",
+            IsAutoReconnect = true,
+            SubscribeTopics = new[]
+            {
+                Root + "control/cmd", Root + "+/ready", Root + "+/result",
+                Root + "feedback/#", Root + "gem/remote/start",
+                Axis + "position", Axis + "done", Axis + "homed"
+            }
+        })
         {
             OnDisconnectedAsync += e => { disconnected = true; return Task.CompletedTask; };
             OnMessageReceivedAsync += e =>
@@ -60,8 +72,8 @@ namespace Equipment
 
         protected abstract void ResetProcess();
         protected abstract Task AdvanceAsync(CancellationToken token);
-        protected virtual Task MonitorAsync(CancellationToken token) { return Task.CompletedTask; }
-        protected virtual Task HaltAsync(CancellationToken token) { return Task.CompletedTask; }
+        protected abstract Task MonitorAsync(CancellationToken token);
+        protected abstract Task HaltAsync(CancellationToken token);
 
         // Call once per tick until a matching reply arrives. Never wait for a device in the control loop.
         // 매 반복에서 한 번씩 확인합니다. 장치 응답을 기다리는 동안에도 정지 요청을 처리합니다.
@@ -71,7 +83,7 @@ namespace Equipment
             if (!waiting.TryGetValue(device, out pending))
             {
                 var command = new Command { Id = Guid.NewGuid().ToString("N"), Name = operation,
-                    Number = number, Recipe = S.Recipe, Value = value };
+                    Number = number, Recipe = Status.Recipe, Value = value };
                 waiting[device] = new Pending { Request = command };
                 await PublishAsync(Root + device + "/cmd", command, Qos, cancellationToken: token);
                 return null;
@@ -88,9 +100,9 @@ namespace Equipment
 
         protected void Record(int grade)
         {
-            S.Grades[S.Done++] = grade;
-            if (grade != 1) S.Rejected++;
-            if (S.Done == S.Total) S.Phase = "Complete";
+            Status.Grades[Status.Done++] = grade;
+            if (grade != 1) Status.Rejected++;
+            if (Status.Done == Status.Total) Status.Phase = "Complete";
         }
 
         protected virtual bool Ready(string role)
@@ -115,47 +127,69 @@ namespace Equipment
             var age = TimeSpan.FromMilliseconds(400);
             if (!TryRead(Axis + "done", age, out done) || done != order ||
                 !TryRead(Axis + "homed", age, out homed) || homed != 1 ||
-                Math.Abs(S.AxisMm - (target == 999 ? Station.Home : target)) > 0.1) return false;
+                Math.Abs(Status.AxisMm - (target == 999 ? Station.Home : target)) > 0.1) return false;
             order = 0;
             return true;
         }
 
         private void RefreshStatus()
         {
-            S.Missing = Array.FindAll(Station.Devices, role => !Ready(role));
+            // Do not infer GEM communication from RealLink2 connectivity or a stale online bit.
+            // RealLink2 연결이나 오래된 온라인 신호만으로 GEM 통신 수립을 판단하지 않습니다.
+            double link;
+            bool fresh = TryRead(Root + "feedback/communicating", TimeSpan.FromSeconds(2), out link);
+            Status.GemCommunication = fresh && link == 1 ? "Communicating" :
+                fresh && link == 2 ? "Establishing" : "Not communicating";
+            Status.Missing = Array.FindAll(Station.Devices, role => !Ready(role));
             double mm, homed;
-            if (TryRead(Axis + "position", TimeSpan.FromMilliseconds(500), out mm)) S.AxisMm = mm;
+            if (TryRead(Axis + "position", TimeSpan.FromMilliseconds(500), out mm)) Status.AxisMm = mm;
             if (!TryRead(Axis + "homed", TimeSpan.FromSeconds(2), out homed) || homed != 1)
-                S.Initialized = false;
+                Status.Initialized = false;
+            Status.EquipmentProcessingState = ProcessingState();
             // A new host session always starts in Local. Only the operator can enable Remote.
             // 새 호스트 연결은 항상 Local입니다. 운전자가 직접 Remote를 선택합니다.
-            if (Array.IndexOf(S.Missing, "secsgem") >= 0) S.GemControl = "Offline";
-            else if (S.GemControl == "Offline")
+            if (Array.IndexOf(Status.Missing, "secsgem") >= 0) Status.GemControl = "Offline";
+            else if (Status.GemControl == "Offline")
             {
-                S.GemControl = "Online Local";
-                if (S.Phase == "Ready") S.Recipe = "Local lot";
+                Status.GemControl = "Online Local";
+                if (Status.Phase == "Ready") Status.Recipe = "Local lot";
             }
-            S.CanHome = !S.WaitingForStart && S.Missing.Length == 0 && S.Phase == "Ready";
-            S.CanStart = !S.WaitingForStart && CanRun();
-            S.CanReset = !S.WaitingForStart && S.Phase != "Running" && S.Phase != "Homing";
-            S.Lamp = S.Fault != null ? "Red" : S.Warning != null || S.Missing.Length != 0 ||
-                S.Phase == "Ready" || S.Phase == "Paused" ? "Amber" : "Green";
+            Status.CanHome = !Status.WaitingForStart && Status.Missing.Length == 0 && Status.Phase == "Ready";
+            Status.CanStart = !Status.WaitingForStart && CanRun();
+            Status.CanReset = !Status.WaitingForStart && Status.Phase != "Running" && Status.Phase != "Homing";
+            Status.Lamp = Status.Fault != null ? "Red" : Status.Warning != null || Status.Missing.Length != 0 ||
+                Status.Phase == "Ready" || Status.Phase == "Paused" ? "Amber" : "Green";
+        }
+
+        // Processing states belong to this equipment. The HMI displays the controller's decision.
+        // 이 장비의 공정 상태는 제어기가 결정하고 HMI는 그 결과를 표시합니다.
+        private string ProcessingState()
+        {
+            switch (Status.Phase)
+            {
+                case "Homing": return "Setup";
+                case "Running": return "Executing";
+                case "Paused": return "Paused";
+                case "Fault": return "Aborted";
+                case "Complete": return "Completed";
+                default: return Status.Initialized ? "Ready" : "Idle";
+            }
         }
 
         private bool CanRun()
         {
-            return S.Initialized && S.Missing.Length == 0 && S.Fault == null &&
-                (S.Phase == "Ready" || S.Phase == "Paused");
+            return Status.Initialized && Status.Missing.Length == 0 && Status.Fault == null &&
+                (Status.Phase == "Ready" || Status.Phase == "Paused");
         }
 
         private void BeginBatch()
         {
-            if (S.Phase == "Ready")
+            if (Status.Phase == "Ready")
             {
-                S.Recipe = S.GemControl == "Online Remote" ? "Remote lot" : "Local lot";
+                Status.Recipe = Status.GemControl == "Online Remote" ? "Remote lot" : "Local lot";
                 ResetProcess();
             }
-            S.Phase = "Running";
+            Status.Phase = "Running";
         }
 
         // Arm one simulated host request. Stay still until its own approval arrives.
@@ -163,9 +197,9 @@ namespace Equipment
         private async Task AskHostToStart(CancellationToken token)
         {
             remoteId = Guid.NewGuid().ToString("N");
-            S.WaitingForStart = true;
-            S.Step = "Waiting for S2F42";
-            S.Labels[0] = "S2F41  ·  START";
+            Status.WaitingForStart = true;
+            Status.Step = "Waiting for S2F42";
+            Status.Labels[0] = "S2F41  ·  START";
             remoteWait.Restart();
             var command = new Command { Id = remoteId, Name = "Start", Recipe = "Remote lot", Number = 1 };
             if (!await PublishAsync(Root + "gem/remote", true, Qos, cancellationToken: token) ||
@@ -176,16 +210,16 @@ namespace Equipment
 
         private void CancelStart(string reason)
         {
-            if (!S.WaitingForStart) return;
-            S.WaitingForStart = false;
-            S.Labels[0] = S.Step = reason;
+            if (!Status.WaitingForStart) return;
+            Status.WaitingForStart = false;
+            Status.Labels[0] = Status.Step = reason;
             remoteId = null;
         }
 
         private void CheckHostStart()
         {
-            if (!S.WaitingForStart) return;
-            if (S.GemControl != "Online Remote" || !CanRun() || remoteWait.ElapsedMilliseconds > 4000)
+            if (!Status.WaitingForStart) return;
+            if (Status.GemControl != "Online Remote" || !CanRun() || remoteWait.ElapsedMilliseconds > 4000)
             {
                 CancelStart("Remote start expired");
                 return;
@@ -206,9 +240,9 @@ namespace Equipment
             if (!TryRead(Root + "gem/remote/start", out value) || value.IsRetained) return;
             var start = value.ReadJson<RemoteStart>();
             if (start == null || start.Id != remoteId || start.Name != "START" || start.HCACK != 0) return;
-            S.WaitingForStart = false;
+            Status.WaitingForStart = false;
             remoteId = null;
-            S.Labels[0] = "S2F42  ·  HCACK 0";
+            Status.Labels[0] = "S2F42  ·  HCACK 0";
             Logger.LogInformation("Remote START approved {Id}", start.Id);
             BeginBatch();
         }
@@ -236,56 +270,56 @@ namespace Equipment
             switch (command.Name)
             {
                 case "Home":
-                    if (!S.CanHome) { accepted = false; break; }
-                    S.Phase = "Homing";
-                    S.Initialized = false;
-                    S.Step = "Return to reference";
+                    if (!Status.CanHome) { accepted = false; break; }
+                    Status.Phase = "Homing";
+                    Status.Initialized = false;
+                    Status.Step = "Return to reference";
                     order = 0;
                     break;
                 case "Local":
                 case "Remote":
-                    if (S.GemControl == "Offline" || S.Phase != "Ready") { accepted = false; break; }
+                    if (Status.GemControl == "Offline" || Status.Phase != "Ready") { accepted = false; break; }
                     CancelStart("Mode changed");
-                    S.GemControl = "Online " + command.Name;
-                    S.Recipe = command.Name + " lot";
+                    Status.GemControl = "Online " + command.Name;
+                    Status.Recipe = command.Name + " lot";
                     break;
                 case "Start":
-                    if (!S.CanStart || S.GemControl != "Online Local") { accepted = false; break; }
+                    if (!Status.CanStart || Status.GemControl != "Online Local") { accepted = false; break; }
                     BeginBatch();
                     break;
                 case "HostStart":
-                    if (!S.CanStart || S.GemControl != "Online Remote") { accepted = false; break; }
+                    if (!Status.CanStart || Status.GemControl != "Online Remote") { accepted = false; break; }
                     await AskHostToStart(token);
-                    accepted = S.WaitingForStart;
+                    accepted = Status.WaitingForStart;
                     break;
                 case "Stop":
-                    if (S.WaitingForStart)
+                    if (Status.WaitingForStart)
                     {
                         CancelStart("Remote start cancelled");
                         break;
                     }
-                    if (S.Phase != "Running" && S.Phase != "Homing") { accepted = false; break; }
-                    S.Phase = S.Phase == "Homing" ? "Ready" : "Paused";
-                    if (S.Phase == "Ready") S.Step = "Home interrupted";
+                    if (Status.Phase != "Running" && Status.Phase != "Homing") { accepted = false; break; }
+                    Status.Phase = Status.Phase == "Homing" ? "Ready" : "Paused";
+                    if (Status.Phase == "Ready") Status.Step = "Home interrupted";
                     await StopWork(token);
                     break;
                 case "Reset":
-                    if (!S.CanReset) { accepted = false; break; }
-                    S = new Snapshot();
+                    if (!Status.CanReset) { accepted = false; break; }
+                    Status = new Snapshot();
                     ResetProcess();
                     break;
                 case "Warning":
-                    S.Warning = command.Value == 1 ? Station.Warning : null;
+                    Status.Warning = command.Value == 1 ? Station.Warning : null;
                     break;
                 case "Fault":
-                    S.Phase = "Fault";
-                    S.Fault = Station.Fault;
+                    Status.Phase = "Fault";
+                    Status.Fault = Station.Fault;
                     await StopWork(token);
                     break;
                 default: accepted = false; break;
             }
-            Logger.LogInformation("{Action} accepted={Accepted} phase={Phase}", command.Name, accepted, S.Phase);
-            await PublishAsync(Root + "control/ack", new { command.Id, command.Name, Accepted = accepted, S.Phase },
+            Logger.LogInformation("{Action} accepted={Accepted} phase={Phase}", command.Name, accepted, Status.Phase);
+            await PublishAsync(Root + "control/ack", new { command.Id, command.Name, Accepted = accepted, Status.Phase },
                 Qos, cancellationToken: token);
         }
 
@@ -294,7 +328,7 @@ namespace Equipment
             var clock = Stopwatch.StartNew();
             long nextState = 0;
             string alarm = null;
-            if (S.Phase == "Ready") ResetProcess();
+            if (Status.Phase == "Ready") ResetProcess();
             while (!token.IsCancellationRequested)
             {
                 if (disconnected || !IsConnected)
@@ -318,56 +352,57 @@ namespace Equipment
                     }
                     // Clear the drive reference on reset or a trip. Keep the axis still while paused.
                     // 리셋 또는 오류 시 원점 확인을 해제합니다. 일시정지 중에는 축을 정지합니다.
-                    if (S.Phase == "Fault" || (S.Phase == "Ready" && !S.Initialized))
+                    if (Status.Phase == "Fault" || (Status.Phase == "Ready" && !Status.Initialized))
                     {
-                        S.Initialized = false;
+                        Status.Initialized = false;
                         if (clock.ElapsedMilliseconds >= nextState)
                             await PublishAsync(Axis + "order", -1, cancellationToken: token);
                     }
-                    if (S.WaitingForStart)
+                    if (Status.WaitingForStart)
                     {
                         CheckHostStart();
-                        if (!S.WaitingForStart) nextState = 0;
+                        if (!Status.WaitingForStart) nextState = 0;
                     }
+                    Status.EquipmentProcessingState = ProcessingState();
                     await MonitorAsync(token);
-                    if (S.Phase == "Homing")
+                    if (Status.Phase == "Homing")
                     {
-                        if (S.Missing.Length != 0) throw new InvalidOperationException("Device lost during home");
+                        if (Status.Missing.Length != 0) throw new InvalidOperationException("Device lost during home");
                         if (await Move(999, token))
                         {
-                            S.Initialized = true;
-                            S.Phase = "Ready";
-                            S.Step = "Reference reached";
+                            Status.Initialized = true;
+                            Status.Phase = "Ready";
+                            Status.Step = "Reference reached";
                             nextState = 0;
                         }
                     }
-                    else if (S.Phase == "Running")
+                    else if (Status.Phase == "Running")
                     {
-                        if (!S.Initialized) throw new InvalidOperationException("Axis reference lost");
-                        if (S.Missing.Length > 0)
-                            throw new InvalidOperationException("Signal lost · " + string.Join(", ", S.Missing));
+                        if (!Status.Initialized) throw new InvalidOperationException("Axis reference lost");
+                        if (Status.Missing.Length > 0)
+                            throw new InvalidOperationException("Signal lost · " + string.Join(", ", Status.Missing));
                         await AdvanceAsync(token);
-                        if (S.Phase == "Complete")
+                        if (Status.Phase == "Complete")
                         {
                             RefreshStatus();
-                            await PublishAsync(Root + "result", S, Qos, cancellationToken: token);
-                            Logger.LogInformation("Batch complete: {Done} processed, {Reject} rejected", S.Done, S.Rejected);
+                            await PublishAsync(Root + "result", Status, Qos, cancellationToken: token);
+                            Logger.LogInformation("Batch complete: {Done} processed, {Reject} rejected", Status.Done, Status.Rejected);
                             nextState = 0;
                         }
                     }
-                    if (alarm != (S.Fault ?? S.Warning))
+                    if (alarm != (Status.Fault ?? Status.Warning))
                     {
-                        alarm = S.Fault ?? S.Warning;
+                        alarm = Status.Fault ?? Status.Warning;
                         WarningMessage = alarm;
-                        if (S.Fault != null) Logger.LogError("Equipment fault {Fault}", S.Fault);
-                        await PublishAsync(Root + "alarm", new { S.Fault, S.Warning }, Qos, cancellationToken: token);
+                        if (Status.Fault != null) Logger.LogError("Equipment fault {Fault}", Status.Fault);
+                        await PublishAsync(Root + "alarm", new { Status.Fault, Status.Warning }, Qos, cancellationToken: token);
                         nextState = 0;
                     }
                     if (clock.ElapsedMilliseconds >= nextState)
                     {
                         RefreshStatus();
-                        await PublishAsync(Root + "state", S, Qos, cancellationToken: token);
-                        nextState = clock.ElapsedMilliseconds + (S.Phase == "Running" ? 75 : 400);
+                        await PublishAsync(Root + "state", Status, Qos, cancellationToken: token);
+                        nextState = clock.ElapsedMilliseconds + (Status.Phase == "Running" ? 75 : 400);
                     }
                 }
                 catch (Exception ex) when (!token.IsCancellationRequested &&
@@ -379,12 +414,12 @@ namespace Equipment
                 catch (Exception ex) when (ex is InvalidOperationException || ex is Newtonsoft.Json.JsonException)
                 {
                     CancelStart("Remote start cancelled");
-                    S.Fault = ex.Message;
-                    S.Phase = "Fault";
+                    Status.Fault = ex.Message;
+                    Status.Phase = "Fault";
                     order = 0;
                     waiting.Clear();
                     nextState = 0;
-                    Logger.LogError(ex, "Stopped at {Step}", S.Step);
+                    Logger.LogError(ex, "Stopped at {Step}", Status.Step);
                 }
                 await Task.Delay(35, token);
             }
@@ -392,11 +427,12 @@ namespace Equipment
 
         private void Pause()
         {
-            S.GemControl = "Offline";
+            Status.GemCommunication = "Not communicating";
+            Status.GemControl = "Offline";
             CancelStart("Connection lost");
             order = 0;
-            if (S.Phase == "Homing") { S.Phase = "Ready"; S.Step = "Home interrupted"; }
-            if (S.Phase == "Running") S.Phase = "Paused";
+            if (Status.Phase == "Homing") { Status.Phase = "Ready"; Status.Step = "Home interrupted"; }
+            if (Status.Phase == "Running") Status.Phase = "Paused";
             waiting.Clear();
             Command unused;
             while (commands.TryDequeue(out unused)) { }
@@ -411,7 +447,7 @@ namespace Equipment
         protected override Task OnResetAsync(CancellationToken token)
         {
             Pause();
-            S = new Snapshot();
+            Status = new Snapshot();
             ResetProcess();
             return Task.CompletedTask;
         }

@@ -5,6 +5,7 @@ namespace Equipment
     internal static class Station
     {
         internal const string Project = "laser_marking";
+        internal const string Root = "equipment/" + Project + "/01/";
         internal const string Title = "Laser marking";
         internal const string Subtitle = "Serial marking";
         internal const string Axis = "motion";

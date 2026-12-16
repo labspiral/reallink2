@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="..\Shared\mqtt.default.json" Link="mqtt.default.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
   </ItemGroup>
 </Project>

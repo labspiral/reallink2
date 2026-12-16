@@ -4,6 +4,11 @@
 
 [README](README.viVN.md)
 
+## v1.0.3
+
+- Launcher kiểm tra broker trước khi khởi động và cho phép dừng ngay khi vừa mở. Broker và Launcher hiển thị hàng đã chọn theo cùng một cách.
+- Mọi ví dụ thiết bị đều có mô-đun chuyển động C# và C++. HMI GEM hiển thị trạng thái giao tiếp, điều khiển và xử lý.
+
 ## v1.0.2
 
 - Các demo trên máy tính dùng chủ đề riêng cho lệnh di chuyển, trạng thái, vị trí và kết quả.

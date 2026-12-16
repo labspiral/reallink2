@@ -5,6 +5,7 @@ namespace Equipment
     internal static class Station
     {
         internal const string Project = "plc_equipment";
+        internal const string Root = "equipment/" + Project + "/01/";
         internal const string Title = "PLC equipment";
         internal const string Subtitle = "Modbus TCP";
         internal const string Axis = "motion";

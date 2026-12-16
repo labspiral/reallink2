@@ -4,6 +4,11 @@
 
 [README](README.esES.md)
 
+## v1.0.3
+
+- Launcher comprueba el bróker antes del inicio y permite detener la aplicación de inmediato. Broker y Launcher muestran la misma selección de filas.
+- Todos los ejemplos de equipos permiten elegir movimiento en C# o C++. El panel GEM muestra comunicación, control y proceso.
+
 ## v1.0.2
 
 - Las demos de escritorio usan temas separados para las órdenes de movimiento, el estado, la posición y el resultado.

@@ -10,7 +10,9 @@ namespace Equipment
         // 런처에서 이 프로그램 또는 C++ 빌드 하나를 선택합니다. 같은 축을 담당합니다.
         private static async Task Main()
         {
-            const string axis = Link.Root + Station.Axis + "/";
+            const string axis = Station.Root + Station.Axis + "/";
+            // Register one input and four outputs. The cycle uses local samples.
+            // 입력 한 개와 출력 네 개를 등록합니다. 축 루프는 로컬 샘플을 사용합니다.
             var config = new RealLinkSampledModuleConfig(
                 new[] { axis + "order" },
                 new[] { axis + "position", axis + "done", axis + "homed", axis + "ready" },

@@ -157,6 +157,7 @@
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
   <Target Name="CopyNativeClient" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)..\Shared\mqtt.default.json" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
     <Copy SourceFiles="$(NativeLibraryDir)$(NativeClient).dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
 </Project>

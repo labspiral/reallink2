@@ -132,7 +132,9 @@ Abbrechen beendet die Suche ohne Registrierung.
 
 Der Launcher erkennt die unterstützten Befehle automatisch. Jeder Ordner direkt unter `modules/` erhält eine Zeile. Enthält `Camera/` etwa `Debug/Camera.exe` und `Release/Sensor.dll`, wählen Sie in dieser Zeile einen Pfad. Auch **Alle auswählen** registriert nur eine Datei pro Ordner. Um beide Programme zu starten, legen Sie sie in getrennten Ordnern direkt unter `modules/` ab.
 
-Erscheint beim Anlagenstart eine lokale Adresse, prüfen Sie, ob der Broker dort läuft, und starten Sie erneut. Maßgeblich sind die Verbindungseinstellungen des jeweiligen Moduls.
+Der Launcher prüft den Broker vor dem Start oder Neustart. Ist er nicht erreichbar, wird der gesamte Auftrag zurückgestellt. Laufende Module bleiben aktiv. Starten Sie den Broker an der angezeigten Adresse und klicken Sie erneut auf **Start** oder **Anlage starten**. Apps mit manueller Verbindung können Sie separat öffnen.
+
+Im Programmmodus gibt `mqtt.default.json` neben der ausführbaren Datei der Konsolenbeispiele die zu prüfende Adresse an. Ändern Sie die Adresse im Code, passen Sie auch diese Datei an. Eigene Programme ohne Adressangabe verwalten die Verbindung selbst.
 
 Wählen Sie ein Modul und klicken Sie unten auf **Modulordner öffnen**.
 

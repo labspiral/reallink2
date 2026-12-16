@@ -67,6 +67,8 @@ bin/<Debug|Release>/projects/default/
 
 ## 运行虚拟设备
 
+在 `hmi/Program.cs` 查看订阅列表，在 `hmi/OperatorWindow.xaml.cs` 查看 `control/cmd` 的发布。`Controller.cs` 检查请求并向设备分配任务，`Device.cs` 返回带相同 ID 的结果。HMI 读取 `state` 刷新画面。
+
 无需实际硬件。HMI 发送请求，控制器检查各模块的响应并决定下一步。建议先在 EFEM 上选择 **5 wafers**。
 
 每个示例都包含自己的源代码。如果只复制 EFEM，请将 `demos/example_efem/` 和 `SpiralLab.RealLink2.CApi/` 放在同一根目录下。C++ 项目使用第二个文件夹中的头文件和库。
@@ -89,6 +91,8 @@ bin/<Debug|Release>/projects/default/
 
 在 GEM 示例中，依次选择 **Home → Remote → Host start**，确认 HMI 显示 **Online Remote**。网关收到 `S2F41 START` 并回复 `S2F42 / HCACK 0` 后，模拟主机向 `equipment/gem_equipment/01/gem/remote/start` 发布 `{"Id":"d01","Name":"START","HCACK":0}`，不设 Retain。控制器核对等待中的请求 ID 和运行条件后才启动。主机重新连接后恢复到 **Online Local**。
 
+GEM 界面分别显示通信、控制权限和加工状态。示例主机通过 `S1F3 → S1F4` 读取 SVID 105、106、107。远程运行时显示 `Communicating / Online Remote / Executing`。
+
 主题见项目的 `topics.csv`。EFEM 示例可订阅 `equipment/efem/01/#`。每次命令用新的 Id，关闭 Retain。350 ms 未收到新指令时轴停止。模拟器不能替代设备安全系统。
 
 GEM 和 PLC 分别使用本地 TCP 端口 15501 和 15502。普通生成请连同子目录一起复制。如下发布可在 Windows x64 仅部署一个可执行文件和可编辑的 JSON、CSV。需要 .NET 9 运行时。
@@ -108,11 +112,14 @@ dotnet publish demos/example_plc_equipment/modbus/modbus.csproj -c Release -f ne
 2. 将 Launcher 的项目集合目录设为 `bin/Debug/projects`。选择 `wafer_inspection`，点击 **Detect modules**，每个文件夹选一个可执行文件。下例使用 .NET 9。
 3. 按 `vision` → `motion` → `hmi` 的顺序注册，点击 **Equipment Start**。在 HMI 上点击 **Connect**，看到 **CAM 01 / Online** 后点击 **Start**。
 
+用 **Debug / x64** 构建。请在启动器中为 `motion` 选择 [C#](demos/example_wafer_inspection/motion/Program.cs) 或 [C++](demos/example_wafer_inspection/motion_cpp/motion.cpp) 中的一个。两者使用相同的 ID 和命令，输出相同的晶圆图和各 Bin 数量。`vision` 和 `hmi` 无需更换。
+
 ```text
 bin/Debug/projects/wafer_inspection/
   topics.csv
   modules/vision/net9.0/
   modules/motion/net9.0/
+  modules/motion/x64/
   modules/hmi/net9.0-windows/
 ```
 

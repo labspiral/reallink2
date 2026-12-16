@@ -126,7 +126,9 @@ Cancel closes the scan without registering anything.
 
 Launcher detects the supported commands automatically. Each folder directly under `modules/` gets one row. For example, if `Camera/` contains `Debug/Camera.exe` and `Release/Sensor.dll`, choose one path in that row. **Select all** also registers just one file per folder. To run both programs, put them in separate folders under `modules/`.
 
-If Equipment Start reports a local broker address, check that the broker is running at that address and retry. The check uses the module’s effective connection settings.
+Launcher checks the broker before starting or restarting modules. If the broker is unavailable, the whole batch waits and running processes stay open. Start the broker at the address shown and click **Start** or **Equipment Start** again. You can open a manual **Connect** app separately at any time.
+
+In program mode, the console demos include `mqtt.default.json` next to the executable. The file tells Launcher which address to check. If you change the address in the code, update the file too. A custom program without a declared address handles its own connection.
 
 Select one module and click **Open module folder** in the lower toolbar to open its executable folder in Explorer. For a standalone process, this opens its actual running location.
 

@@ -19,9 +19,16 @@ namespace Equipment
         private string lastId;
 
         protected Device(string role, string description, int milliseconds)
-            : base(Link.Configure(role, description, Link.Root + role + "/cmd"))
+            : base(new RealLinkModuleConfig
+            {
+                ProjectName = Station.Project,
+                ClientId = Station.Project + "_" + role,
+                Description = description,
+                IsAutoReconnect = true,
+                SubscribeTopics = new[] { Station.Root + role + "/cmd" }
+            })
         {
-            prefix = Link.Root + role + "/";
+            prefix = Station.Root + role + "/";
             duration = milliseconds;
         }
 
@@ -32,6 +39,21 @@ namespace Equipment
         protected virtual Task BeforeReplyAsync(Command request, Reply reply, CancellationToken token)
         {
             return Task.CompletedTask;
+        }
+
+        // The controller waits for a result before sending the next job to this device.
+        // 제어기는 이 장치의 결과를 받은 다음에 새 작업을 보냅니다.
+        private Command ReadCommand()
+        {
+            TopicValue sample;
+            if (!TryRead(prefix + "cmd", out sample) || sample == previous) return null;
+            previous = sample;
+            if (sample.IsRetained || DateTimeOffset.UtcNow - sample.ReceivedAt >= TimeSpan.FromSeconds(2)) return null;
+
+            var command = sample.ReadJson<Command>();
+            if (command == null || string.IsNullOrWhiteSpace(command.Id) || command.Id == lastId) return null;
+            lastId = command.Id;
+            return command;
         }
 
         protected override async Task ExecuteAsync(CancellationToken token)
@@ -45,40 +67,40 @@ namespace Equipment
             {
                 try
                 {
-                    if (!IsConnected) work = null;
-                    else
+                    if (!IsConnected)
                     {
-                        if (clock.ElapsedMilliseconds >= next)
-                        {
-                            await PublishAsync(prefix + "ready", 1, cancellationToken: token);
-                            next = clock.ElapsedMilliseconds + 600;
-                        }
-                        TopicValue sample;
-                        if (TryRead(prefix + "cmd", out sample) && sample != previous)
-                        {
-                            previous = sample;
-                            if (!sample.IsRetained && DateTimeOffset.UtcNow - sample.ReceivedAt < TimeSpan.FromSeconds(2))
-                            {
-                                var request = sample.ReadJson<Command>();
-                                if (request != null && !string.IsNullOrWhiteSpace(request.Id) && request.Id != lastId)
-                                {
-                                    lastId = request.Id;
-                                    work = request.Name == "Cancel" ? null : request;
-                                    finish = clock.ElapsedMilliseconds + Duration(request);
-                                }
-                            }
-                        }
-                        if (work != null && clock.ElapsedMilliseconds >= finish)
-                        {
-                            Command request = work;
-                            work = null;
-                            Reply reply = Measure(request);
-                            reply.Id = request.Id;
-                            reply.Number = request.Number;
-                            if (reply.Error == null) await BeforeReplyAsync(request, reply, token);
-                            await PublishAsync(prefix + "result", reply, MqttQualityOfServiceLevel.AtLeastOnce,
-                                cancellationToken: token);
-                        }
+                        work = null;
+                        await Task.Delay(100, token);
+                        continue;
+                    }
+
+                    // Report availability even while waiting for a command.
+                    // 명령 대기 중에도 제어기가 장치의 응답 여부를 알 수 있게 합니다.
+                    if (clock.ElapsedMilliseconds >= next)
+                    {
+                        await PublishAsync(prefix + "ready", 1, cancellationToken: token);
+                        next = clock.ElapsedMilliseconds + 600;
+                    }
+
+                    var command = ReadCommand();
+                    if (command != null)
+                    {
+                        work = command.Name == "Cancel" ? null : command;
+                        finish = clock.ElapsedMilliseconds + Duration(command);
+                    }
+
+                    // Echo the command ID so the controller can ignore late results.
+                    // 늦게 도착한 결과를 구별할 수 있도록 명령 ID를 그대로 돌려줍니다.
+                    if (work != null && clock.ElapsedMilliseconds >= finish)
+                    {
+                        var request = work;
+                        work = null;
+                        var reply = Measure(request);
+                        reply.Id = request.Id;
+                        reply.Number = request.Number;
+                        if (reply.Error == null) await BeforeReplyAsync(request, reply, token);
+                        await PublishAsync(prefix + "result", reply, MqttQualityOfServiceLevel.AtLeastOnce,
+                            cancellationToken: token);
                     }
                 }
                 catch (Newtonsoft.Json.JsonException ex) { Logger.LogWarning(ex, "Invalid device command"); }

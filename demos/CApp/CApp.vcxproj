@@ -51,6 +51,7 @@
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Target Name="CopyNativeClient" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)..\Shared\mqtt.default.json" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
     <Copy SourceFiles="$(NativeLibraryDir)$(NativeClient).dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
     <Copy SourceFiles="$(ProjectDir)..\PythonApp\main.py;$(ProjectDir)..\PythonApp\reallink.py;$(NativeLibraryDir)$(NativeClient).dll"
           DestinationFolder="$(ProjectDir)..\..\bin\$(Configuration)\projects\default\modules\PythonApp\$(Platform)\" SkipUnchangedFiles="true" />

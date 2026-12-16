@@ -11,7 +11,7 @@ namespace Equipment
     // 위치와 이동 속도는 이 축에서 관리하고 공정 순서는 제어기가 결정합니다.
     internal static class Axis
     {
-        private const string Prefix = Link.Root + Station.Axis + "/";
+        private const string Prefix = Station.Root + Station.Axis + "/";
 
         internal static async Task RunCycleAsync(IRealLinkModule module, Task host, double home,
             double speed, int[] targets)
@@ -35,6 +35,8 @@ namespace Equipment
                     // A stale command holds the axis. Publish only local samples from this loop.
                     // 지령이 만료되면 정지합니다. 루프에서는 로컬 샘플만 갱신합니다.
                     double order, completed = 0;
+                    // Read the local sample. The last three digits give mm or 999 for Home. A new prefix means a new move.
+                    // 로컬 샘플의 끝 세 자리는 위치(mm) 또는 원점 복귀(999)입니다. 앞자리는 이동마다 바뀌는 번호입니다.
                     bool fresh = module.TryRead(Prefix + "order", maxAge, out order);
                     if (fresh && order == -1) homed = false;
                     if (fresh && order >= 1000 && order <= int.MaxValue && Math.Floor(order) == order)

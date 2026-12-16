@@ -4,6 +4,11 @@
 
 [README](README.md)
 
+## v1.0.3
+
+- Launcher checks the broker before startup and handles immediate stops. Broker and Launcher share a clearer row selection style.
+- All equipment demos offer C# and C++ motion. The GEM screen shows communication, control and processing states.
+
 ## v1.0.2
 
 - The desktop demos now use separate topics for motion commands, state, position and results.

@@ -3,5 +3,8 @@ Svid,101,UInt32,equipment/gem_equipment/01/gem/count,,,pcs
 Svid,102,Ascii,equipment/gem_equipment/01/gem/state,,,
 Svid,103,Boolean,equipment/gem_equipment/01/gem/remote,,,
 Svid,104,Boolean,equipment/gem_equipment/01/gem/startEnabled,,,
+Svid,105,Ascii,equipment/gem_equipment/01/gem/communication,,,
+Svid,106,Ascii,equipment/gem_equipment/01/gem/control,,,
+Svid,107,Ascii,equipment/gem_equipment/01/gem/processing,,,
 Event,1001,Ascii,equipment/gem_equipment/01/gem/finished,,,
 Alarm,201,Boolean,equipment/gem_equipment/01/gem/alarm,,,

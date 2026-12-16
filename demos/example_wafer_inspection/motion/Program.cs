@@ -10,6 +10,8 @@ namespace WaferInspection.Motion
         {
             // Motion owns the run sequence, interlocks, accepted map and lamp outputs.
             // 운전 순서와 인터록, 확정된 웨이퍼 맵과 램프 출력은 모션이 관리합니다.
+            // Subscribe to operator commands and vision results. Only motion updates the wafer map.
+            // 작업자 명령과 비전 결과를 구독합니다. 웨이퍼 맵은 모션만 갱신합니다.
             var config = new RealLinkModuleConfig
             {
                 ClientId = "motion",

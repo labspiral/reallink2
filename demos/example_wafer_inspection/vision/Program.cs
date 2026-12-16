@@ -16,6 +16,8 @@ namespace WaferInspection.Vision
         {
             // Vision listens only for camera triggers. It never moves the stage or changes the lamp.
             // 비전은 촬영 요청만 구독합니다. 스테이지 이송이나 램프 출력에는 관여하지 않습니다.
+            // Subscribe to one trigger. Return the same die ID with the measured bin code.
+            // 촬영 요청을 구독하고 같은 다이 ID와 측정한 빈 코드를 돌려줍니다.
             var config = new RealLinkModuleConfig
             {
                 ClientId = "vision",

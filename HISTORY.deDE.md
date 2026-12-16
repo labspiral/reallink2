@@ -4,6 +4,11 @@
 
 [README](README.deDE.md)
 
+## v1.0.3
+
+- Der Launcher prüft den Broker vor dem Start und unterstützt sofortiges Stoppen. Broker und Launcher zeigen ausgewählte Zeilen einheitlich an.
+- Alle Anlagenbeispiele bieten Achsmodule in C# und C++. Die GEM-Anzeige zeigt Kommunikation, Steuerung und Prozess.
+
 ## v1.0.2
 
 - Die Desktop-Demos nutzen separate Themen für Bewegungsbefehle, Zustand, Position und Ergebnis.

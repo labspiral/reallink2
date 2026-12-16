@@ -9,6 +9,8 @@ namespace Equipment
     {
         private static async Task Main()
         {
+            // ModuleHost connects the client and runs Controller.ExecuteAsync. Follow AdvanceAsync for the steps.
+            // ModuleHost가 연결과 Controller.ExecuteAsync 실행을 맡습니다. 공정 순서는 AdvanceAsync에서 확인하세요.
             using (var controller = new Sequence())
                 await ModuleHost.RunAsync(controller);
         }
@@ -23,56 +25,56 @@ namespace Equipment
         protected override void ResetProcess()
         {
             step = 0;
-            S.Total = S.Recipe == "5 wafers" ? 5 : 25;
-            S.Step = "Source FOUP";
-            S.Detail = "Pick from LP1, align the notch, place in LP2";
+            Status.Total = Status.Recipe == "5 wafers" ? 5 : 25;
+            Status.Step = "Source FOUP";
+            Status.Detail = "Pick from LP1, align the notch, place in LP2";
         }
 
         protected override async Task AdvanceAsync(CancellationToken token)
         {
-            int slot = S.Done + 1;
-            S.Labels[0] = "W" + slot.ToString("000") + "   /   Slot " + slot.ToString("00");
-            S.Positions[1] = step;
+            int slot = Status.Done + 1;
+            Status.Labels[0] = "W" + slot.ToString("000") + "   /   Slot " + slot.ToString("00");
+            Status.Positions[1] = step;
             Reply sensor;
             switch (step)
             {
                 case 0:
-                    S.Step = "Move to LP1";
+                    Status.Step = "Move to LP1";
                     if (await Move(100, token)) step++;
                     break;
                 case 1:
-                    S.Step = "Pick wafer";
+                    Status.Step = "Pick wafer";
                     sensor = await Ask("loadport1", "Pick", slot, token);
                     if (sensor == null) return;
                     if (sensor.Value != 1) throw new InvalidOperationException("E104 · Pick failed");
-                    S.Detail = sensor.Text;
+                    Status.Detail = sensor.Text;
                     step++;
                     break;
                 case 2:
-                    S.Step = "Transfer to aligner";
+                    Status.Step = "Transfer to aligner";
                     if (await Move(480, token)) step++;
                     break;
                 case 3:
-                    S.Step = "Align notch";
+                    Status.Step = "Align notch";
                     sensor = await Ask("aligner", "Align", slot, token);
                     if (sensor == null) return;
-                    S.Detail = "Notch offset   " + (sensor.Value / 100.0).ToString("F2") + "°";
+                    Status.Detail = "Notch offset   " + (sensor.Value / 100.0).ToString("F2") + "°";
                     if (Math.Abs(sensor.Value) > 50) throw new InvalidOperationException("E105 · Alignment limit");
                     step++;
                     break;
                 case 4:
-                    S.Step = "Move to LP2";
+                    Status.Step = "Move to LP2";
                     if (await Move(860, token)) step++;
                     break;
                 case 5:
-                    S.Step = "Place wafer";
+                    Status.Step = "Place wafer";
                     sensor = await Ask("loadport2", "Place", slot, token);
                     if (sensor == null) return;
                     if (sensor.Value != 1) throw new InvalidOperationException("E106 · Placement not confirmed");
-                    S.Detail = sensor.Text;
+                    Status.Detail = sensor.Text;
                     Record(1);
                     step = 0;
-                    S.Positions[1] = 0;
+                    Status.Positions[1] = 0;
                     break;
             }
         }

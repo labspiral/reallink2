@@ -16,8 +16,8 @@ namespace Equipment
             {
                 ClientId = Station.Project + "_hmi",
                 IsAutoReconnect = true,
-                SubscribeTopics = new[] { Link.Root + "state", Link.Root + "control/ack",
-                    Link.Root + "alarm", Link.Root + "result" }
+                SubscribeTopics = new[] { Station.Root + "state", Station.Root + "control/ack",
+                    Station.Root + "alarm", Station.Root + "result" }
             };
             using (IMqtt client = RealLinkFactory.Create(config))
             {

@@ -57,12 +57,17 @@ namespace Equipment
                     host = session;
                     connection.Start(cycle.Token);
                     while (connection.State != ConnectionState.Selected) await Task.Delay(80, token);
+                    await PublishAsync(Station.Root + "feedback/communicating", 2, cancellationToken: token);
                     using var establish = new SecsMessage(1, 13, true) { SecsItem = L() };
                     using var ack = await host.SendAsync(establish, token);
+                    // S1F14 establishes GEM communication. S1F18 confirms the separate online request.
+                    // S1F14로 통신 수립을 확인하고 S1F18로 온라인 전환 승인을 따로 확인합니다.
+                    if (ack.S != 1 || ack.F != 14 || ack.SecsItem[0].FirstValue<byte>() != 0)
+                        throw new InvalidOperationException("S1F14 rejected");
+                    await PublishAsync(Station.Root + "feedback/communicating", 1, cancellationToken: token);
                     using var online = new SecsMessage(1, 17, true);
                     using var response = await host.SendAsync(online, token);
-                    if (ack.S != 1 || ack.F != 14 || ack.SecsItem[0].FirstValue<byte>() != 0 ||
-                        response.S != 1 || response.F != 18 || response.SecsItem.FirstValue<byte>() != 0)
+                    if (response.S != 1 || response.F != 18 || response.SecsItem.FirstValue<byte>() != 0)
                         throw new InvalidOperationException("GEM offline");
                     Task listen = ReceiveAsync(cycle.Token);
                     Task commands = base.ExecuteAsync(cycle.Token);
@@ -71,7 +76,10 @@ namespace Equipment
                         while (connection.State == ConnectionState.Selected && !commands.IsCompleted && !listen.IsCompleted)
                         {
                             if (IsConnected)
-                                await PublishAsync(Link.Root + "feedback/online", 1, cancellationToken: token);
+                            {
+                                await PublishAsync(Station.Root + "feedback/communicating", 1, cancellationToken: token);
+                                await PublishAsync(Station.Root + "feedback/online", 1, cancellationToken: token);
+                            }
                             await Task.Delay(450, token);
                         }
                     }
@@ -88,18 +96,23 @@ namespace Equipment
                 }
                 // Withdraw the heartbeat on a lost HSMS session. The controller also checks its age.
                 // HSMS 연결을 잃으면 즉시 알립니다. 제어기에서도 신호 유효 시간을 확인합니다.
-                if (IsConnected && !token.IsCancellationRequested)
-                    await PublishAsync(Link.Root + "feedback/online", 0, cancellationToken: token);
+                if (!token.IsCancellationRequested) await ReportOfflineAsync(token);
                 await Task.Delay(600, token);
             }
         }
 
-        protected override async Task OnStoppingAsync(CancellationToken token)
+        protected override Task OnStoppingAsync(CancellationToken token)
+        {
+            return ReportOfflineAsync(token);
+        }
+
+        private async Task ReportOfflineAsync(CancellationToken token)
         {
             // Report a normal shutdown before disconnecting. A lost process expires by heartbeat.
             // 정상 종료는 연결 해제 전에 알리고, 비정상 종료는 상태 신호 만료로 판단합니다.
-            if (IsConnected)
-                await PublishAsync(Link.Root + "feedback/online", 0, cancellationToken: token);
+            if (!IsConnected) return;
+            await PublishAsync(Station.Root + "feedback/online", 0, cancellationToken: token);
+            await PublishAsync(Station.Root + "feedback/communicating", 0, cancellationToken: token);
         }
 
         private async Task ReceiveAsync(CancellationToken token)
@@ -112,13 +125,13 @@ namespace Equipment
                     using var ack = new SecsMessage(6, 12, false) { SecsItem = B(0) };
                     await request.TryReplyAsync(ack, token);
                     if (report.SecsItem[1].FirstValue<uint>() == 1001)
-                        await PublishAsync(Link.Root + "feedback/event", ++reports, cancellationToken: token);
+                        await PublishAsync(Station.Root + "feedback/event", ++reports, cancellationToken: token);
                 }
                 else if (report.S == 5 && report.F == 1)
                 {
                     using var ack = new SecsMessage(5, 2, false) { SecsItem = B(0) };
                     await request.TryReplyAsync(ack, token);
-                    await PublishAsync(Link.Root + "feedback/alarm", report.SecsItem[1].FirstValue<uint>(),
+                    await PublishAsync(Station.Root + "feedback/alarm", report.SecsItem[1].FirstValue<uint>(),
                         cancellationToken: token);
                 }
             }
@@ -142,17 +155,28 @@ namespace Equipment
                 // The simulated host forwards S2F42 approval once. Never retain or retry a start.
                 // 모의 호스트가 S2F42 승인 후 한 번만 전달합니다. 시작 명령은 보존하거나 재시도하지 않습니다.
                 var command = new RemoteStart { Id = request.Id, Name = "START", HCACK = 0 };
-                bool sent = await PublishAsync(Link.Root + "gem/remote/start", command,
+                bool sent = await PublishAsync(Station.Root + "gem/remote/start", command,
                     MqttQualityOfServiceLevel.AtLeastOnce, isRetain: false, cancellationToken: token);
                 if (sent) reply.Text = "S2F42  ·  HCACK 0";
                 else reply.Error = "START delivery uncertain";
             }
             else if (request.Name == "Query")
             {
-                using var query = new SecsMessage(1, 3, true) { SecsItem = L(U4(101)) };
+                // Read the actual gateway values back in the same order as the SVID list.
+                // SVID 요청 순서대로 게이트웨이가 실제로 반환한 상태를 확인합니다.
+                using var query = new SecsMessage(1, 3, true) { SecsItem = L(U4(101), U4(105), U4(106), U4(107)) };
                 using var result = await host.SendAsync(query, token);
-                if (result.F != 4 || result.SecsItem[0].Count == 0) reply.Error = "No SVID 101";
-                else reply.Value = (int)result.SecsItem[0].FirstValue<uint>();
+                Item values = result.SecsItem;
+                if (result.S != 1 || result.F != 4 || values == null || values.Format != SecsFormat.List ||
+                    values.Count != 4 || values[0].Format != SecsFormat.U4 || values[0].Count == 0 ||
+                    values[1].Format != SecsFormat.ASCII || values[2].Format != SecsFormat.ASCII ||
+                    values[3].Format != SecsFormat.ASCII)
+                {
+                    reply.Error = "Check SVID 101 and 105–107";
+                    return;
+                }
+                reply.Value = (int)values[0].FirstValue<uint>();
+                reply.Text = values[1].GetString() + " / " + values[2].GetString() + " / " + values[3].GetString();
             }
             else reply.Error = "Unknown host task";
         }

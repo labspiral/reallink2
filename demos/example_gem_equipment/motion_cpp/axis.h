@@ -30,6 +30,8 @@ static void run_cycle(rl2_mqtt_client* client)
             // Missing or expired setpoint means hold position. Limit a delayed tick to 20 ms.
             // 목표값이 없거나 만료되면 현재 위치를 유지합니다. 지연된 주기도 최대 20ms만 반영합니다.
             double order, completed = 0;
+            // Read the local sample. The last three digits give mm or 999 for Home. A new prefix means a new move.
+            // 로컬 샘플의 끝 세 자리는 위치(mm) 또는 원점 복귀(999)입니다. 앞자리는 이동마다 바뀌는 번호입니다.
             bool fresh = rl2_mqtt_try_read(client, AXIS "order", 350, &order) != 0;
             if (fresh && order == -1) homed = false;
             if (fresh && order >= 1000 && order <= 2147483647.0 && floor(order) == order) {

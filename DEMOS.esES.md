@@ -65,6 +65,8 @@ Arrastra la primera columna para ordenar los módulos en una lista. Launcher ini
 
 ## Ponga en marcha una máquina simulada
 
+Consulta las suscripciones en `hmi/Program.cs` y sigue la publicación de `control/cmd` en `hmi/OperatorWindow.xaml.cs`. `Controller.cs` valida la solicitud y asigna el trabajo. `Device.cs` devuelve el resultado con el mismo ID. La HMI lee `state`.
+
 No necesita dispositivos físicos. La HMI envía solicitudes. El controlador comprueba las respuestas y decide el siguiente paso. Empiece con **5 wafers** en el EFEM.
 
 Cada ejemplo contiene su propio código fuente. Si solo copia el EFEM, conserve `demos/example_efem/` y `SpiralLab.RealLink2.CApi/` bajo la misma carpeta raíz. El proyecto de C++ usa los archivos de cabecera y las bibliotecas de la segunda carpeta.
@@ -87,6 +89,8 @@ Cada ejemplo contiene su propio código fuente. Si solo copia el EFEM, conserve 
 
 En el ejemplo GEM, seleccione **Home → Remote → Host start**. La HMI debe indicar **Online Remote**. Cuando la pasarela responde a `S2F41 START` con `S2F42 / HCACK 0`, el host simulado publica `{"Id":"d01","Name":"START","HCACK":0}` en `equipment/gem_equipment/01/gem/remote/start` sin Retain. El controlador comprueba el ID de la solicitud pendiente y las condiciones de arranque. Al reconectar el host, vuelve a **Online Local**.
 
+El panel GEM distingue comunicación, autoridad de control y proceso. El host del ejemplo lee los SVID 105, 106 y 107 mediante `S1F3 → S1F4`. En marcha remota muestra `Communicating / Online Remote / Executing`.
+
 Consulte `topics.csv` en el proyecto. Para EFEM suscríbase a `equipment/efem/01/#`. Use un Id nuevo por orden y desactive Retain. El eje se para si no recibe una consigna en 350 ms. La simulación no sustituye los sistemas de seguridad de la máquina.
 
 GEM y PLC usan los puertos TCP locales 15501 y 15502. Copie también las subcarpetas de una compilación normal. Para distribuir un ejecutable con sus archivos JSON y CSV editables en Windows x64, publique como se indica abajo. Se requiere el entorno de ejecución de .NET 9.
@@ -106,11 +110,14 @@ Inspeccione una oblea simulada de 300 mm sin motores ni cámara. **Motion** muev
 2. En Launcher, seleccione `bin/Debug/projects` como carpeta de proyectos. Elija `wafer_inspection` y pulse **Detect modules**. Seleccione un ejecutable por carpeta. El ejemplo usa .NET 9.
 3. Registre `vision` → `motion` → `hmi` en ese orden y pulse **Equipment Start**. En la HMI, pulse **Connect**. Cuando aparezca **CAM 01 / Online**, pulse **Start**.
 
+Compile con **Debug / x64**. Registre solo una versión de `motion` en Launcher, [C#](demos/example_wafer_inspection/motion/Program.cs) o [C++](demos/example_wafer_inspection/motion_cpp/motion.cpp). Ambas usan el mismo ID y los mismos comandos y generan el mismo mapa y recuento por bin. Use los mismos módulos `vision` y `hmi`.
+
 ```text
 bin/Debug/projects/wafer_inspection/
   topics.csv
   modules/vision/net9.0/
   modules/motion/net9.0/
+  modules/motion/x64/
   modules/hmi/net9.0-windows/
 ```
 

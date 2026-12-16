@@ -58,7 +58,7 @@ namespace Equipment
                 {
                     connectedSince = DateTimeOffset.UtcNow;
                     await client.ConnectAsync();
-                    message = "Connected. Home the axis before starting a batch.";
+                    message = null;
                 }
                 else
                 {
@@ -90,7 +90,9 @@ namespace Equipment
             try
             {
                 message = action + " requested";
-                if (!await client.PublishAsync(Link.Root + "control/cmd", command, MqttQualityOfServiceLevel.AtLeastOnce))
+                // Publish sends the request. Only a matching control/ack confirms acceptance.
+                // 발행 후 같은 ID의 control/ack를 받아야 제어기가 요청을 수락했는지 알 수 있습니다.
+                if (!await client.PublishAsync(Station.Root + "control/cmd", command, MqttQualityOfServiceLevel.AtLeastOnce))
                     message = "Delivery uncertain. Check equipment state.";
             }
             catch (Exception ex)
@@ -121,7 +123,7 @@ namespace Equipment
             {
                 if (pending != null)
                 {
-                    if (client.TryRead(Link.Root + "control/ack", out value) && !value.IsRetained)
+                    if (client.TryRead(Station.Root + "control/ack", out value) && !value.IsRetained)
                     {
                         var ack = value.ReadJson<Ack>();
                         if (ack != null && ack.Id == pending)
@@ -142,7 +144,7 @@ namespace Equipment
                 }
                 // A cached value may predate this connection. Disable controls if feedback is stale.
                 // 이전 연결의 캐시와 오래된 상태로는 운전하지 않습니다.
-                if (!online || !client.TryRead(Link.Root + "state", out value) || value.IsRetained ||
+                if (!online || !client.TryRead(Station.Root + "state", out value) || value.IsRetained ||
                     value.ReceivedAt < connectedSince || (now - value.ReceivedAt).TotalSeconds > 2)
                 {
                     previous = null;
@@ -174,8 +176,16 @@ namespace Equipment
             // 버튼을 누른 결과를 예측하지 않고 제어기가 확인한 GEM 상태를 표시합니다.
             bool remote = s.GemControl == "Online Remote";
             bool local = s.GemControl == "Online Local";
-            GemStatus.Text = "GEM  ·  " + s.GemControl;
-            GemBadge.Background = remote ? Brushes.Teal : local ? Brushes.SteelBlue : Brushes.SlateGray;
+            // All three fields come from the same state message. Clear stale values together.
+            // 한 상태 메시지에서 세 값을 읽고 수신이 끊기면 모두 지웁니다.
+            Communication.Text = live ? s.GemCommunication : "—";
+            GemStatus.Text = live ? s.GemControl : "—";
+            Processing.Text = live ? s.EquipmentProcessingState : "—";
+            Communication.Foreground = !live ? Brushes.LightGray :
+                s.GemCommunication == "Communicating" ? Brushes.Aquamarine : Brushes.Khaki;
+            GemStatus.Foreground = remote ? Brushes.Aquamarine : local ? Brushes.LightSkyBlue : Brushes.LightGray;
+            Processing.Foreground = s.Fault != null ? Brushes.LightSalmon :
+                s.Phase == "Running" ? Brushes.Aquamarine : s.Phase == "Paused" ? Brushes.Khaki : Brushes.White;
             Local.IsEnabled = enabled && remote && s.Phase == "Ready";
             Remote.IsEnabled = enabled && local && s.Phase == "Ready";
             Start.Tag = remote ? "HostStart" : "Start";
@@ -210,7 +220,7 @@ namespace Equipment
             if (showHostResult && live && !s.WaitingForStart && s.Labels[0] != null)
                 message = s.Labels[0];
             Notice.Text = s.Fault ?? s.Warning ?? (!live && requested && client != null && client.IsConnected ? "Waiting for a fresh controller update" : live && s.Missing.Length > 0
-                ? "Waiting for " + string.Join(", ", s.Missing) : message);
+                ? "Waiting for " + string.Join(", ", s.Missing) : message ?? (s.CanHome ? "Press Home to reference the axis." : s.Step));
             Notice.Foreground = s.Fault != null ? Brushes.Firebrick : s.Warning != null ? Brushes.DarkGoldenrod : Brushes.DarkSlateGray;
             View.Update(s);
         }

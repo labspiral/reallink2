@@ -9,6 +9,8 @@ namespace Equipment
     {
         private static async Task Main()
         {
+            // ModuleHost connects the client and runs Controller.ExecuteAsync. Follow AdvanceAsync for the steps.
+            // ModuleHost가 연결과 Controller.ExecuteAsync 실행을 맡습니다. 공정 순서는 AdvanceAsync에서 확인하세요.
             using (var controller = new Sequence())
                 await ModuleHost.RunAsync(controller);
         }
@@ -23,52 +25,52 @@ namespace Equipment
         protected override void ResetProcess()
         {
             step = 0;
-            S.Step = "Waiting for carrier";
-            S.Detail = "Load a pattern, align, mark and verify the code";
+            Status.Step = "Waiting for carrier";
+            Status.Detail = "Load a pattern, align, mark and verify the code";
         }
 
         protected override async Task AdvanceAsync(CancellationToken token)
         {
-            int part = S.Done + 1;
-            S.Positions[0] = step;
+            int part = Status.Done + 1;
+            Status.Positions[0] = step;
             Reply reply;
             switch (step)
             {
                 case 0:
-                    S.Step = "Load pattern";
+                    Status.Step = "Load pattern";
                     reply = await Ask("recipe", "Load", part, token);
                     if (reply == null) return;
-                    S.Labels[0] = reply.Text;
-                    S.Labels[1] = null;
-                    S.Positions[2] = 0;
-                    S.Detail = "Pattern " + reply.Value + "   /   " + reply.Text;
+                    Status.Labels[0] = reply.Text;
+                    Status.Labels[1] = null;
+                    Status.Positions[2] = 0;
+                    Status.Detail = "Pattern " + reply.Value + "   /   " + reply.Text;
                     break;
                 case 1:
-                    S.Step = "Index carrier";
+                    Status.Step = "Index carrier";
                     if (!await Move(part * 30, token)) return;
-                    S.Positions[1] = S.AxisMm;
+                    Status.Positions[1] = Status.AxisMm;
                     break;
                 case 2:
-                    S.Step = "Align fiducials";
+                    Status.Step = "Align fiducials";
                     reply = await Ask("vision", "Align", part, token);
                     if (reply == null) return;
                     if (Math.Abs((long)reply.Value) > 50) throw new InvalidOperationException("E203 · Offset too large");
-                    S.Positions[2] = reply.Value;
-                    S.Detail = "Alignment   " + reply.Value + " µm";
+                    Status.Positions[2] = reply.Value;
+                    Status.Detail = "Alignment   " + reply.Value + " µm";
                     break;
                 case 3:
-                    S.Step = "Simulate marking";
-                    reply = await Ask("marker", "Mark", part, token, -(int)S.Positions[2]);
+                    Status.Step = "Simulate marking";
+                    reply = await Ask("marker", "Mark", part, token, -(int)Status.Positions[2]);
                     if (reply == null) return;
-                    S.Detail = reply.Value + " virtual strokes";
+                    Status.Detail = reply.Value + " virtual strokes";
                     break;
                 default:
-                    S.Step = "Read back code";
+                    Status.Step = "Read back code";
                     reply = await Ask("vision", "Verify", part, token);
                     if (reply == null) return;
-                    bool pass = reply.Text == S.Labels[0] && reply.Value >= 90;
-                    S.Labels[1] = reply.Value + "%  ·  " + (pass ? "PASS" : "LOW CONTRAST");
-                    S.Detail = reply.Text + "   /   " + S.Labels[1];
+                    bool pass = reply.Text == Status.Labels[0] && reply.Value >= 90;
+                    Status.Labels[1] = reply.Value + "%  ·  " + (pass ? "PASS" : "LOW CONTRAST");
+                    Status.Detail = reply.Text + "   /   " + Status.Labels[1];
                     Record(pass ? 1 : 2);
                     step = 0;
                     return;

@@ -65,6 +65,8 @@ Drag the first column to order modules in one list. Launcher starts enabled entr
 
 ## Run a simulated machine
 
+Start with the subscriptions in `hmi/Program.cs`. Follow `control/cmd` in `hmi/OperatorWindow.xaml.cs`. `Controller.cs` checks the request and assigns work. `Device.cs` returns a result with the same ID. The HMI reads `state` to refresh the screen.
+
 No hardware is needed. The HMI sends requests. The controller checks the device replies and chooses the next step. Try **5 wafers** on the EFEM first.
 
 Each example contains its own source code. To copy just the EFEM, keep `demos/example_efem/` and `SpiralLab.RealLink2.CApi/` under the same root. The C++ project uses the headers and libraries in the second folder.
@@ -87,6 +89,8 @@ Each example contains its own source code. To copy just the EFEM, keep `demos/ex
 
 For GEM, select **Home → Remote → Host start**. The HMI must show **Online Remote**. After the gateway accepts `S2F41 START` with `S2F42 / HCACK 0`, the simulated host publishes `{"Id":"d01","Name":"START","HCACK":0}` to `equipment/gem_equipment/01/gem/remote/start` without Retain. The controller checks the pending ID and machine conditions before moving. Reconnecting the host restores **Online Local**.
 
+The GEM panel separates communication, control authority and processing. The sample host reads SVIDs 105, 106 and 107 through `S1F3 → S1F4`. During a remote run it shows `Communicating / Online Remote / Executing`.
+
 See the project’s `topics.csv`. For EFEM, subscribe to `equipment/efem/01/#`. Use a fresh Id for each command and leave Retain off. The axis stops after 350 ms without a new setpoint. This simulator cannot replace machine safety controls.
 
 GEM and PLC use local TCP ports 15501 and 15502 respectively. Copy all subfolders of a regular build. To deploy one executable plus editable JSON and CSV files on Windows x64, publish as shown below. The .NET 9 runtime is required.
@@ -106,11 +110,14 @@ Inspect a simulated 300 mm wafer without hardware. **Motion** moves the stage an
 2. Set the Launcher projects folder to `bin/Debug/projects`. Choose `wafer_inspection` and **Detect modules**. Pick one executable per folder. The example below uses .NET 9.
 3. Register `vision` → `motion` → `hmi` in this order and click **Equipment Start**. On the HMI, click **Connect**. When **CAM 01 / Online** appears, click **Start**.
 
+Build with **Debug / x64**. Choose one `motion` executable in Launcher. [C#](demos/example_wafer_inspection/motion/Program.cs) and [C++](demos/example_wafer_inspection/motion_cpp/motion.cpp) use the same ID, commands, inspection map and bin counts. Keep the same `vision` and `hmi` modules for either choice.
+
 ```text
 bin/Debug/projects/wafer_inspection/
   topics.csv
   modules/vision/net9.0/
   modules/motion/net9.0/
+  modules/motion/x64/
   modules/hmi/net9.0-windows/
 ```
 

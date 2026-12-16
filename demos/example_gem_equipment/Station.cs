@@ -5,6 +5,7 @@ namespace Equipment
     internal static class Station
     {
         internal const string Project = "gem_equipment";
+        internal const string Root = "equipment/" + Project + "/01/";
         internal const string Title = "GEM equipment";
         internal const string Subtitle = "Host integration";
         internal const string Axis = "motion";

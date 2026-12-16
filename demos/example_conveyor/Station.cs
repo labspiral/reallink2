@@ -5,6 +5,7 @@ namespace Equipment
     internal static class Station
     {
         internal const string Project = "conveyor";
+        internal const string Root = "equipment/" + Project + "/01/";
         internal const string Title = "Conveyor";
         internal const string Subtitle = "Inline sorting";
         internal const string Axis = "belt";

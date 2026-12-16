@@ -25,8 +25,8 @@ namespace Equipment
         private readonly ConcurrentQueue<Command> commands = new ConcurrentQueue<Command>();
         private readonly Queue<string> recent = new Queue<string>();
         private volatile bool disconnected;
-        protected Snapshot S = new Snapshot();
-        protected const string Root = Link.Root;
+        protected Snapshot Status = new Snapshot();
+        protected const string Root = Station.Root;
         protected const MqttQualityOfServiceLevel Qos = MqttQualityOfServiceLevel.AtLeastOnce;
 
         private const string Axis = Root + Station.Axis + "/";
@@ -34,9 +34,20 @@ namespace Equipment
         private int ticket = new Random().Next(1, 500000);
         private int order;
 
-        protected Controller() : base(Link.Configure(Station.Owner, Station.Title + " sequence and interlocks",
-            Root + "control/cmd", Root + "+/ready", Root + "+/result", Root + "feedback/#",
-            Axis + "position", Axis + "done", Axis + "homed"))
+        // HMI commands arrive on control/cmd. Devices answer under their own topic names.
+        // 화면 명령은 control/cmd로 들어오고 각 장치는 자기 토픽에 결과를 보냅니다.
+        protected Controller() : base(new RealLinkModuleConfig
+        {
+            ProjectName = Station.Project,
+            ClientId = Station.Project + "_" + Station.Owner,
+            Description = Station.Title + " sequence and interlocks",
+            IsAutoReconnect = true,
+            SubscribeTopics = new[]
+            {
+                Root + "control/cmd", Root + "+/ready", Root + "+/result",
+                Axis + "position", Axis + "done", Axis + "homed"
+            }
+        })
         {
             OnDisconnectedAsync += e => { disconnected = true; return Task.CompletedTask; };
             OnMessageReceivedAsync += e =>
@@ -58,8 +69,6 @@ namespace Equipment
 
         protected abstract void ResetProcess();
         protected abstract Task AdvanceAsync(CancellationToken token);
-        protected virtual Task MonitorAsync(CancellationToken token) { return Task.CompletedTask; }
-        protected virtual Task HaltAsync(CancellationToken token) { return Task.CompletedTask; }
 
         // Call once per tick until a matching reply arrives. Never wait for a device in the control loop.
         // 매 반복에서 한 번씩 확인합니다. 장치 응답을 기다리는 동안에도 정지 요청을 처리합니다.
@@ -69,7 +78,7 @@ namespace Equipment
             if (!waiting.TryGetValue(device, out pending))
             {
                 var command = new Command { Id = Guid.NewGuid().ToString("N"), Name = operation,
-                    Number = number, Recipe = S.Recipe, Value = value };
+                    Number = number, Recipe = Status.Recipe, Value = value };
                 waiting[device] = new Pending { Request = command };
                 await PublishAsync(Root + device + "/cmd", command, Qos, cancellationToken: token);
                 return null;
@@ -86,12 +95,12 @@ namespace Equipment
 
         protected void Record(int grade)
         {
-            S.Grades[S.Done++] = grade;
-            if (grade != 1) S.Rejected++;
-            if (S.Done == S.Total) S.Phase = "Complete";
+            Status.Grades[Status.Done++] = grade;
+            if (grade != 1) Status.Rejected++;
+            if (Status.Done == Status.Total) Status.Phase = "Complete";
         }
 
-        protected virtual bool Ready(string role)
+        private bool Ready(string role)
         {
             double bit;
             return TryRead(Root + role + "/ready", TimeSpan.FromSeconds(3), out bit) && bit == 1;
@@ -113,30 +122,29 @@ namespace Equipment
             var age = TimeSpan.FromMilliseconds(400);
             if (!TryRead(Axis + "done", age, out done) || done != order ||
                 !TryRead(Axis + "homed", age, out homed) || homed != 1 ||
-                Math.Abs(S.AxisMm - (target == 999 ? Station.Home : target)) > 0.1) return false;
+                Math.Abs(Status.AxisMm - (target == 999 ? Station.Home : target)) > 0.1) return false;
             order = 0;
             return true;
         }
 
         private void RefreshStatus()
         {
-            S.Missing = Array.FindAll(Station.Devices, role => !Ready(role));
+            Status.Missing = Array.FindAll(Station.Devices, role => !Ready(role));
             double mm, homed;
-            if (TryRead(Axis + "position", TimeSpan.FromMilliseconds(500), out mm)) S.AxisMm = mm;
+            if (TryRead(Axis + "position", TimeSpan.FromMilliseconds(500), out mm)) Status.AxisMm = mm;
             if (!TryRead(Axis + "homed", TimeSpan.FromSeconds(2), out homed) || homed != 1)
-                S.Initialized = false;
-            S.CanHome = S.Missing.Length == 0 && S.Phase == "Ready";
-            S.CanStart = S.Initialized && S.Missing.Length == 0 && (S.Phase == "Ready" || S.Phase == "Paused");
-            S.CanReset = S.Phase != "Running" && S.Phase != "Homing";
-            S.Lamp = S.Fault != null ? "Red" : S.Warning != null || S.Missing.Length != 0 ||
-                S.Phase == "Ready" || S.Phase == "Paused" ? "Amber" : "Green";
+                Status.Initialized = false;
+            Status.CanHome = Status.Missing.Length == 0 && Status.Phase == "Ready";
+            Status.CanStart = Status.Initialized && Status.Missing.Length == 0 && (Status.Phase == "Ready" || Status.Phase == "Paused");
+            Status.CanReset = Status.Phase != "Running" && Status.Phase != "Homing";
+            Status.Lamp = Status.Fault != null ? "Red" : Status.Warning != null || Status.Missing.Length != 0 ||
+                Status.Phase == "Ready" || Status.Phase == "Paused" ? "Amber" : "Green";
         }
 
         private async Task StopWork(CancellationToken token)
         {
             order = 0;
             await PublishAsync(Axis + "order", 0, cancellationToken: token);
-            await HaltAsync(token);
             foreach (string role in waiting.Keys)
                 await PublishAsync(Root + role + "/cmd", new Command { Id = Guid.NewGuid().ToString("N"), Name = "Cancel" },
                     Qos, cancellationToken: token);
@@ -154,46 +162,46 @@ namespace Equipment
             switch (command.Name)
             {
                 case "Home":
-                    if (!S.CanHome) { accepted = false; break; }
-                    S.Phase = "Homing";
-                    S.Initialized = false;
-                    S.Step = "Return to reference";
+                    if (!Status.CanHome) { accepted = false; break; }
+                    Status.Phase = "Homing";
+                    Status.Initialized = false;
+                    Status.Step = "Return to reference";
                     order = 0;
                     break;
                 case "Start":
-                    if (!S.CanStart) { accepted = false; break; }
-                    if (S.Phase == "Ready")
+                    if (!Status.CanStart) { accepted = false; break; }
+                    if (Status.Phase == "Ready")
                     {
                         if (command.Recipe != null && !Array.Exists(Station.Recipes, r => r == command.Recipe))
                         { accepted = false; break; }
-                        S.Recipe = command.Recipe ?? Station.Recipes[0];
+                        Status.Recipe = command.Recipe ?? Station.Recipes[0];
                         ResetProcess();
                     }
-                    S.Phase = "Running";
+                    Status.Phase = "Running";
                     break;
                 case "Stop":
-                    if (S.Phase != "Running" && S.Phase != "Homing") { accepted = false; break; }
-                    S.Phase = S.Phase == "Homing" ? "Ready" : "Paused";
-                    if (S.Phase == "Ready") S.Step = "Home interrupted";
+                    if (Status.Phase != "Running" && Status.Phase != "Homing") { accepted = false; break; }
+                    Status.Phase = Status.Phase == "Homing" ? "Ready" : "Paused";
+                    if (Status.Phase == "Ready") Status.Step = "Home interrupted";
                     await StopWork(token);
                     break;
                 case "Reset":
-                    if (!S.CanReset) { accepted = false; break; }
-                    S = new Snapshot();
+                    if (!Status.CanReset) { accepted = false; break; }
+                    Status = new Snapshot();
                     ResetProcess();
                     break;
                 case "Warning":
-                    S.Warning = command.Value == 1 ? Station.Warning : null;
+                    Status.Warning = command.Value == 1 ? Station.Warning : null;
                     break;
                 case "Fault":
-                    S.Phase = "Fault";
-                    S.Fault = Station.Fault;
+                    Status.Phase = "Fault";
+                    Status.Fault = Station.Fault;
                     await StopWork(token);
                     break;
                 default: accepted = false; break;
             }
-            Logger.LogInformation("{Action} accepted={Accepted} phase={Phase}", command.Name, accepted, S.Phase);
-            await PublishAsync(Root + "control/ack", new { command.Id, command.Name, Accepted = accepted, S.Phase },
+            Logger.LogInformation("{Action} accepted={Accepted} phase={Phase}", command.Name, accepted, Status.Phase);
+            await PublishAsync(Root + "control/ack", new { command.Id, command.Name, Accepted = accepted, Status.Phase },
                 Qos, cancellationToken: token);
         }
 
@@ -202,7 +210,7 @@ namespace Equipment
             var clock = Stopwatch.StartNew();
             long nextState = 0;
             string alarm = null;
-            if (S.Phase == "Ready") ResetProcess();
+            if (Status.Phase == "Ready") ResetProcess();
             while (!token.IsCancellationRequested)
             {
                 if (disconnected || !IsConnected)
@@ -226,51 +234,50 @@ namespace Equipment
                     }
                     // Clear the drive reference on reset or a trip. Keep the axis still while paused.
                     // 리셋 또는 오류 시 원점 확인을 해제합니다. 일시정지 중에는 축을 정지합니다.
-                    if (S.Phase == "Fault" || (S.Phase == "Ready" && !S.Initialized))
+                    if (Status.Phase == "Fault" || (Status.Phase == "Ready" && !Status.Initialized))
                     {
-                        S.Initialized = false;
+                        Status.Initialized = false;
                         if (clock.ElapsedMilliseconds >= nextState)
                             await PublishAsync(Axis + "order", -1, cancellationToken: token);
                     }
-                    await MonitorAsync(token);
-                    if (S.Phase == "Homing")
+                    if (Status.Phase == "Homing")
                     {
-                        if (S.Missing.Length != 0) throw new InvalidOperationException("Device lost during home");
+                        if (Status.Missing.Length != 0) throw new InvalidOperationException("Device lost during home");
                         if (await Move(999, token))
                         {
-                            S.Initialized = true;
-                            S.Phase = "Ready";
-                            S.Step = "Reference reached";
+                            Status.Initialized = true;
+                            Status.Phase = "Ready";
+                            Status.Step = "Reference reached";
                             nextState = 0;
                         }
                     }
-                    else if (S.Phase == "Running")
+                    else if (Status.Phase == "Running")
                     {
-                        if (!S.Initialized) throw new InvalidOperationException("Axis reference lost");
-                        if (S.Missing.Length > 0)
-                            throw new InvalidOperationException("Signal lost · " + string.Join(", ", S.Missing));
+                        if (!Status.Initialized) throw new InvalidOperationException("Axis reference lost");
+                        if (Status.Missing.Length > 0)
+                            throw new InvalidOperationException("Signal lost · " + string.Join(", ", Status.Missing));
                         await AdvanceAsync(token);
-                        if (S.Phase == "Complete")
+                        if (Status.Phase == "Complete")
                         {
                             RefreshStatus();
-                            await PublishAsync(Root + "result", S, Qos, cancellationToken: token);
-                            Logger.LogInformation("Batch complete: {Done} processed, {Reject} rejected", S.Done, S.Rejected);
+                            await PublishAsync(Root + "result", Status, Qos, cancellationToken: token);
+                            Logger.LogInformation("Batch complete: {Done} processed, {Reject} rejected", Status.Done, Status.Rejected);
                             nextState = 0;
                         }
                     }
-                    if (alarm != (S.Fault ?? S.Warning))
+                    if (alarm != (Status.Fault ?? Status.Warning))
                     {
-                        alarm = S.Fault ?? S.Warning;
+                        alarm = Status.Fault ?? Status.Warning;
                         WarningMessage = alarm;
-                        if (S.Fault != null) Logger.LogError("Equipment fault {Fault}", S.Fault);
-                        await PublishAsync(Root + "alarm", new { S.Fault, S.Warning }, Qos, cancellationToken: token);
+                        if (Status.Fault != null) Logger.LogError("Equipment fault {Fault}", Status.Fault);
+                        await PublishAsync(Root + "alarm", new { Status.Fault, Status.Warning }, Qos, cancellationToken: token);
                         nextState = 0;
                     }
                     if (clock.ElapsedMilliseconds >= nextState)
                     {
                         RefreshStatus();
-                        await PublishAsync(Root + "state", S, Qos, cancellationToken: token);
-                        nextState = clock.ElapsedMilliseconds + (S.Phase == "Running" ? 75 : 400);
+                        await PublishAsync(Root + "state", Status, Qos, cancellationToken: token);
+                        nextState = clock.ElapsedMilliseconds + (Status.Phase == "Running" ? 75 : 400);
                     }
                 }
                 catch (Exception ex) when (!token.IsCancellationRequested &&
@@ -281,12 +288,12 @@ namespace Equipment
                 }
                 catch (Exception ex) when (ex is InvalidOperationException || ex is Newtonsoft.Json.JsonException)
                 {
-                    S.Fault = ex.Message;
-                    S.Phase = "Fault";
+                    Status.Fault = ex.Message;
+                    Status.Phase = "Fault";
                     order = 0;
                     waiting.Clear();
                     nextState = 0;
-                    Logger.LogError(ex, "Stopped at {Step}", S.Step);
+                    Logger.LogError(ex, "Stopped at {Step}", Status.Step);
                 }
                 await Task.Delay(35, token);
             }
@@ -295,8 +302,8 @@ namespace Equipment
         private void Pause()
         {
             order = 0;
-            if (S.Phase == "Homing") { S.Phase = "Ready"; S.Step = "Home interrupted"; }
-            if (S.Phase == "Running") S.Phase = "Paused";
+            if (Status.Phase == "Homing") { Status.Phase = "Ready"; Status.Step = "Home interrupted"; }
+            if (Status.Phase == "Running") Status.Phase = "Paused";
             waiting.Clear();
             Command unused;
             while (commands.TryDequeue(out unused)) { }
@@ -311,7 +318,7 @@ namespace Equipment
         protected override Task OnResetAsync(CancellationToken token)
         {
             Pause();
-            S = new Snapshot();
+            Status = new Snapshot();
             ResetProcess();
             return Task.CompletedTask;
         }

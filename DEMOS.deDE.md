@@ -65,6 +65,8 @@ Ordnen Sie die Module in einer Liste durch Ziehen der ersten Spalte. Der Launche
 
 ## Eine simulierte Anlage starten
 
+Beginnen Sie mit den Abonnements in `hmi/Program.cs`. Verfolgen Sie `control/cmd` in `hmi/OperatorWindow.xaml.cs`. `Controller.cs` prüft die Anfrage und beauftragt das Gerät. `Device.cs` liefert das Ergebnis mit derselben ID. Das HMI liest `state`.
+
 Sie brauchen keine Hardware. Das HMI stellt Anfragen. Die Steuerung prüft die Antworten der Geräte und legt den nächsten Schritt fest. Beginnen Sie beim EFEM mit **5 wafers**.
 
 Jedes Beispiel enthält seinen eigenen Quellcode. Wenn Sie nur das EFEM kopieren, legen Sie `demos/example_efem/` und `SpiralLab.RealLink2.CApi/` unter demselben Stammverzeichnis ab. Das C++-Projekt verwendet die Header und Bibliotheken aus dem zweiten Ordner.
@@ -87,6 +89,8 @@ Jedes Beispiel enthält seinen eigenen Quellcode. Wenn Sie nur das EFEM kopieren
 
 Wählen Sie im GEM-Beispiel **Home → Remote → Host start**. Das HMI muss **Online Remote** anzeigen. Antwortet das Gateway auf `S2F41 START` mit `S2F42 / HCACK 0`, veröffentlicht der simulierte Host `{"Id":"d01","Name":"START","HCACK":0}` auf `equipment/gem_equipment/01/gem/remote/start` ohne Retain. Die Steuerung prüft die ID der offenen Anfrage und die Startbedingungen. Nach einer erneuten Hostverbindung gilt wieder **Online Local**.
 
+Die GEM-Anzeige trennt Kommunikation, Steuerberechtigung und Prozess. Der Beispielhost liest die SVIDs 105, 106 und 107 über `S1F3 → S1F4`. Im Fernbetrieb erscheint `Communicating / Online Remote / Executing`.
+
 Die Topics stehen in `topics.csv`. Abonnieren Sie für das EFEM `equipment/efem/01/#`. Verwenden Sie pro Befehl eine neue Id und lassen Sie Retain aus. Ohne neuen Sollwert hält die Achse nach 350 ms an. Die Simulation ersetzt keine Sicherheitseinrichtungen.
 
 GEM und SPS verwenden die lokalen TCP-Ports 15501 und 15502. Kopieren Sie bei einem normalen Build alle Unterordner mit. Mit den folgenden Befehlen erhalten Sie unter Windows x64 je eine EXE mit bearbeitbaren JSON- und CSV-Dateien. Die .NET-9-Laufzeit ist erforderlich.
@@ -106,11 +110,14 @@ Prüfen Sie einen simulierten 300-mm-Wafer ohne Kamera oder Motoren. **Motion** 
 2. Wählen Sie in Launcher `bin/Debug/projects` als Projektordner und dann `wafer_inspection`. Klicken Sie auf **Detect modules** und wählen Sie pro Ordner eine EXE. Das Beispiel verwendet .NET 9.
 3. Registrieren Sie `vision` → `motion` → `hmi` in dieser Reihenfolge und klicken Sie auf **Equipment Start**. Klicken Sie im HMI auf **Connect**. Sobald **CAM 01 / Online** erscheint, klicken Sie auf **Start**.
 
+Erstellen Sie die Lösung mit **Debug / x64**. Wählen Sie im Launcher für `motion` entweder [C#](demos/example_wafer_inspection/motion/Program.cs) oder [C++](demos/example_wafer_inspection/motion_cpp/motion.cpp). ID, Befehle, Waferkarte und Bin-Zähler sind gleich. Verwenden Sie dieselben Module `vision` und `hmi`.
+
 ```text
 bin/Debug/projects/wafer_inspection/
   topics.csv
   modules/vision/net9.0/
   modules/motion/net9.0/
+  modules/motion/x64/
   modules/hmi/net9.0-windows/
 ```
 

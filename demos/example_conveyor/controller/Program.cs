@@ -9,6 +9,8 @@ namespace Equipment
     {
         private static async Task Main()
         {
+            // ModuleHost connects the client and runs Controller.ExecuteAsync. Follow AdvanceAsync for the steps.
+            // ModuleHost가 연결과 Controller.ExecuteAsync 실행을 맡습니다. 공정 순서는 AdvanceAsync에서 확인하세요.
             using (var controller = new Sequence())
                 await ModuleHost.RunAsync(controller);
         }
@@ -30,20 +32,20 @@ namespace Equipment
             Array.Clear(confirmed, 0, confirmed.Length);
             Array.Clear(lane, 0, lane.Length);
             next = 1;
-            S.Step = "Infeed ready";
-            S.Detail = "Accept width from 9.80 to 10.20 mm";
+            Status.Step = "Infeed ready";
+            Status.Detail = "Accept width from 9.80 to 10.20 mm";
         }
 
         protected override async Task AdvanceAsync(CancellationToken token)
         {
-            if (pieces[0] == 0 && next <= S.Total) pieces[0] = next++;
+            if (pieces[0] == 0 && next <= Status.Total) pieces[0] = next++;
             bool canMove = true;
-            S.Step = "Transfer pitch " + (S.Done + Math.Min(5, next - 1));
+            Status.Step = "Transfer pitch " + (Status.Done + Math.Min(5, next - 1));
             for (int i = 0; i < pieces.Length; i++)
             {
                 int part = pieces[i];
-                S.Labels[i] = part == 0 ? null : "P" + part.ToString("00");
-                S.Positions[i] = lane[part];
+                Status.Labels[i] = part == 0 ? null : "P" + part.ToString("00");
+                Status.Positions[i] = lane[part];
                 if (part == 0 || confirmed[i]) continue;
                 if (i == 1)
                 {
@@ -58,7 +60,7 @@ namespace Equipment
                 if (i == 2)
                 {
                     lane[part] = reply.Value >= 980 && reply.Value <= 1020 ? 1 : 2;
-                    S.Detail = S.Labels[i] + "   /   " + (reply.Value / 100.0).ToString("F2") + " mm";
+                    Status.Detail = Status.Labels[i] + "   /   " + (reply.Value / 100.0).ToString("F2") + " mm";
                 }
                 else if ((i < 2 && reply.Value <= 0) || (i >= 3 && reply.Value != lane[part]))
                     throw new InvalidOperationException("E302 · Transfer not confirmed");
@@ -69,7 +71,7 @@ namespace Equipment
             for (int i = 4; i > 0; i--) pieces[i] = pieces[i - 1];
             pieces[0] = 0;
             Array.Clear(confirmed, 0, confirmed.Length);
-            if (S.Done == S.Total) Array.Clear(S.Labels, 0, S.Labels.Length);
+            if (Status.Done == Status.Total) Array.Clear(Status.Labels, 0, Status.Labels.Length);
         }
     }
 }

@@ -1,23 +1,5 @@
-using System;
-using SpiralLab.RealLink2;
-
 namespace Equipment
 {
-    // A module ID belongs to one project. Its topics remain the same when Launcher changes the endpoint.
-    // 모듈 ID는 프로젝트별로 구분합니다. 런처에서 접속 방식을 바꿔도 토픽은 같습니다.
-    internal static class Link
-    {
-        internal const string Root = "equipment/" + Station.Project + "/01/";
-        internal static RealLinkModuleConfig Configure(string role, string description, params string[] topics)
-        {
-            return new RealLinkModuleConfig
-            {
-                ProjectName = Station.Project, ClientId = Station.Project + "_" + role,
-                Description = description, SubscribeTopics = topics, IsAutoReconnect = true
-            };
-        }
-    }
-
     // Id identifies a single attempt. Number identifies the workpiece across multiple stations.
     // Id는 명령 한 건의 식별자이고 Number는 여러 공정을 거치는 제품의 번호입니다.
     internal sealed class Command

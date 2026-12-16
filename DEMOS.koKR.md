@@ -63,6 +63,8 @@ bin/<Debug|Release>/projects/default/
 
 ## 가상 장비를 골라 운전하기
 
+`hmi/Program.cs`에서 구독 목록을 확인하고 `hmi/OperatorWindow.xaml.cs`에서 `control/cmd` 발행을 따라가세요. `Controller.cs`는 명령을 확인해 장치에 작업을 보내고 `Device.cs`는 같은 ID로 결과를 돌려줍니다. HMI는 `state`를 읽어 표시합니다.
+
 실제 장치 없이 실행합니다. HMI는 요청을 보내고 제어기는 장치의 응답을 확인해 다음 단계를 결정합니다. 먼저 EFEM에서 **5 wafers**를 골라 보세요.
 
 장비별 예제는 각 폴더에 필요한 소스 코드를 모두 담고 있습니다. EFEM만 따로 복사할 때는 같은 루트 아래에 `demos/example_efem/`과 `SpiralLab.RealLink2.CApi/`를 두세요. C++ 프로젝트는 두 번째 폴더의 헤더와 라이브러리를 사용합니다.
@@ -85,6 +87,8 @@ bin/<Debug|Release>/projects/default/
 
 GEM 예제에서는 **Home → Remote → Host start**를 누르세요. HMI에 **Online Remote**가 표시되어야 합니다. 게이트웨이가 `S2F41 START`에 `S2F42 / HCACK 0`으로 응답하면 모의 호스트가 `equipment/gem_equipment/01/gem/remote/start`에 `{"Id":"d01","Name":"START","HCACK":0}`을 발행합니다. Retain은 꺼져 있습니다. 장비 제어기는 대기 중인 요청 ID와 운전 조건을 확인한 뒤 움직입니다. 호스트가 재접속하면 **Online Local**로 돌아갑니다.
 
+GEM 화면에서 통신 수립, 제어 권한, 공정 진행을 따로 확인하세요. 이 예제의 호스트는 `S1F3 → S1F4`로 SVID 105, 106, 107을 읽습니다. 운전 중에는 `Communicating / Online Remote / Executing`이 표시됩니다.
+
 통신은 프로젝트의 `topics.csv`에서 확인하세요. EFEM은 `equipment/efem/01/#`를 구독합니다. 매번 새 Id를 쓰고 Retain은 끄세요. 축은 350 ms 동안 새 지령이 없으면 멈춥니다. 실제 장비의 안전 회로를 대신할 수 없습니다.
 
 모의 GEM과 PLC는 각각 로컬 TCP 15501과 15502를 씁니다. 일반 빌드는 하위 폴더까지 복사하세요. Windows x64에서 실행 파일 하나와 편집 가능한 JSON·CSV만 배포하려면 아래처럼 게시하세요. .NET 9 런타임이 필요합니다.
@@ -104,11 +108,14 @@ dotnet publish demos/example_plc_equipment/modbus/modbus.csproj -c Release -f ne
 2. 런처의 프로젝트 모음 경로에 `bin/Debug/projects`를 지정하세요. `wafer_inspection`에서 **모듈 탐색**을 누르고 폴더마다 실행 파일 하나씩 선택하세요. 아래는 .NET 9 예시입니다.
 3. `vision` → `motion` → `hmi` 순서로 등록하고 **장비 시작**을 누르세요. HMI에서 **Connect**를 누른 뒤 **CAM 01 / Online**이 보이면 **Start**를 누르세요.
 
+**Debug / x64**로 빌드하세요. 런처에서 `motion`은 [C#](demos/example_wafer_inspection/motion/Program.cs)과 [C++](demos/example_wafer_inspection/motion_cpp/motion.cpp) 중 하나만 등록하세요. 두 모듈은 같은 ID와 명령을 사용하고 같은 검사 맵과 빈별 개수를 보냅니다. `vision`과 `hmi`는 그대로 씁니다.
+
 ```text
 bin/Debug/projects/wafer_inspection/
   topics.csv
   modules/vision/net9.0/
   modules/motion/net9.0/
+  modules/motion/x64/
   modules/hmi/net9.0-windows/
 ```
 
