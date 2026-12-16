@@ -61,6 +61,34 @@ Drag the first column to order modules in one list. Launcher starts enabled entr
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="wafer-inspection"></a>
+
+## Inspect a wafer
+
+Inspect a simulated 300 mm wafer without hardware. **Motion** moves the stage and decides pass or fail. **Vision** classifies each die. The **HMI** sends operator requests and displays results accepted by Motion.
+
+1. Build [example_wafer_inspection.sln](demos/example_wafer_inspection/example_wafer_inspection.sln) and start Broker. This solution creates a separate `wafer_inspection` project.
+2. Set the Launcher projects folder to `bin/Debug/projects`. Choose `wafer_inspection` and **Detect modules**. Pick one executable per folder. The example below uses .NET 9.
+3. Register `vision` → `motion` → `hmi` in this order and click **Equipment Start**. On the HMI, click **Connect**. When **CAM 01 / Online** appears, click **Start**.
+
+```text
+bin/Debug/projects/wafer_inspection/
+  topics.csv
+  modules/vision/net9.0/
+  modules/motion/net9.0/
+  modules/hmi/net9.0-windows/
+```
+
+**Stop** keeps the map. **Resume** continues with the next unchecked die. After stopping, **Reset** returns the stage to the origin and clears the map and counters. For manual control, switch on **Chuck vacuum** before **Clamp**. Release them in reverse order.
+
+Turn on **Low light** for an amber lamp and warning W201. Inspection continues. During a scan, click **Simulate camera fault** to skip one reply. After 1.5 seconds, check the red lamp and E201. Press **Reset** to recover.
+
+The number on each die is its bin. The sample finishes with 221 dies. Bin 1 has 199 good dies, bin 2 has 10 scratches, bin 3 has 7 particles and bin 4 has 5 chipped dies. Hover over a die to see its row and column.
+
+Subscribe to `equipment/wafer_inspection/01/#` in Broker. Send `{"Id":"run01","Name":"Start"}` to `control/cmd` and check `control/ack` for acceptance. Use a fresh ID each time and leave Retain off. Motion matches the capture IDs in `vision/trigger` and `vision/result`, updates `state` and publishes the final map and `BinCounts` on `inspection/result`.
+
+The first build copies [topics.csv](demos/example_wafer_inspection/topics.csv) for the Launcher topic editor. Edit [Inspection.cs](demos/example_wafer_inspection/Inspection.cs) for the message format, [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs) for control rules and [InspectAsync](demos/example_wafer_inspection/vision/Program.cs) for the simulated camera.
+
 <a id="motion-demo"></a>
 
 ## Move a simulated X axis
@@ -174,7 +202,7 @@ Use **Exit → Exit server** in the tray menu to stop the server.
 Run the server, choose a **Project** beside **Start broker**, then start the broker. The demos use `127.0.0.1:1883` unless you set another endpoint in the demo.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe"
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe"
 ```
 
 To keep a demo run separate from other projects, select **New…** while the broker is stopped and create an empty project named `demo`.
@@ -186,7 +214,7 @@ On later runs you can select and start that project from PowerShell.
 The name passed to `--project` is the project folder name. [Project setup](BROKER.md#project-databases)
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe" --project demo --start
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe" --project demo --start
 ```
 
 Select a topic in **Topic monitor** to inspect the latest raw and formatted JSON payload. Use **Traffic** for individual publishes. Both tables support sorting and column resizing.

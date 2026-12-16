@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworks>net9.0-windows;net8.0-windows;net481</TargetFrameworks>
+    <TargetFrameworks Condition="'$(NETCoreAppMaximumVersion)' >= '10.0'">$(TargetFrameworks);net10.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <StartupObject>WaferInspection.Hmi.Program</StartupObject>
+    <OutputPath>..\..\..\bin\$(Configuration)\projects\wafer_inspection\modules\hmi\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
+    <Compile Include="..\Inspection.cs" Link="Inspection.cs" />
+  </ItemGroup>
+</Project>

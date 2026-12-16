@@ -61,6 +61,34 @@ Ordnen Sie die Module in einer Liste durch Ziehen der ersten Spalte. Der Launche
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="wafer-inspection"></a>
+
+## Einen Wafer prüfen
+
+Prüfen Sie einen simulierten 300-mm-Wafer ohne Kamera oder Motoren. **Motion** steuert den Tisch und entscheidet über Gut- und Ausschussteile. **Vision** klassifiziert jeden Chip. Das **HMI** sendet Bedienbefehle und zeigt die von Motion bestätigten Ergebnisse.
+
+1. Erstellen Sie [example_wafer_inspection.sln](demos/example_wafer_inspection/example_wafer_inspection.sln) und starten Sie den Broker. Die Lösung erzeugt das separate Projekt `wafer_inspection`.
+2. Wählen Sie in Launcher `bin/Debug/projects` als Projektordner und dann `wafer_inspection`. Klicken Sie auf **Detect modules** und wählen Sie pro Ordner eine EXE. Das Beispiel verwendet .NET 9.
+3. Registrieren Sie `vision` → `motion` → `hmi` in dieser Reihenfolge und klicken Sie auf **Equipment Start**. Klicken Sie im HMI auf **Connect**. Sobald **CAM 01 / Online** erscheint, klicken Sie auf **Start**.
+
+```text
+bin/Debug/projects/wafer_inspection/
+  topics.csv
+  modules/vision/net9.0/
+  modules/motion/net9.0/
+  modules/hmi/net9.0-windows/
+```
+
+**Stop** behält die Karte bei. **Resume** setzt die Prüfung am nächsten ungeprüften Chip fort. Nach dem Stopp fährt **Reset** zum Ursprung und löscht Karte und Zähler. Schalten Sie im Handbetrieb zuerst **Chuck vacuum** und dann **Clamp** ein. Lösen Sie beides in umgekehrter Reihenfolge.
+
+Bei **Low light** leuchtet die gelbe Lampe und W201 erscheint. Die Prüfung läuft weiter. Klicken Sie während der Prüfung auf **Simulate camera fault**, um eine Antwort auszulassen. Nach 1,5 Sekunden leuchtet die rote Lampe und E201 erscheint. Mit **Reset** beheben Sie den Fehler.
+
+Die Zahl in jedem Feld gibt die Klasse (Bin) an. Von 221 Chips sind 199 gut (1), 10 haben Kratzer (2), 7 zeigen Partikel (3) und 5 haben Kantenausbrüche (4). Zeigen Sie mit der Maus auf einen Chip, um Zeile und Spalte zu sehen.
+
+Abonnieren Sie im Broker `equipment/wafer_inspection/01/#`. Senden Sie `{"Id":"run01","Name":"Start"}` an `control/cmd`. Prüfen Sie in `control/ack`, ob Motion den Befehl annimmt. Verwenden Sie jedes Mal eine neue ID und deaktivieren Sie Retain. Motion vergleicht die Aufnahme-IDs aus `vision/trigger` und `vision/result`, aktualisiert `state` und sendet die Karte mit `BinCounts` über `inspection/result`.
+
+Der erste Build kopiert [topics.csv](demos/example_wafer_inspection/topics.csv) für den Topic-Editor in Launcher. Die Nachrichtenformate stehen in [Inspection.cs](demos/example_wafer_inspection/Inspection.cs), die Steuerungsregeln in [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs) und die Kamerasimulation in [InspectAsync](demos/example_wafer_inspection/vision/Program.cs).
+
 <a id="motion-demo"></a>
 
 ## Eine Bewegung der X-Achse simulieren
@@ -166,11 +194,11 @@ Bei gestopptem Broker über „Neu“ ein leeres Projekt `demo` anlegen oder ein
 Ab dem zweiten Start genügt der zweite Befehl.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe"
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe"
 ```
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe" --project demo --start
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe" --project demo --start
 ```
 
 **Einstellungen → Allgemein → Sprache → Speichern** · **Projekt → Broker starten**

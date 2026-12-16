@@ -1,0 +1,297 @@
+<Window x:Class="WaferInspection.Hmi.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WaferInspection.Hmi"
+        Title="Wafer inspection  ·  WI-01  |  RealLink2" Width="1210" Height="836"
+        MinWidth="1010" MinHeight="720" WindowStartupLocation="CenterScreen"
+        Background="#F1F4F8" FontFamily="Segoe UI" FontSize="14" Foreground="#192C41"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#EFF3F7"/>
+            <Setter Property="Foreground" Value="#243C53"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.82"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.62"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.42"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#DBE3EB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="18,14"/>
+        </Style>
+        <Style x:Key="Title" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#566D83"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="Value" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="23"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Text" Value="—"/>
+        </Style>
+        <Style x:Key="Led" TargetType="Ellipse">
+            <Setter Property="Fill" Value="#647588"/>
+            <Setter Property="Height" Value="12"/>
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="Margin" Value="4,0"/>
+        </Style>
+        <!-- Feedback comes from the controller. A click only requests a change.
+             실제 표시는 모션 모듈의 응답을 따릅니다. 클릭은 변경 요청만 보냅니다. -->
+        <Style x:Key="Switch" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="31"/>
+            <Setter Property="Foreground" Value="#243C53"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Name="Row" Background="Transparent" Padding="3,1" CornerRadius="5">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Name="Track" Background="#C2CEDA" CornerRadius="10" Width="34" Height="18">
+                                    <Ellipse Name="Thumb" Fill="White" Width="12" Height="12" Margin="3,0" HorizontalAlignment="Left"/>
+                                </Border>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Tag" Value="on">
+                                <Setter TargetName="Track" Property="Background" Value="#008678"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#EDF3F7"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="Background" Value="#DAE9F5"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Row" Property="Opacity" Value="0.66"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="64"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+        <Border Background="#12283F" Padding="22,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Ellipse x:Name="NetworkLed" Style="{StaticResource Led}" Width="9" Height="9"/>
+                    <TextBlock x:Name="Connection" Text="RealLink2 offline" Foreground="#CCE0ED" VerticalAlignment="Center" Margin="6,0,16,0"/>
+                    <Button x:Name="ConnectButton" Content="Connect" Width="112" Height="32" Padding="6,0" Click="ConnectClicked"
+                            Background="#78E4D1" Foreground="#0D3242"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Grid Width="32" Height="32" Margin="0,0,13,0">
+                        <Ellipse Stroke="#74E8D4" StrokeThickness="2"/>
+                        <Path Stroke="#74E8D4" StrokeThickness="1.5" Data="M 10,4 L 10,28 M 16,1 L 16,31 M 22,4 L 22,28 M 4,10 L 28,10 M 1,16 L 31,16 M 4,22 L 28,22"/>
+                    </Grid>
+                    <TextBlock Text="Wafer inspection" Foreground="White" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="WI-01" Foreground="#B5CADD" Margin="18,0,12,0" VerticalAlignment="Center"/>
+                    <Border Background="#28475C" CornerRadius="5" Padding="9,4" VerticalAlignment="Center">
+                        <TextBlock Text="SIMULATOR" Foreground="#98EBDD" FontSize="11" FontWeight="Bold"/>
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="1" Background="White" BorderBrush="#D8E2EB" BorderThickness="0,0,0,1" Padding="22,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="StartButton" Background="#007B6E" Foreground="White" Width="114" Click="ControlClicked" CommandParameter="Start">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M0,0 L11,7 L0,14 Z" Fill="White" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                            <TextBlock x:Name="StartLabel" Text="Start"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="StopButton" Background="#FCE5E5" Foreground="#B42635" Width="101" Margin="9,0" Click="ControlClicked" CommandParameter="Stop">
+                        <StackPanel Orientation="Horizontal">
+                            <Rectangle Fill="#BD3541" Width="11" Height="11" RadiusX="2" RadiusY="2" Margin="0,0,9,0"/>
+                            <TextBlock Text="Stop"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="ResetButton" Content="Reset" Width="88" Click="ControlClicked" CommandParameter="Reset" ToolTip="Clear the map and prepare a new wafer"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <!-- The tower follows the stage signal. / 타워 램프는 모션의 출력 신호를 표시합니다. -->
+                    <StackPanel VerticalAlignment="Center" ToolTip="Tower lamp   •   Red: fault   /   Amber: standby or warning   /   Green: running or complete">
+                        <Border Background="#1F3449" CornerRadius="5,5,3,3" Padding="2,3">
+                            <StackPanel>
+                                <Rectangle x:Name="Red" Width="21" Height="10" RadiusX="2" RadiusY="2" Fill="#53677D"/>
+                                <Rectangle x:Name="Amber" Width="21" Height="10" RadiusX="2" RadiusY="2" Fill="#53677D" Margin="0,2"/>
+                                <Rectangle x:Name="Green" Width="21" Height="10" RadiusX="2" RadiusY="2" Fill="#53677D"/>
+                            </StackPanel>
+                        </Border>
+                        <Rectangle Width="6" Height="5" Fill="#526B83"/>
+                        <Rectangle Width="21" Height="3" Fill="#1F3449" RadiusX="1" RadiusY="1"/>
+                    </StackPanel>
+                    <TextBlock x:Name="Phase" Text="Offline" Style="{StaticResource Title}" Margin="12,0,18,0"/>
+                    <Border Background="#DAE2EB" Width="1" Height="22"/>
+                    <TextBlock x:Name="Message" Text="Start vision and motion, then connect." Margin="16,0,0,0" VerticalAlignment="Center" Foreground="#51677E"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.15*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel>
+                        <TextBlock Text="Wafer map" Style="{StaticResource Title}"/>
+                        <TextBlock x:Name="WaferId" Text="—" Foreground="#007B6E" FontWeight="SemiBold" Margin="12,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="300 mm   /   16 mm pitch" Style="{StaticResource Caption}" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                    <UniformGrid Grid.Row="1" Columns="4" Margin="0,14,0,8">
+                        <StackPanel>
+                            <TextBlock Text="Inspected" Style="{StaticResource Caption}"/>
+                            <TextBlock x:Name="Count" Style="{StaticResource Value}"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Pass" Style="{StaticResource Caption}"/>
+                            <TextBlock x:Name="Passed" Style="{StaticResource Value}" Foreground="#00816D"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Fail" Style="{StaticResource Caption}"/>
+                            <TextBlock x:Name="Failed" Style="{StaticResource Value}" Foreground="#CC3546"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Yield" Style="{StaticResource Caption}"/>
+                            <TextBlock x:Name="Yield" Style="{StaticResource Value}"/>
+                        </StackPanel>
+                    </UniformGrid>
+                    <ProgressBar x:Name="Progress" Grid.Row="2" Height="5" Background="#E3EBF2" Foreground="#009A86" BorderThickness="0"/>
+                    <local:WaferMap x:Name="MapView" Grid.Row="3" Margin="0,7"/>
+                    <StackPanel Grid.Row="4">
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock Text="Bin counts" FontWeight="SemiBold"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Ellipse Style="{StaticResource Led}" Fill="#C8D7E3"/><TextBlock x:Name="Pending" Style="{StaticResource Caption}" Text="Pending" Margin="3,0,14,0"/>
+                                <Rectangle Width="12" Height="12" StrokeThickness="2" Stroke="#D48B03" Margin="4,0"/><TextBlock Style="{StaticResource Caption}" Text="Last die" Margin="3,0,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <UniformGrid Columns="4" Margin="0,0,0,10">
+                            <Border Background="#E0F5EF" CornerRadius="6" Padding="9,5" Margin="0,0,5,0">
+                                <StackPanel><TextBlock Text="1   Good" FontSize="13"/><TextBlock x:Name="Good" Style="{StaticResource Value}" Foreground="#007866"/></StackPanel>
+                            </Border>
+                            <Border Background="#FDE9ED" CornerRadius="6" Padding="9,5" Margin="0,0,5,0">
+                                <StackPanel><TextBlock Text="2   Scratch" FontSize="13"/><TextBlock x:Name="Scratch" Style="{StaticResource Value}" Foreground="#BF304C"/></StackPanel>
+                            </Border>
+                            <Border Background="#FFF1D8" CornerRadius="6" Padding="9,5" Margin="0,0,5,0">
+                                <StackPanel><TextBlock Text="3   Particle" FontSize="13"/><TextBlock x:Name="Particle" Style="{StaticResource Value}" Foreground="#9D5400"/></StackPanel>
+                            </Border>
+                            <Border Background="#EFEAFF" CornerRadius="6" Padding="9,5">
+                                <StackPanel><TextBlock Text="4   Chip" FontSize="13"/><TextBlock x:Name="Chip" Style="{StaticResource Value}" Foreground="#6944BE"/></StackPanel>
+                            </Border>
+                        </UniformGrid>
+                        <Border Background="#F1F5F9" Padding="12,9" CornerRadius="7">
+                            <DockPanel>
+                                <TextBlock Text="XY stage" Style="{StaticResource Caption}"/>
+                                <TextBlock x:Name="Step" Margin="12,0,0,0" Text="—" Foreground="#007B6E" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="Coordinates" Text="X  —   Y  —" FontFamily="Consolas" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="1.18*" MinHeight="166"/>
+                    <RowDefinition Height="14"/>
+                    <RowDefinition Height="199"/>
+                    <RowDefinition Height="14"/>
+                    <RowDefinition Height="*" MinHeight="128"/>
+                </Grid.RowDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <TextBlock Text="Vision camera" Style="{StaticResource Title}"/>
+                            <TextBlock x:Name="VisionStatus" Text="CAM 01   /   Offline" Style="{StaticResource Caption}" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <local:CameraView x:Name="Camera"/>
+                            <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center">
+                                <Border x:Name="Badge" CornerRadius="5" Background="#EAF0F5" HorizontalAlignment="Left" Padding="10,3">
+                                    <TextBlock x:Name="Verdict" FontWeight="Bold" Text="NO FRAME"/>
+                                </Border>
+                                <TextBlock x:Name="DieName" Text="Row —   Col —" Margin="0,7,0,2" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="Defect" Text="Waiting for scan" Foreground="#526B83"/>
+                                <TextBlock x:Name="FrameId" Style="{StaticResource Caption}" Margin="0,4,0,0" Text="Frame —"/>
+                            </StackPanel>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource Card}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top">
+                            <TextBlock Text="I/O &amp; actuators" Style="{StaticResource Title}"/>
+                            <TextBlock x:Name="Mode" Style="{StaticResource Caption}" Text="Manual outputs" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="34"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="DIGITAL INPUTS" Margin="3,0,0,4" Style="{StaticResource Caption}"/>
+                                <Button x:Name="Door" Content="Door closed" CommandParameter="DoorClosed" Style="{StaticResource Switch}" Click="InputClicked"/>
+                                <Button x:Name="Present" Content="Wafer present" CommandParameter="WaferPresent" Style="{StaticResource Switch}" Click="InputClicked"/>
+                                <Button x:Name="LowLight" Content="Low light" CommandParameter="LowLight" Style="{StaticResource Switch}" Click="InputClicked" ToolTip="Simulate a warning without stopping inspection"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="#E0E7EE" Width="1"/>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="DIGITAL OUTPUTS" Margin="3,0,0,4" Style="{StaticResource Caption}"/>
+                                <Button x:Name="Vacuum" Content="Chuck vacuum" CommandParameter="Vacuum" Style="{StaticResource Switch}" Click="OutputClicked"/>
+                                <Button x:Name="Clamp" Content="Clamp" CommandParameter="Clamp" Style="{StaticResource Switch}" Click="OutputClicked"/>
+                                <Button x:Name="Light" Content="Ring light" CommandParameter="Light" Style="{StaticResource Switch}" Click="OutputClicked"/>
+                            </StackPanel>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="4" Style="{StaticResource Card}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,9">
+                            <Button x:Name="FaultButton" DockPanel.Dock="Right" Content="Simulate camera fault" Height="30" Padding="10,0"
+                                    FontSize="12" Background="#FDECEE" Foreground="#AB2538" Click="FaultClicked"/>
+                            <TextBlock Text="Event log" Style="{StaticResource Title}"/>
+                        </DockPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="Events"/>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

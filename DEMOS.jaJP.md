@@ -63,6 +63,34 @@ bin/<Debug|Release>/projects/default/
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="wafer-inspection"></a>
+
+## ウェーハを1枚検査する
+
+カメラやモーターがなくても、仮想の 300 mm ウェーハを検査できます。**モーション**がステージの移動と合否を決め、**ビジョン**が各ダイを分類します。**HMI** は操作を要求し、モーションが確定した結果を表示します。
+
+1. [example_wafer_inspection.sln](demos/example_wafer_inspection/example_wafer_inspection.sln) をビルドして Broker を起動します。独立した `wafer_inspection` プロジェクトが作成されます。
+2. Launcher のプロジェクト一覧のフォルダーを `bin/Debug/projects` に設定します。`wafer_inspection` を選び、**Detect modules** で各フォルダーから実行ファイルを1つずつ選びます。以下は .NET 9 の例です。
+3. `vision` → `motion` → `hmi` の順に登録して **Equipment Start** を押します。HMI で **Connect** を押し、**CAM 01 / Online** が表示されたら **Start** を押します。
+
+```text
+bin/Debug/projects/wafer_inspection/
+  topics.csv
+  modules/vision/net9.0/
+  modules/motion/net9.0/
+  modules/hmi/net9.0-windows/
+```
+
+**Stop** でマップを保持し、**Resume** で未検査のダイから再開します。停止後に **Reset** を押すと原点に戻り、マップと集計がクリアされます。手動では **Chuck vacuum**、**Clamp** の順にオンにし、逆順で解除します。
+
+**Low light** をオンにすると黄灯が点灯し、警告 W201 が出ても検査を続けます。検査中に **Simulate camera fault** を押すと応答を1回省きます。1.5 秒後に赤灯と E201 を確認し、**Reset** で復帰します。
+
+マップ上の数字は分類番号 Bin です。全 221 個の内訳は 1 良品 199 個、2 傷 10 個、3 異物 7 個、4 欠け 5 個です。ダイにマウスを合わせると行と列が分かります。
+
+Broker で `equipment/wafer_inspection/01/#` を購読します。`control/cmd` に `{"Id":"run01","Name":"Start"}` を送り、`control/ack` で受付結果を確認します。毎回新しい ID を使い、Retain をオフにします。モーションは `vision/trigger` と `vision/result` の撮影 ID を照合して `state` を更新し、最後に `inspection/result` でマップと `BinCounts` を送ります。
+
+初回ビルド時に Launcher のトピック編集用に [topics.csv](demos/example_wafer_inspection/topics.csv) がコピーされます。通信形式は [Inspection.cs](demos/example_wafer_inspection/Inspection.cs)、制御条件は [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs)、模擬カメラは [InspectAsync](demos/example_wafer_inspection/vision/Program.cs) で変更します。
+
 <a id="motion-demo"></a>
 
 ## X 軸の移動をシミュレートする
@@ -168,11 +196,11 @@ bin/Release/projects/default/modules/
 次回からは 2 番目のコマンドで起動できます。
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe"
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe"
 ```
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe" --project demo --start
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe" --project demo --start
 ```
 
 **設定 → 一般 → 言語 → 保存** · **プロジェクト → ブローカー開始**

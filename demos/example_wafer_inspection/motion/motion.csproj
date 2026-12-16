@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net9.0;net8.0;net481</TargetFrameworks>
+    <TargetFrameworks Condition="'$(NETCoreAppMaximumVersion)' >= '10.0'">$(TargetFrameworks);net10.0</TargetFrameworks>
+    <StationPath>..\..\..\bin\$(Configuration)\projects\wafer_inspection\</StationPath>
+    <OutputPath>$(StationPath)modules\motion\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
+    <Compile Include="..\Inspection.cs" Link="Inspection.cs" />
+    <None Include="..\topics.csv" Link="topics.csv" />
+  </ItemGroup>
+
+  <!-- Keep operator edits to the project schema. / 사용자가 편집한 프로젝트 스키마를 보존합니다. -->
+  <Target Name="SeedTopicSchema" AfterTargets="Build" Condition="!Exists('$(StationPath)topics.csv')">
+    <Copy SourceFiles="..\topics.csv" DestinationFolder="$(StationPath)" />
+  </Target>
+</Project>

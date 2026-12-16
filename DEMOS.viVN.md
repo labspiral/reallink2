@@ -61,6 +61,34 @@ Kéo cột đầu tiên để sắp xếp mô-đun trong một danh sách. Launc
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="wafer-inspection"></a>
+
+## Kiểm tra một tấm wafer
+
+Bạn có thể kiểm tra tấm wafer 300 mm mô phỏng mà không cần camera hay động cơ. **Motion** điều khiển bàn trượt và quyết định đạt hay không đạt. **Vision** phân loại từng chip. **HMI** gửi yêu cầu thao tác và hiển thị kết quả mà Motion đã xác nhận.
+
+1. Biên dịch [example_wafer_inspection.sln](demos/example_wafer_inspection/example_wafer_inspection.sln) và khởi động Broker. Giải pháp này tạo dự án riêng `wafer_inspection`.
+2. Trong Launcher, đặt thư mục chứa các dự án là `bin/Debug/projects`. Chọn `wafer_inspection`, nhấn **Detect modules** rồi chọn một tệp thực thi cho mỗi thư mục. Ví dụ dưới đây dùng .NET 9.
+3. Đăng ký theo thứ tự `vision` → `motion` → `hmi` rồi nhấn **Equipment Start**. Trong HMI, nhấn **Connect**. Khi thấy **CAM 01 / Online**, nhấn **Start**.
+
+```text
+bin/Debug/projects/wafer_inspection/
+  topics.csv
+  modules/vision/net9.0/
+  modules/motion/net9.0/
+  modules/hmi/net9.0-windows/
+```
+
+**Stop** giữ lại bản đồ. **Resume** tiếp tục từ chip chưa kiểm tra tiếp theo. Sau khi dừng, nhấn **Reset** để đưa bàn trượt về gốc và xóa bản đồ cùng các bộ đếm. Khi thao tác thủ công, bật **Chuck vacuum** rồi bật **Clamp**. Tắt theo thứ tự ngược lại.
+
+Bật **Low light** để xem đèn vàng và cảnh báo W201. Quá trình kiểm tra vẫn tiếp tục. Khi đang quét, nhấn **Simulate camera fault** để bỏ qua một phản hồi. Sau 1,5 giây, đèn đỏ sáng và xuất hiện lỗi E201. Nhấn **Reset** để khôi phục.
+
+Số trên mỗi chip là mã phân loại Bin. Trong 221 chip có 199 chip đạt (1), 10 chip bị xước (2), 7 chip có dị vật (3) và 5 chip sứt cạnh (4). Di chuột lên chip để xem hàng và cột.
+
+Đăng ký `equipment/wafer_inspection/01/#` trong Broker. Gửi `{"Id":"run01","Name":"Start"}` đến `control/cmd` rồi xem `control/ack` để biết lệnh có được chấp nhận không. Mỗi lần dùng một ID mới và tắt Retain. Motion đối chiếu ID ảnh trong `vision/trigger` và `vision/result`, cập nhật `state` và gửi bản đồ cùng `BinCounts` qua `inspection/result` khi hoàn tất.
+
+Lần biên dịch đầu tiên sẽ sao chép [topics.csv](demos/example_wafer_inspection/topics.csv) cho trình chỉnh sửa chủ đề trong Launcher. Sửa định dạng thông điệp trong [Inspection.cs](demos/example_wafer_inspection/Inspection.cs), điều kiện điều khiển trong [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs) và camera mô phỏng trong [InspectAsync](demos/example_wafer_inspection/vision/Program.cs).
+
 <a id="motion-demo"></a>
 
 ## Mô phỏng chuyển động của trục X
@@ -162,11 +190,11 @@ bin/Release/projects/default/modules/
 Chạy từ thư mục gốc kho mã trong Developer PowerShell. Khi broker dừng, chọn Tạo mới để tạo dự án trống `demo` hoặc sao chép dự án có sẵn. Chọn dự án rồi chạy broker. Lần sau dùng lệnh thứ hai.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe"
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe"
 ```
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe" --project demo --start
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe" --project demo --start
 ```
 
 **Cài đặt → Chung → Ngôn ngữ → Lưu** · **Dự án → Chạy broker**

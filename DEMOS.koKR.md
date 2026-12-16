@@ -59,6 +59,34 @@ bin/<Debug|Release>/projects/default/
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="wafer-inspection"></a>
+
+## 웨이퍼 한 장 검사하기
+
+카메라와 모터가 없어도 가상의 300 mm 웨이퍼를 검사할 수 있습니다. **모션**이 이동과 최종 합불을 결정합니다. **비전**은 촬영한 다이를 분류합니다. **HMI**는 조작 요청을 보내고 모션이 확인한 결과를 보여 줍니다.
+
+1. [example_wafer_inspection.sln](demos/example_wafer_inspection/example_wafer_inspection.sln)을 빌드하고 브로커를 시작하세요. 기본 데모와 다른 `wafer_inspection` 프로젝트가 생깁니다.
+2. 런처의 프로젝트 모음 경로에 `bin/Debug/projects`를 지정하세요. `wafer_inspection`에서 **모듈 탐색**을 누르고 폴더마다 실행 파일 하나씩 선택하세요. 아래는 .NET 9 예시입니다.
+3. `vision` → `motion` → `hmi` 순서로 등록하고 **장비 시작**을 누르세요. HMI에서 **Connect**를 누른 뒤 **CAM 01 / Online**이 보이면 **Start**를 누르세요.
+
+```text
+bin/Debug/projects/wafer_inspection/
+  topics.csv
+  modules/vision/net9.0/
+  modules/motion/net9.0/
+  modules/hmi/net9.0-windows/
+```
+
+**Stop**은 검사한 위치를 기억합니다. **Resume**은 남은 다이부터 검사합니다. 정지 후 **Reset**을 누르면 원점으로 돌아가고 맵과 집계가 초기화됩니다. 수동 조작은 **Chuck vacuum**을 켜고 **Clamp**를 켜세요. 해제는 반대 순서입니다.
+
+**Low light**를 켜면 황색등과 W201이 표시되고 검사는 계속됩니다. 검사 중 **Simulate camera fault**를 누르면 촬영 응답이 한 번 누락됩니다. 1.5초 후 적색등과 E201을 확인하고 **Reset**으로 복구하세요.
+
+다이 한 칸의 숫자가 Bin입니다. 예제의 221개 다이를 모두 검사하면 1 정상 199개, 2 스크래치 10개, 3 이물 7개, 4 깨짐 5개입니다. 다이 위에 마우스를 올려 행과 열을 확인하세요.
+
+브로커에서 `equipment/wafer_inspection/01/#`를 구독하세요. `control/cmd`에 `{"Id":"run01","Name":"Start"}`를 보내면 `control/ack`에서 수락 여부를 알 수 있습니다. 매번 새 ID를 쓰고 Retain은 끄세요. 모션은 `vision/trigger`와 `vision/result`의 촬영 ID를 대조해 `state`를 갱신하고 마지막에 `inspection/result`로 맵과 `BinCounts`를 알립니다.
+
+런처의 토픽 스키마는 최초 빌드 때 [topics.csv](demos/example_wafer_inspection/topics.csv)로 준비합니다. 통신 규약은 [Inspection.cs](demos/example_wafer_inspection/Inspection.cs), 제어 조건은 [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs), 모의 카메라는 [InspectAsync](demos/example_wafer_inspection/vision/Program.cs)에서 바꾸세요.
+
 <a id="motion-demo"></a>
 
 ## X축 모의 이동 따라 하기
@@ -168,7 +196,7 @@ bin/Release/projects/default/modules/
 서버를 실행하고 **프로젝트** 목록에서 사용할 프로젝트를 고른 뒤 **브로커 시작**을 누릅니다. 데모에서 접속 주소를 따로 변경하지 않으면 `127.0.0.1:1883`을 사용합니다.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe"
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe"
 ```
 
 데모 데이터를 따로 관리하려면 브로커가 정지된 상태에서 **새로 만들기…**를 눌러 빈 `demo` 프로젝트를 만듭니다.
@@ -180,7 +208,7 @@ bin/Release/projects/default/modules/
 `--project`에는 프로젝트 폴더 이름을 지정합니다. [프로젝트 설정](BROKER.koKR.md#프로젝트-db)
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe" --project demo --start
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe" --project demo --start
 ```
 
 **토픽 모니터**에서 토픽을 선택하면 최신 원본과 정렬된 JSON을 볼 수 있습니다. 개별 발행 기록은 **통신 이력**에서 확인합니다. 두 목록 모두 열 정렬과 너비 조절을 지원합니다.

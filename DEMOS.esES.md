@@ -61,6 +61,34 @@ Arrastra la primera columna para ordenar los módulos en una lista. Launcher ini
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="wafer-inspection"></a>
+
+## Inspeccionar una oblea
+
+Inspeccione una oblea simulada de 300 mm sin motores ni cámara. **Motion** mueve la mesa y decide si acepta cada chip. **Vision** clasifica los chips. La **HMI** envía las órdenes del operador y muestra los resultados confirmados por Motion.
+
+1. Compile [example_wafer_inspection.sln](demos/example_wafer_inspection/example_wafer_inspection.sln) e inicie Broker. La solución crea un proyecto independiente llamado `wafer_inspection`.
+2. En Launcher, seleccione `bin/Debug/projects` como carpeta de proyectos. Elija `wafer_inspection` y pulse **Detect modules**. Seleccione un ejecutable por carpeta. El ejemplo usa .NET 9.
+3. Registre `vision` → `motion` → `hmi` en ese orden y pulse **Equipment Start**. En la HMI, pulse **Connect**. Cuando aparezca **CAM 01 / Online**, pulse **Start**.
+
+```text
+bin/Debug/projects/wafer_inspection/
+  topics.csv
+  modules/vision/net9.0/
+  modules/motion/net9.0/
+  modules/hmi/net9.0-windows/
+```
+
+**Stop** conserva el mapa. **Resume** continúa con el siguiente chip pendiente. Tras la parada, **Reset** devuelve la mesa al origen y borra el mapa y los contadores. En modo manual, active primero **Chuck vacuum** y luego **Clamp**. Desactívelos en orden inverso.
+
+Active **Low light** para ver la luz amarilla y el aviso W201. La inspección continúa. Durante el barrido, pulse **Simulate camera fault** para omitir una respuesta. Pasados 1,5 segundos, se enciende la luz roja y aparece E201. Pulse **Reset** para recuperarse.
+
+El número de cada chip indica su categoría o Bin. De los 221 chips, 199 son buenos (1), 10 tienen arañazos (2), 7 presentan partículas (3) y 5 tienen bordes astillados (4). Pase el puntero sobre un chip para ver la fila y la columna.
+
+En Broker, suscríbase a `equipment/wafer_inspection/01/#`. Envíe `{"Id":"run01","Name":"Start"}` a `control/cmd` y consulte `control/ack` para saber si se aceptó la orden. Use un ID nuevo cada vez y desactive Retain. Motion coteja los ID de captura de `vision/trigger` y `vision/result`, actualiza `state` y envía el mapa y `BinCounts` en `inspection/result` al terminar.
+
+La primera compilación copia [topics.csv](demos/example_wafer_inspection/topics.csv) para el editor de temas de Launcher. Cambie el formato de mensajes en [Inspection.cs](demos/example_wafer_inspection/Inspection.cs), las reglas de control en [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs) y la cámara simulada en [InspectAsync](demos/example_wafer_inspection/vision/Program.cs).
+
 <a id="motion-demo"></a>
 
 ## Simular el movimiento del eje X
@@ -168,11 +196,11 @@ Selecciónalo e inicia el bróker.
 A partir de entonces puedes usar el segundo comando.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe"
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe"
 ```
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe" --project demo --start
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe" --project demo --start
 ```
 
 **Configuración → General → Idioma → Guardar** · **Proyecto → Iniciar bróker**

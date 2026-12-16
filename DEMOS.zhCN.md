@@ -63,6 +63,34 @@ bin/<Debug|Release>/projects/default/
 
 [Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
+<a id="wafer-inspection"></a>
+
+## 检查一片晶圆
+
+无需相机或电机，就能模拟检查一片 300 mm 晶圆。**运动模块**控制移动并决定是否合格。**视觉模块**为每个晶粒分类。**HMI** 发送操作请求，显示运动模块确认的结果。
+
+1. 生成 [example_wafer_inspection.sln](demos/example_wafer_inspection/example_wafer_inspection.sln) 并启动 Broker。此解决方案会创建独立的 `wafer_inspection` 项目。
+2. 将 Launcher 的项目集合目录设为 `bin/Debug/projects`。选择 `wafer_inspection`，点击 **Detect modules**，每个文件夹选一个可执行文件。下例使用 .NET 9。
+3. 按 `vision` → `motion` → `hmi` 的顺序注册，点击 **Equipment Start**。在 HMI 上点击 **Connect**，看到 **CAM 01 / Online** 后点击 **Start**。
+
+```text
+bin/Debug/projects/wafer_inspection/
+  topics.csv
+  modules/vision/net9.0/
+  modules/motion/net9.0/
+  modules/hmi/net9.0-windows/
+```
+
+**Stop** 会保留晶圆图。**Resume** 从下一个未检查的晶粒继续。停止后点击 **Reset**，平台回到原点，晶圆图和计数清零。手动操作时先打开 **Chuck vacuum**，再打开 **Clamp**。按相反顺序释放。
+
+打开 **Low light**，黄灯亮起并显示 W201，检查继续。检查时点击 **Simulate camera fault** 可模拟丢失一次响应。1.5 秒后红灯亮起并显示 E201。点击 **Reset** 恢复。
+
+每格的数字是分类码 Bin。示例共检查 221 个晶粒。1 良品 199 个、2 划痕 10 个、3 异物 7 个、4 崩边 5 个。将鼠标移到晶粒上可查看行列号。
+
+在 Broker 中订阅 `equipment/wafer_inspection/01/#`。向 `control/cmd` 发送 `{"Id":"run01","Name":"Start"}`，在 `control/ack` 查看是否接受。每次使用新的 ID，并关闭 Retain。运动模块核对 `vision/trigger` 和 `vision/result` 的拍摄 ID，更新 `state`，最后通过 `inspection/result` 发布晶圆图与 `BinCounts`。
+
+首次生成时会复制 [topics.csv](demos/example_wafer_inspection/topics.csv)，供 Launcher 的主题编辑器使用。在 [Inspection.cs](demos/example_wafer_inspection/Inspection.cs) 中查看消息格式，在 [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs) 中修改控制条件，在 [InspectAsync](demos/example_wafer_inspection/vision/Program.cs) 中替换模拟相机。
+
 <a id="motion-demo"></a>
 
 ## 模拟 X 轴移动
@@ -168,11 +196,11 @@ bin/Release/projects/default/modules/
 后续运行可用第二条命令直接启动。
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe"
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe"
 ```
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\server\SpiralLab.RealLink2.Broker.exe" --project demo --start
+& "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe" --project demo --start
 ```
 
 **设置 → 常规 → 语言 → 保存** · **项目 → 启动代理**
