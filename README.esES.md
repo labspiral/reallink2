@@ -24,15 +24,15 @@ Asigna una tarea a cada módulo y acuerda los temas y formatos de datos. La HMI 
 
 ## Broker
 
-Conecta módulos de varios equipos y muestra los temas, las horas de recepción y los valores. Añade los temas que consultas a menudo a la lista de seguimiento. [Broker](BROKER.esES.md)
+Identifique quién publica y quién se suscribe a cada tema. Compare los valores en un gráfico o capture mensajes antes y después de un evento para reproducirlos sin conexión. [Broker](BROKER.esES.md)
 
-<a href="https://github.com/user-attachments/assets/2a51f6dc-0c70-45a2-9468-f68d64e40ed6"><img src="https://github.com/user-attachments/assets/2a51f6dc-0c70-45a2-9468-f68d64e40ed6" width="560" alt="Broker"></a>
+<a href="https://github.com/user-attachments/assets/03136e9c-a9b0-4bdc-82e0-9ebfa8204e43"><img src="https://github.com/user-attachments/assets/03136e9c-a9b0-4bdc-82e0-9ebfa8204e43" width="690" alt="Gráfica y diagnóstico de temas"></a>
 
 ## Launcher
 
-Registra los módulos por proyecto, define el orden de inicio y consulta las conexiones y los registros en una sola pantalla. [Lanzador](LAUNCHER.esES.md) · [MCP](MCP.esES.md)
+Registre módulos por proyecto y guarde el orden de arranque. Si los valores dejan de cambiar, compare la conexión MQTT, el estado del ciclo y los registros. [Lanzador](LAUNCHER.esES.md) · [MCP](MCP.esES.md)
 
-<a href="https://github.com/user-attachments/assets/c090f837-af3b-4550-8da9-6ce0b39e1c9f"><img src="https://github.com/user-attachments/assets/c090f837-af3b-4550-8da9-6ce0b39e1c9f" width="560" alt="Launcher"></a>
+<a href="https://github.com/user-attachments/assets/545bd6df-ad87-4990-ade5-4146055ddb87"><img src="https://github.com/user-attachments/assets/545bd6df-ad87-4990-ade5-4146055ddb87" width="690" alt="Estado del ciclo de control"></a>
 
 <a id="start"></a>
 

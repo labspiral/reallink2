@@ -23,6 +23,12 @@ Mit `equipment/eq01/` sehen Sie `equipment/eq01/motion/X`. `equipment/eq02/motio
 
 „Hat Vision Bild F01 gesendet?“ Prüfen Sie `broker_status`, `broker_clients`, `broker_topics`, `broker_traffic` und `broker_retained`. Ein Themenpräfix verbirgt die globale Clientliste und Summen. Für `frame` JSON-Felder freigeben. Watch erfordert lokale Zustimmung. Einzelne JSON-Tests nur im isolierten Projekt mit Präfix `test-`, Loopback und Freigabe unter `test/` bestätigen. Bei unklarem Ergebnis nicht automatisch wiederholen.
 
+Mit `broker_topology` und der folgenden Suche prüfen Sie die Abonnenten von `test/axis/x`. Ein Themenpräfix verbirgt Abonnenten-IDs. Vergleichen Sie die Korrelationshashes in `broker_traffic`. Aufzeichnungen bleiben lokal.
+
+`broker_topology` · `{"search":"test/axis/+"}`
+
+[Anlagentopologie](BROKER.deDE.md#topology) · [Aufzeichnung mit Auslöser und Offline-Wiedergabe](BROKER.deDE.md#trace)
+
 `broker_traffic`
 
 ```json
@@ -40,6 +46,10 @@ Suchen Sie zuerst das Thema und dann die Protokolle zur Empfangszeit. Eine Clien
 ```
 
 „Warum kam F01 zu spät?“ Prüfen Sie `launcher_modules`, `launcher_metrics` und `launcher_logs`. Für Text und Aufrufliste Protokolldetails freigeben. `launcher_topics` und `launcher_gateway_check` vergleichen Regeln und Zuordnungen offline. Nur freigegebene IDs steuern. Reihenfolge in `launcher_plan` prüfen und Einmalticket innerhalb von 60 Sekunden mit `launcher_execute` verwenden. Lokal bestätigen.
+
+`launcher_modules` zeigt Module in Abhängigkeitsreihenfolge. Prüfen Sie `Health`, `scheduled` und `requires`. Nur erlaubte Voraussetzungen erscheinen. `launcher_plan` ergänzt keine IDs.
+
+[Startprofil und Voraussetzungen](LAUNCHER.deDE.md#startup-profile) · [Zustand der Steuerschleife](LAUNCHER.deDE.md#health) · [Protokolle mehrerer Module hervorheben](LAUNCHER.deDE.md#log-filter)
 
 ## Verbindung prüfen
 

@@ -23,6 +23,12 @@
 
 询问“Vision 发送了 F01 吗？”查看 `broker_status`、`broker_clients`、`broker_topics`、`broker_traffic` 和 `broker_retained`。指定主题前缀后隐藏全局客户端列表和汇总。允许 JSON 字段后可查看 `frame`。添加监视需本机确认。仅在绑定回环地址的独立 `test-` 项目中允许 `test/` 范围，并逐次确认 JSON 测试发布或请求。结果不确定时请勿自动重试。
 
+查询谁订阅了 `test/axis/x`。按下例调用 `broker_topology`。限定主题前缀时隐藏订阅者 ID。使用 `broker_traffic` 的关联哈希匹配请求和响应。离线记录仅保存在本机。
+
+`broker_topology` · `{"search":"test/axis/+"}`
+
+[设备拓扑](BROKER.zhCN.md#topology) · [条件捕获与离线回放](BROKER.zhCN.md#trace)
+
 `broker_traffic`
 
 ```json
@@ -40,6 +46,10 @@
 ```
 
 询问“F01 为什么延迟？”查看 `launcher_modules`、`launcher_metrics` 和 `launcher_logs`。允许正文后可查看消息和调用堆栈。`launcher_topics` 和 `launcher_gateway_check` 可离线比较规则与映射。授权指定 ID 后，通过 `launcher_plan` 检查顺序，在 60 秒内用一次性编号调用 `launcher_execute`，并在本机确认。
+
+`launcher_modules` 按依赖顺序列出模块。检查 `Health`、`scheduled` 和 `requires`。只显示允许查看的前置模块。`launcher_plan` 不会添加其他 ID。
+
+[启动配置与前置模块](LAUNCHER.zhCN.md#startup-profile) · [控制循环状态](LAUNCHER.zhCN.md#health) · [突出显示多个模块的日志](LAUNCHER.zhCN.md#log-filter)
 
 ## 排查连接问题
 

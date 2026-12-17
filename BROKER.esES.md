@@ -30,7 +30,7 @@ Abre **RealLink2 Broker** desde el escritorio o el menú Inicio de Windows. Si u
 2. Tras el inicio rápido, selecciona `equipment/axis/0/speed` para ver `12.5`. Haz clic en la cabecera para ordenar o arrastra el borde para cambiar el ancho. La selección y los cambios usan colores distintos. Activa la lista de clientes o cambia el tema en la barra de estado.
 3. Al cerrar la ventana, el bróker sigue en la bandeja. Pasa el cursor para ver el estado y los clientes, o haz clic para abrir. Confirma la salida en el menú contextual. La versión aparece en el menú y en la barra de estado.
 
-[![Monitor de temas, clientes conectados y vista previa de JSON en RealLink2 Broker](https://github.com/user-attachments/assets/2a51f6dc-0c70-45a2-9468-f68d64e40ed6)](https://github.com/user-attachments/assets/2a51f6dc-0c70-45a2-9468-f68d64e40ed6)
+<a href="https://github.com/user-attachments/assets/03136e9c-a9b0-4bdc-82e0-9ebfa8204e43"><img src="https://github.com/user-attachments/assets/03136e9c-a9b0-4bdc-82e0-9ebfa8204e43" width="760" alt="Gráfica y diagnóstico de temas"></a>
 
 ## Licencia y evaluación del bróker
 
@@ -67,8 +67,7 @@ Con QoS 1 el broker confirma la recepción. El mismo mensaje puede llegar dos ve
 Pasa el cursor sobre un icono para ver su función. El engranaje abre la configuración. En el editor de carga útil, el disquete guarda el contenido y el reloj recupera el último envío.
 
 - **Buscar temas** · Busca por nombre o filtro MQTT. Usa + para un nivel, # para los niveles restantes y OR para separar alternativas. `motor OR line/+/state OR vision/#`
-- **Ocultar selección** · Oculta el tema en este proyecto y lo quita de la lista de seguimiento. La publicación y las suscripciones continúan.
-- **Borrar historial** · Borra el historial y restablece la visibilidad. Conserva la lista de seguimiento y los valores retenidos.
+- **Borrar historial** · Borra el historial. Conserva la lista de seguimiento y los valores retenidos.
 - **Vista de datos** · Hasta 8192 temas con vista previa de 1,024 Bytes o 4,096 Bytes desde el siguiente mensaje al añadir un tema al seguimiento.
   - Un doble clic en el historial muestra hasta 262,144 Bytes de datos y JSON.
   - Los detalles antiguos caducan al llenarse el búfer.
@@ -92,6 +91,50 @@ La pestaña **Seguimiento** de la parte inferior muestra los últimos valores de
 
 Cada proyecto guarda la lista y su orden. Tras reiniciar, los valores retenidos vigentes aparecen enseguida. Las demás filas esperan nuevos mensajes.
 
+<a id="trend"></a>
+
+## Gráficas y diagnóstico de temas
+
+Seleccione un tema o arrastre una fila de seguimiento a **Tendencia**. Para `{"axis":{"x":25},"ready":true}`, añada `axis.x` y `ready` por separado. Deje vacío el campo para un número o booleano simple. Cada señal usa su propia escala desde el siguiente mensaje.
+
+Añada las señales y envíe estos valores en orden. La posición sube y la señal de disponibilidad baja de 1 a 0.
+
+```json
+{"axis":{"x":25},"ready":true}
+```
+
+```json
+{"axis":{"x":60},"ready":false}
+```
+
+Haga clic para pausar y mueva el ratón para medir el tiempo desde el punto elegido. Use Ctrl y la rueda para desplazarse, cambie el intervalo para ampliar y exporte el tramo visible a CSV. Se guardan hasta 8.192 muestras de cada una de las 8 señales. Una omisión en pantalla no demuestra una pérdida en MQTT.
+
+En **Diagnóstico**, abra `topics.csv` del proyecto de Launcher. Revise temas sin publicaciones observadas, falta de suscriptores, varios emisores en 30 segundos y diferencias de formato o Retain. Los filtros coincidentes de clientes conectados incluyen `+` y `#`. No confirman que la aplicación procesara el mensaje. Se comprueban mensajes completos nuevos de hasta 64 KiB y solo el tipo raíz de JSON.
+
+Seleccione una fila y aplique `100` ms. Un intervalo superior a 300 ms indica retraso. Si la frecuencia supera el doble del objetivo (al menos 3 mensajes), el aviso dura 3 segundos. Para eventos use `0`. Las reglas y señales solo se aplican a la sesión del proyecto actual.
+
+<a href="https://github.com/user-attachments/assets/c07e7f0e-479a-475f-8e2e-158154e0c154"><img src="https://github.com/user-attachments/assets/c07e7f0e-479a-475f-8e2e-158154e0c154" width="830" alt="Gráfica y diagnóstico de temas · test/axis/x"></a>
+
+<a id="topology"></a>
+
+## Topología del equipo · Traza de mensajes
+
+Conecte dos clientes de prueba llamados Motion y HMI. Suscriba HMI a `test/axis/+` y publique el número `40` desde Motion en `test/axis/x`.
+
+Busque `Motion` en **Topología del equipo** y revise **Motion → test/axis/x → HMI**. El último emisor y las suscripciones coincidentes no confirman la recepción. El icono de onda abre la traza. **Mismo ID** agrupa las solicitudes y respuestas MQTT con los mismos datos de correlación.
+
+<a href="https://github.com/user-attachments/assets/5a6a2b23-8428-41b3-a918-306785eedf53"><img src="https://github.com/user-attachments/assets/5a6a2b23-8428-41b3-a918-306785eedf53" width="830" alt="Topología del equipo · Motion → HMI"></a>
+
+<a id="trace"></a>
+
+### Captura por condición y reproducción sin conexión
+
+En **Traza de mensajes** escriba `test/axis/x`, `>` y `80`. Elija 2 antes y después y pulse **Activar disparador**. Publique 25, 60, 82, 76 y 77. ◆ marca 82. Los mensajes anteriores y posteriores pueden incluir otros temas. También puede iniciar y detener la grabación manualmente.
+
+<a href="https://github.com/user-attachments/assets/5535080d-7cf4-4a07-96e6-c95da0af1a03"><img src="https://github.com/user-attachments/assets/5535080d-7cf4-4a07-96e6-c95da0af1a03" width="830" alt="Captura por condición y reproducción sin conexión · test/axis/x &gt; 80"></a>
+
+Guarde el búfer completo con su contenido en un archivo privado `.rltrace`. Cárguelo para reproducir paso a paso o de ¼× a 4× sin emitir mensajes MQTT. Límites de 2048 mensajes, 8 MiB de datos y 16 384 bytes por mensaje. Revise las omisiones y guarde antes de grabar de nuevo o cambiar de proyecto.
+
 ## Nuevo cliente
 
 Use **Abrir en otra ventana** (↗) para ver varios clientes y el historial de tráfico a la vez.
@@ -100,7 +143,7 @@ Use **Abrir en otra ventana** (↗) para ver varios clientes y el historial de t
 
 La × de la pestaña del cliente lo desconecta.
 
-**Datos** (↗) · Al separar la carga útil, el historial y la pestaña de seguimiento, la lista de temas ocupa también la zona inferior.
+**Datos** (↗) · Al separar las cinco pestañas inferiores, la lista de temas ocupa también la zona inferior.
 
 La ventana de carga útil sigue al tema seleccionado y conserva la búsqueda y el modo de vista al acoplarse.
 
@@ -272,7 +315,7 @@ Permite la escritura en `db/` junto al ejecutable.
 
 Detén el bróker para cambiar, crear o copiar proyectos.
 
-`db/<proyecto>/project.db` guarda temas, la lista de seguimiento y las filas ocultas, y valores retenidos vigentes.
+`db/<proyecto>/project.db` guarda temas, la lista de seguimiento y valores retenidos vigentes.
 
 Se selecciona el último proyecto iniciado con éxito salvo que indiques `--project demo --start`.
 

@@ -131,6 +131,8 @@ bin/Debug/projects/wafer_inspection/
 
 在 Broker 中订阅 `equipment/wafer_inspection/01/#`。向 `control/cmd` 发送 `{"Id":"run01","Name":"Start"}`，在 `control/ack` 查看是否接受。每次使用新的 ID，并关闭 Retain。运动模块核对 `vision/trigger` 和 `vision/result` 的拍摄 ID，更新 `state`，最后通过 `inspection/result` 发布晶圆图与 `BinCounts`。
 
+相机超时时，请在代理中查找与 `vision/trigger` 拍摄 ID 相同的 `vision/result`，并在启动器中核对 `motion` 与 `vision` 的日志时间。 [条件捕获与离线回放](BROKER.zhCN.md#trace) · [突出显示多个模块的日志](LAUNCHER.zhCN.md#log-filter)
+
 首次生成时会复制 [topics.csv](demos/example_wafer_inspection/topics.csv)，供 Launcher 的主题编辑器使用。在 [Inspection.cs](demos/example_wafer_inspection/Inspection.cs) 中查看消息格式，在 [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs) 中修改控制条件，在 [InspectAsync](demos/example_wafer_inspection/vision/Program.cs) 中替换模拟相机。
 
 <a id="motion-demo"></a>

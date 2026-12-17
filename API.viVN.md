@@ -481,6 +481,7 @@ static int run_cycle(rl2_mqtt_client *client)
 | Kết nối lại | `IsAutoReconnect`<br>`ReconnectInterval` | `is_auto_reconnect`<br>`rl2_mqtt_reconnect` |
 | Hủy đăng ký | `await client.UnsubscribeAsync(filters)` | `rl2_mqtt_unsubscribe` |
 | Trình khởi chạy | `ModuleHost.LauncherModuleId`<br>`ModuleHost.RunAsync`<br>`WarningMessage` · `ErrorMessage` | `rl2_module_get_launcher_id`<br>`rl2_module_host_run`<br>`rl2_module_run_callback` |
+| [Báo hoàn thành chu kỳ](LAUNCHER.viVN.md#health) | `module.ReportCycle(TimeSpan.FromMilliseconds(5), "Inspecting")` | `rl2_module_report_cycle(&module, 5.0, "Inspecting")` |
 | Nhật ký | `IMqtt.Logger`<br>`IMqtt.LogAsync`<br>`ILogger` | `rl2_log`<br>`rl2_module_set_log_callback` |
 | Đóng | `await client.DisconnectAsync()`<br>`Dispose` | `rl2_mqtt_disconnect`<br>`rl2_mqtt_destroy` |
 

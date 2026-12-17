@@ -30,7 +30,7 @@ Nutzen Sie für die anonymen, unverschlüsselten TCP-Verbindungen ein isoliertes
 2. Nach dem Schnellstart `equipment/axis/0/speed` auswählen und `12.5` prüfen. Ein Klick auf den Spaltenkopf sortiert, Ziehen am Rand ändert die Breite. Auswahl und Änderungen haben eigene Farben. Clientliste und Design in der Statusleiste umschalten.
 3. Nach dem Schließen läuft der Broker im Infobereich weiter. Zeigen auf das Symbol zeigt Status und Clientzahl, Klicken öffnet das Fenster. Beenden im Kontextmenü bestätigen. Menü und Statusleiste zeigen die Version.
 
-[![Themenmonitor, verbundene Clients und JSON-Vorschau in RealLink2 Broker](https://github.com/user-attachments/assets/f9b14364-365d-45fd-afc4-5bd4a68f6ab7)](https://github.com/user-attachments/assets/f9b14364-365d-45fd-afc4-5bd4a68f6ab7)
+<a href="https://github.com/user-attachments/assets/0d3283c3-0fe2-4cce-8cc6-212183cd6549"><img src="https://github.com/user-attachments/assets/0d3283c3-0fe2-4cce-8cc6-212183cd6549" width="760" alt="Trend und Themendiagnose"></a>
 
 ## Broker-Lizenz und Testzeit
 
@@ -71,8 +71,7 @@ Das Zahnrad öffnet die Einstellungen.
 Im Nutzdateneditor speichert die Diskette die Eingabe und die Uhr lädt die zuletzt gesendeten Daten.
 
 - **Themen suchen** · Nach Namen oder MQTT-Filtern suchen. + steht für eine Ebene, # für alle weiteren Ebenen. OR trennt Alternativen. `motor OR line/+/state OR vision/#`
-- **Ausblenden** · Blendet das Thema in diesem Projekt aus und entfernt es aus der Beobachtungsliste. Senden und Abonnements bleiben aktiv.
-- **Verlauf leeren** · Verlauf und Ausblendungen zurücksetzen. Beobachtungsliste und Retain-Werte bleiben erhalten.
+- **Verlauf leeren** · Löscht den Verlauf. Beobachtungsliste und Retain-Werte bleiben erhalten.
 - **Datenansicht** · Bis zu 8.192 Themen mit 1,024 Bytes Vorschau, in der Beobachtungsliste ab der nächsten Nachricht 4,096 Bytes.
   - Doppelklick im Verlauf zeigt bis zu 262,144 Bytes Rohdaten und JSON.
   - Alte Details verfallen bei vollem Puffer.
@@ -96,6 +95,50 @@ Auf dem unteren Tab **Beobachten** sehen Sie aktuelle Werte mehrerer Themen zusa
 
 Liste und Reihenfolge werden pro Projekt gespeichert. Nach einem Neustart erscheinen gültige Retain-Werte sofort. Die übrigen Zeilen warten auf neue Nachrichten.
 
+<a id="trend"></a>
+
+## Verlauf und Diagnose eines Themas
+
+Wählen Sie ein Thema oder ziehen Sie eine Zeile aus der Beobachtung auf **Verlauf**. Fügen Sie für `{"axis":{"x":25},"ready":true}` die Felder `axis.x` und `ready` einzeln hinzu. Für einzelne Zahlen oder Wahrheitswerte bleibt das Feld leer. Ab der nächsten Nachricht hat jedes Signal seine eigene Skala.
+
+Fügen Sie die Signale hinzu und senden Sie die beiden Werte nacheinander. Die Position steigt und das Bereitschaftssignal fällt von 1 auf 0.
+
+```json
+{"axis":{"x":25},"ready":true}
+```
+
+```json
+{"axis":{"x":60},"ready":false}
+```
+
+Klicken Sie zum Anhalten. Die Maus zeigt den Zeitabstand zum Klick. Mit Strg und Mausrad verschieben Sie die Zeitachse. Ändern Sie die Zeitspanne zum Zoomen und exportieren Sie den sichtbaren Bereich als CSV. Maximal 8 Signale mit je 8.192 Messwerten. Ausgelassene Anzeigewerte belegen keinen MQTT-Verlust.
+
+Öffnen Sie unter **Diagnose** die Datei `topics.csv` des Launcher-Projekts. Prüfen Sie fehlende Meldungen, fehlende Abonnenten, mehrere Sender in 30 Sekunden und Abweichungen bei Format und Retain. Die Anzahl verbundener Abonnenten berücksichtigt `+` und `#`. Sie bestätigt keine Verarbeitung in der Anwendung. Geprüft werden neue vollständige Nachrichten bis 64 KiB, bei JSON nur der Typ des Wurzelelements.
+
+Wählen Sie eine Zeile und übernehmen Sie `100` ms. Nach mehr als 300 ms ohne neue Daten erscheint eine Warnung. Oberhalb der doppelten Sollfrequenz (mindestens 3 Meldungen) bleibt der Hinweis 3 Sekunden sichtbar. Für Ereignisse gilt `0`. Regeln und Signale gelten nur für die aktuelle Projektsitzung.
+
+<a href="https://github.com/user-attachments/assets/d91f5d57-1b38-4445-af57-8942c73e7b66"><img src="https://github.com/user-attachments/assets/d91f5d57-1b38-4445-af57-8942c73e7b66" width="830" alt="Trend und Themendiagnose · test/axis/x"></a>
+
+<a id="topology"></a>
+
+## Anlagentopologie · Nachrichtenverlauf
+
+Verbinden Sie die Testclients Motion und HMI. Abonnieren Sie mit HMI `test/axis/+`. Senden Sie von Motion die Zahl `40` an `test/axis/x`.
+
+Suchen Sie in **Anlagentopologie** nach `Motion`. Prüfen Sie **Motion → test/axis/x → HMI**. Die letzten Sender und passende aktive Abonnements bestätigen keinen Empfang. Das Wellensymbol öffnet den Verlauf. **Gleiche ID** zeigt MQTT-Anfragen und Antworten mit identischen Korrelationsdaten.
+
+<a href="https://github.com/user-attachments/assets/bc2616a8-289c-4fac-b135-29d2879124b8"><img src="https://github.com/user-attachments/assets/bc2616a8-289c-4fac-b135-29d2879124b8" width="830" alt="Anlagentopologie · Motion → HMI"></a>
+
+<a id="trace"></a>
+
+### Aufzeichnung mit Auslöser und Offline-Wiedergabe
+
+Geben Sie in **Nachrichtenverlauf** `test/axis/x`, `>` und `80` ein. Stellen Sie davor und danach je 2 ein und klicken Sie auf **Trigger setzen**. Senden Sie 25, 60, 82, 76, 77. ◆ kennzeichnet 82. Auch andere Themen zählen. Alternativ starten und stoppen Sie die Aufnahme manuell.
+
+<a href="https://github.com/user-attachments/assets/30bfb291-fb7e-4275-b426-24b3dd49f0f1"><img src="https://github.com/user-attachments/assets/30bfb291-fb7e-4275-b426-24b3dd49f0f1" width="830" alt="Aufzeichnung mit Auslöser und Offline-Wiedergabe · test/axis/x &gt; 80"></a>
+
+Speichern Sie alle Daten samt Inhalt geschützt als `.rltrace`. Nach dem Laden spielen Sie sie einzeln oder mit ¼- bis 4-facher Geschwindigkeit ohne MQTT-Versand ab. Maximal 2.048 Nachrichten, 8 MiB Daten und 16.384 Bytes pro Inhalt. Prüfen Sie Auslassungen und speichern Sie vor einem Projektwechsel oder einer neuen Aufnahme.
+
 ## Neuer Client
 
 Über **In eigenem Fenster öffnen** (↗) können Sie mehrere Clients und den Datenverkehr gleichzeitig beobachten.
@@ -104,7 +147,7 @@ Liste und Reihenfolge werden pro Projekt gespeichert. Nach einem Neustart ersche
 
 Das × am Client-Tab trennt die Verbindung.
 
-**Nutzdaten** (↗) · Wenn Sie Nutzdaten, Datenverkehr und Beobachtungsliste auskoppeln, füllt die Topic-Liste auch den unteren Bereich aus.
+**Nutzdaten** (↗) · Wenn Sie alle fünf unteren Tabs auskoppeln, füllt die Topic-Liste auch den unteren Bereich aus.
 
 Die Nutzdaten folgen dem ausgewählten Topic.
 
@@ -284,7 +327,7 @@ Der Ordner `db/` neben der EXE benötigt Schreibrechte.
 
 Bei gestopptem Broker Projekte wechseln, neu anlegen oder kopieren.
 
-`db/<Projektname>/project.db` speichert Themen, Beobachtungsliste, ausgeblendete Zeilen und gültige Retain-Werte.
+`db/<Projektname>/project.db` speichert Themen, Beobachtungsliste und gültige Retain-Werte.
 
 Das zuletzt erfolgreich gestartete Projekt ist vorausgewählt.
 

@@ -23,6 +23,12 @@ Nhập `equipment/eq01/` để xem `equipment/eq01/motion/X` và loại `equipme
 
 “Vision đã gửi khung F01 chưa?” Kiểm tra `broker_status`, `broker_clients`, `broker_topics`, `broker_traffic` và `broker_retained`. Tiền tố chủ đề ẩn danh sách máy khách và tổng số chung. Cho phép trường JSON để xem `frame`. Phê duyệt tại máy khi thêm theo dõi. Chỉ thử gửi hoặc yêu cầu JSON từng lần trong dự án `test-` cô lập dùng địa chỉ vòng lặp và tiền tố `test/`. Không tự gửi lại khi chưa rõ kết quả.
 
+Dùng `broker_topology` với truy vấn sau để tìm bên đăng ký `test/axis/x`. Tiền tố chủ đề giới hạn sẽ ẩn ID bên đăng ký. So sánh mã băm tương quan trong `broker_traffic`. Bản ghi chỉ lưu trên máy.
+
+`broker_topology` · `{"search":"test/axis/+"}`
+
+[Sơ đồ thiết bị](BROKER.viVN.md#topology) · [Ghi theo điều kiện và phát lại ngoại tuyến](BROKER.viVN.md#trace)
+
 `broker_traffic`
 
 ```json
@@ -40,6 +46,10 @@ Tìm chủ đề rồi kiểm tra nhật ký gần thời điểm nhận. Chỉ 
 ```
 
 “Vì sao F01 chậm?” Xem `launcher_modules`, `launcher_metrics` và `launcher_logs`. Bật chi tiết để đọc nội dung và ngăn xếp. `launcher_topics` và `launcher_gateway_check` đối chiếu quy tắc khi không kết nối thiết bị. Cho phép các ID, kiểm tra thứ tự trong `launcher_plan`, sau đó dùng mã một lần với `launcher_execute` trong 60 giây và duyệt tại máy.
+
+`launcher_modules` liệt kê theo thứ tự phụ thuộc. Kiểm tra `Health`, `scheduled` và `requires`. Chỉ các mô-đun được phép mới hiện. `launcher_plan` không tự thêm ID khác.
+
+[Hồ sơ khởi động và mô-đun tiên quyết](LAUNCHER.viVN.md#startup-profile) · [Tình trạng vòng điều khiển](LAUNCHER.viVN.md#health) · [Tô sáng nhật ký của nhiều mô-đun](LAUNCHER.viVN.md#log-filter)
 
 ## Kiểm tra kết nối
 

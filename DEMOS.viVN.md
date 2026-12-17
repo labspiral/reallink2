@@ -129,6 +129,8 @@ Số trên mỗi chip là mã phân loại Bin. Trong 221 chip có 199 chip đ�
 
 Đăng ký `equipment/wafer_inspection/01/#` trong Broker. Gửi `{"Id":"run01","Name":"Start"}` đến `control/cmd` rồi xem `control/ack` để biết lệnh có được chấp nhận không. Mỗi lần dùng một ID mới và tắt Retain. Motion đối chiếu ID ảnh trong `vision/trigger` và `vision/result`, cập nhật `state` và gửi bản đồ cùng `BinCounts` qua `inspection/result` khi hoàn tất.
 
+Nếu camera không phản hồi, hãy tìm `vision/result` có cùng ID chụp với `vision/trigger`. Đối chiếu thời gian trong nhật ký của `motion` và `vision` trên Launcher. [Ghi theo điều kiện và phát lại ngoại tuyến](BROKER.viVN.md#trace) · [Tô sáng nhật ký của nhiều mô-đun](LAUNCHER.viVN.md#log-filter)
+
 Lần biên dịch đầu tiên sẽ sao chép [topics.csv](demos/example_wafer_inspection/topics.csv) cho trình chỉnh sửa chủ đề trong Launcher. Sửa định dạng thông điệp trong [Inspection.cs](demos/example_wafer_inspection/Inspection.cs), điều kiện điều khiển trong [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs) và camera mô phỏng trong [InspectAsync](demos/example_wafer_inspection/vision/Program.cs).
 
 <a id="motion-demo"></a>

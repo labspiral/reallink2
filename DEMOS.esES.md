@@ -129,6 +129,8 @@ El número de cada chip indica su categoría o Bin. De los 221 chips, 199 son bu
 
 En Broker, suscríbase a `equipment/wafer_inspection/01/#`. Envíe `{"Id":"run01","Name":"Start"}` a `control/cmd` y consulte `control/ack` para saber si se aceptó la orden. Use un ID nuevo cada vez y desactive Retain. Motion coteja los ID de captura de `vision/trigger` y `vision/result`, actualiza `state` y envía el mapa y `BinCounts` en `inspection/result` al terminar.
 
+Si la cámara no responde, busque el mensaje `vision/result` con el ID de captura de `vision/trigger`. Compare las horas de los registros de `motion` y `vision` en Launcher. [Captura por condición y reproducción sin conexión](BROKER.esES.md#trace) · [Resaltar registros de varios módulos](LAUNCHER.esES.md#log-filter)
+
 La primera compilación copia [topics.csv](demos/example_wafer_inspection/topics.csv) para el editor de temas de Launcher. Cambie el formato de mensajes en [Inspection.cs](demos/example_wafer_inspection/Inspection.cs), las reglas de control en [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs) y la cámara simulada en [InspectAsync](demos/example_wafer_inspection/vision/Program.cs).
 
 <a id="motion-demo"></a>

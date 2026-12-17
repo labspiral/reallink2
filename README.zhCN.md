@@ -24,15 +24,15 @@ MQTT 按名称转发消息。名称称为**主题**，内容称为**载荷**。�
 
 ## 消息代理
 
-连接不同电脑上的模块，查看主题、接收时间和载荷。将常用主题添加到监视列表。 [代理服务器](BROKER.zhCN.md)
+查看主题的发布者和订阅模块，用图表比较数值。捕获触发条件前后的消息，即可离线回放。 [代理服务器](BROKER.zhCN.md)
 
-<a href="https://github.com/user-attachments/assets/ffa1ebe1-703f-44f9-9913-19d6efab9d83"><img src="https://github.com/user-attachments/assets/ffa1ebe1-703f-44f9-9913-19d6efab9d83" width="560" alt="消息代理"></a>
+<a href="https://github.com/user-attachments/assets/64e32a77-753d-4402-bfbf-242db60db4cb"><img src="https://github.com/user-attachments/assets/64e32a77-753d-4402-bfbf-242db60db4cb" width="690" alt="趋势图与主题诊断"></a>
 
 ## 启动器
 
-按项目注册模块并设置启动顺序，在同一窗口查看连接状态和日志。 [启动器](LAUNCHER.zhCN.md) · [MCP](MCP.zhCN.md)
+按项目注册模块并保存启动顺序。若模块仍在运行但数值停止更新，请对照 MQTT 连接、控制循环状态和日志。 [启动器](LAUNCHER.zhCN.md) · [MCP](MCP.zhCN.md)
 
-<a href="https://github.com/user-attachments/assets/177a3240-7254-49ff-8d05-302a8577efc8"><img src="https://github.com/user-attachments/assets/177a3240-7254-49ff-8d05-302a8577efc8" width="560" alt="启动器"></a>
+<a href="https://github.com/user-attachments/assets/9c42b681-d129-4733-9da6-d7022831b126"><img src="https://github.com/user-attachments/assets/9c42b681-d129-4733-9da6-d7022831b126" width="690" alt="控制循环状态"></a>
 
 <a id="start"></a>
 

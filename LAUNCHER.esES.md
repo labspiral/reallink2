@@ -29,7 +29,7 @@ Abre **RealLink2 Launcher** desde el escritorio o el menú Inicio de Windows. Si
 3. Seleccione la fila `CApp` e iníciela con el botón inferior. Compruebe ambas columnas. El programa debe estar en marcha y MQTT conectado.
 4. Busque `equipment/c/sequence/cycleHz` en RealLink2 Broker. Indica las vueltas del bucle por segundo. Al detener el módulo seleccionado, el valor deja de actualizarse.
 
-> Los botones del equipo afectan a todas las filas habilitadas. Arrastre la primera columna para fijar el orden de inicio. La parada sigue el orden inverso.
+> El equipo usa el perfil guardado. Por defecto incluye todos los módulos habilitados.
 
 <a href="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132"><img src="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132" width="96" alt="Icono del lanzador de RealLink2"></a>
 
@@ -49,9 +49,9 @@ El estado del módulo y la conexión MQTT aparecen por separado. Tras **Restable
 1. Inicia el bróker de RealLink2. Elige un proyecto en Launcher o crea uno con **Nuevo**. Al volver a abrir la aplicación se selecciona el último proyecto. Los módulos se inician manualmente. Los proyectos de ambas aplicaciones pueden tener nombres distintos.
 2. En **Pasarelas**, elige el protocolo y guarda las conexiones MQTT y del dispositivo. Revisa las filas de ejemplo en **Asignación de temas** antes de iniciar. Cada pasarela usa su propia conexión MQTT y un par de archivos JSON y CSV. Reinicia solo el módulo afectado por los cambios. Comprueba también la calidad y las marcas de tiempo de los datos para verificar la comunicación con el dispositivo.
 3. En **Añadir módulo**, indica un ID único y una ruta relativa a la raíz del proyecto seleccionado, por ejemplo `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe`. El archivo del proyecto se ejecuta en su ubicación aunque la carpeta tenga otro nombre. Si eliges un archivo externo, se copia toda la carpeta de publicación en `modules/<ID>/`. Usa una carpeta exclusiva de confianza. Al quitar la entrada se conservan los archivos. Detén el módulo antes de sustituirlos.
-4. Arrastra la primera columna para ordenar los módulos en una lista. Launcher inicia los módulos habilitados de arriba abajo y los detiene en orden inverso, también al seleccionar varios. El restablecimiento y la depuración requieren `ModuleHost`.
+4. Arrastre la primera columna para ajustar la prioridad. Los requisitos se inician primero. La parada y el restablecimiento siguen el orden inverso. Para restablecer y depurar se necesita `ModuleHost`.
 
-   Seleccione varias filas con Ctrl o Mayús. Los botones inferiores solo inician, detienen, restablecen o reinician los módulos seleccionados. El inicio sigue el orden del proyecto. La parada y el restablecimiento siguen el orden inverso. Si falla un módulo, se indica la causa y se continúa con los demás. Arrastre el número de fila para cambiar el orden.
+   Seleccione varias filas con Ctrl o Mayús. Los botones inferiores solo afectan a la selección. Inicie antes los módulos necesarios.
 
 La flecha junto a **Detener** permite reiniciar. Revisa el proyecto, la cantidad y los ID antes de confirmar la parada o el reinicio. Cancelar mantiene el estado.
 
@@ -76,6 +76,7 @@ projects/
   RealLink1/
     modules.json
     mqtt.json
+    startup.json
     logging.json
     logs/
     topics.csv
@@ -149,6 +150,38 @@ El tiempo incluye la espera tras restablecer y se congela al salir.
 El detalle muestra la hora de inicio y fin.
 
 Confirme el inicio y la parada del equipo. Durante el inicio puede ver el progreso y el tiempo transcurrido, seleccionar filas y consultar registros.
+
+<a id="startup-profile"></a>
+
+### Perfil de inicio · Exportar diagnóstico
+
+Detenga los módulos. Abra **Perfil de inicio**, añada `Inspection` y marque `Vision` a la izquierda. Marque `Motion` como requisito en el centro. Compruebe **Motion → Vision** a la derecha y guarde. El archivo `startup.json` del proyecto guarda los perfiles y las dependencias comunes.
+
+<a href="https://github.com/user-attachments/assets/46d6b1f8-4cd9-4ea5-b0ad-426fb806871c"><img src="https://github.com/user-attachments/assets/46d6b1f8-4cd9-4ea5-b0ad-426fb806871c" width="695" alt="Perfil de arranque y requisitos · Motion → Vision"></a>
+
+El equipo incluye los requisitos automáticamente. Un requisito ausente o desactivado o una dependencia circular impide el inicio. La parada también detiene los módulos iniciados por separado en este Launcher. Un módulo en marcha puede estar esperando a MQTT.
+
+El icono de exportación junto al perfil guarda un informe JSON del estado, recursos, ciclo de control y los últimos 100 avisos o errores. Excluye el texto de los registros, las rutas y los argumentos.
+
+<a id="health"></a>
+
+### Supervisar el ciclo de control
+
+La columna **Ciclo** muestra el progreso independientemente del proceso y de MQTT. Al finalizar cada ciclo, informe una vez con el mismo módulo entregado al host. La supervisión empieza con la primera llamada. El signo «—» indica que no hay datos.
+
+<a href="https://github.com/user-attachments/assets/545bd6df-ad87-4990-ade5-4146055ddb87"><img src="https://github.com/user-attachments/assets/545bd6df-ad87-4990-ade5-4146055ddb87" width="830" alt="Estado del ciclo de control · Vision"></a>
+
+Vision usa un objetivo de 50 ms en la imagen. Sustituya los 5 ms del ejemplo por el periodo previsto. `ReportCycle` informa del progreso sin fijar el intervalo.
+
+Seleccione el módulo para ver la última señal, el período objetivo, el intervalo medio y máximo, los Hz y el mensaje. Hay demora si la media supera el doble del objetivo o faltan señales durante al menos 3 períodos y 1 segundo. Aparece «Sin señal» tras al menos 10 períodos y 3 segundos. Launcher comprueba el estado en cada actualización y no reinicia el equipo por este motivo.
+
+```csharp
+module.ReportCycle(TimeSpan.FromMilliseconds(5), "Inspecting");
+```
+
+```c
+rl2_module_report_cycle(&module, 5.0, "Inspecting");
+```
 
 ### Recuperar un módulo con errores
 
@@ -328,13 +361,15 @@ Se guardan en `logs/<módulo>/*.jsonl`.
 
 Una cola llena puede perder entradas.
 
-En **Registros → Todos los módulos → Deseleccionar todo**, marque varios módulos y combine el nivel y los términos de búsqueda.
+Las entradas nuevas aparecen abajo. **Desplazamiento automático** está activado al inicio. Desactívelo para mantener la posición de lectura mientras llegan registros. **Pausar** detiene la actualización de la lista hasta que la reanude.
 
-La pausa congela la vista.
+<a id="log-filter"></a>
 
-Un doble clic abre el módulo.
+En **Registros → Todos los módulos**, marque Vision y Motion. **Solo seleccionados** muestra sus registros. **Resaltar en la lista** mantiene visibles los demás y enmarca las filas elegidas con bordes redondeados. Borre la selección para ver todo sin resaltar. Ambos modos respetan el nivel y la búsqueda.
 
-Exporte los resultados a CSV o JSON.
+<a href="https://github.com/user-attachments/assets/ea5864a2-2b0c-4ca2-bba4-3739f1859b67"><img src="https://github.com/user-attachments/assets/ea5864a2-2b0c-4ca2-bba4-3739f1859b67" width="830" alt="Resaltar registros de varios módulos · Vision + Motion"></a>
+
+Haga doble clic en una fila para abrir el módulo. Exporte las filas mostradas a CSV o JSON.
 
 Filtrar o borrar el historial deja intactos los archivos.
 

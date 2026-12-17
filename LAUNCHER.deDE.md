@@ -29,7 +29,7 @@ Nutzen Sie für die anonymen, unverschlüsselten TCP-Verbindungen ein isoliertes
 3. Markieren Sie `CApp` und starten Sie es mit der Schaltfläche unter der Liste. Prüfen Sie beide Spalten. Das Programm muss laufen und MQTT muss verbunden sein.
 4. Suchen Sie in RealLink2 Broker nach `equipment/c/sequence/cycleHz`. Der Wert ist die Zahl der Schleifendurchläufe pro Sekunde. Stoppen Sie die gewählte Zeile. Die Aktualisierung endet.
 
-> Die Anlagenbefehle gelten für alle aktivierten Zeilen. Ziehen Sie die erste Spalte in die gewünschte Startreihenfolge. Gestoppt wird in umgekehrter Reihenfolge.
+> Der Anlagenstart nutzt das gespeicherte Profil. Standardmäßig sind alle aktivierten Module enthalten.
 
 <a href="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132"><img src="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132" width="96" alt="Symbol von RealLink2 Launcher"></a>
 
@@ -49,9 +49,9 @@ Modulstatus und MQTT-Verbindung werden getrennt angezeigt. Nach **Zurücksetzen*
 1. Starten Sie den RealLink2-Broker. Wählen Sie im Launcher ein Projekt aus oder erstellen Sie über **Neu** ein Projekt. Beim nächsten Öffnen ist das letzte Projekt ausgewählt. Die Module starten Sie manuell. Die Projektnamen beider Anwendungen dürfen verschieden sein.
 2. Wählen Sie unter **Gateways** den Adapter, speichern Sie die MQTT- und Geräteverbindungen und prüfen Sie die Beispielzeilen in der **Themenzuordnung**. Jedes Gateway hat eine eigene MQTT-Verbindung und ein eigenes Paar aus JSON und CSV. Starten Sie nach Änderungen das betroffene Modul neu. Prüfen Sie auch Qualität und Zeitstempel der Daten, um die Geräteverbindung zu beurteilen.
 3. Geben Sie unter **Modul hinzufügen** eine eindeutige ID und einen Pfad wie `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe` relativ zum ausgewählten Projektordner an. Eine Moduldatei im Projekt bleibt an ihrem Ort, auch wenn der Ordner anders heißt als die ID. Bei einer externen Moduldatei wird der gesamte Veröffentlichungsordner nach `modules/<ID>/` kopiert. Verwenden Sie dafür einen eigenen, vertrauenswürdigen Ordner. Beim Entfernen des Eintrags bleiben die Dateien erhalten. Stoppen Sie das Modul vor dem Austausch.
-4. Ordnen Sie die Module in einer Liste durch Ziehen der ersten Spalte. Der Launcher startet aktive Einträge von oben nach unten und stoppt sie in umgekehrter Reihenfolge. Dies gilt auch bei Mehrfachauswahl. Reset und Debugging erfordern `ModuleHost`.
+4. Ziehen Sie die erste Spalte, um Prioritäten zu setzen. Abhängigkeiten starten zuerst. Stopp und Reset erfolgen in umgekehrter Reihenfolge. Reset und Debugging erfordern `ModuleHost`.
 
-   Wählen Sie mehrere Zeilen mit Strg oder Umschalt aus. Die unteren Schaltflächen starten, stoppen, initialisieren oder starten nur die ausgewählten Module neu. Der Start folgt der Projektreihenfolge, Stopp und Zurücksetzen erfolgen in umgekehrter Reihenfolge. Bei Fehlern wird das betroffene Modul gemeldet und die Verarbeitung fortgesetzt. Ziehen Sie die Zeilennummer zum Verschieben.
+   Wählen Sie mit Strg oder Umschalt mehrere Zeilen. Die unteren Tasten betreffen nur die Auswahl. Starten Sie erforderliche Module vorher.
 
 Der Pfeil neben **Stopp** öffnet den Neustart. Prüfen Sie vor dem Stoppen oder Neustarten Projekt, Anzahl und Modul-IDs. Abbrechen behält den Zustand bei.
 
@@ -78,6 +78,7 @@ projects/
   RealLink1/
     modules.json
     mqtt.json
+    startup.json
     logging.json
     logs/
     topics.csv
@@ -153,6 +154,38 @@ Die Laufzeit zählt auch Bereitschaft nach Reset und bleibt beim Prozessende ste
 Details zeigen Start- und Endzeit.
 
 Bestätigen Sie den Start und Stopp der Anlage. Während des Starts sehen Sie Fortschritt und Dauer und können Zeilen auswählen und Protokolle lesen.
+
+<a id="startup-profile"></a>
+
+### Startprofil · Diagnosebericht exportieren
+
+Stoppen Sie die Module. Legen Sie im **Startprofil** den Eintrag `Inspection` an. Wählen Sie links `Vision` und in der Mitte `Motion` als Voraussetzung. Prüfen Sie rechts **Motion → Vision** und speichern Sie. Die Datei `startup.json` des Projekts enthält Profile und gemeinsame Abhängigkeiten.
+
+<a href="https://github.com/user-attachments/assets/7863f320-2ec0-4060-8d20-ddd3179c48c9"><img src="https://github.com/user-attachments/assets/7863f320-2ec0-4060-8d20-ddd3179c48c9" width="695" alt="Startprofil und Voraussetzungen · Motion → Vision"></a>
+
+Beim Anlagenstart kommen Voraussetzungen automatisch hinzu. Fehlende oder deaktivierte Module und Zyklen blockieren den Start. Der Anlagenstopp beendet auch separat im Launcher gestartete Module. Ein laufendes Modul kann noch auf MQTT warten.
+
+Das Exportsymbol neben dem Profil speichert einen JSON-Diagnosebericht mit Modulstatus, Auslastung, Regelkreis und bis zu 100 letzten Warnungen oder Fehlern. Logtexte, Pfade und Argumente bleiben außen vor.
+
+<a id="health"></a>
+
+### Steuerungszyklus überwachen
+
+**Zyklus** zeigt den Fortschritt unabhängig von Prozess und MQTT. Melden Sie jeden abgeschlossenen Zyklus einmal mit demselben Modul wie beim Host. Die Überwachung beginnt beim ersten Aufruf. „—“ bedeutet, dass keine Meldung vorliegt.
+
+<a href="https://github.com/user-attachments/assets/5ccb6811-2b82-4dd2-bce6-2abb33ccb08a"><img src="https://github.com/user-attachments/assets/5ccb6811-2b82-4dd2-bce6-2abb33ccb08a" width="830" alt="Zustand der Steuerschleife · Vision"></a>
+
+Vision hat im Bild ein Ziel von 50 ms. Ersetzen Sie die 5 ms im Beispiel durch Ihre Sollzeit. `ReportCycle` meldet den Fortschritt und stellt den Takt nicht ein.
+
+Wählen Sie das Modul für letzte Meldung, Sollperiode, mittleren und höchsten Abstand, Hz und Text. Als verzögert gilt ein Mittelwert über dem doppelten Soll oder eine Pause von mindestens 3 Perioden und 1 Sekunde. Ab 10 Perioden und mindestens 3 Sekunden gilt das Zeitlimit. Launcher prüft beim Aktualisieren und startet die Anlage deshalb nicht neu.
+
+```csharp
+module.ReportCycle(TimeSpan.FromMilliseconds(5), "Inspecting");
+```
+
+```c
+rl2_module_report_cycle(&module, 5.0, "Inspecting");
+```
 
 ### Ein ausgefallenes Modul wieder starten
 
@@ -334,13 +367,15 @@ Bei geöffnetem Projekt empfängt der Launcher lokale Einträge registrierter Mo
 
 Bei voller Warteschlange können Einträge verloren gehen.
 
-Wählen Sie **Protokolle → Alle Module → Auswahl aufheben**, markieren Sie mehrere Module und kombinieren Sie Stufe und Suchbegriffe.
+Neue Einträge erscheinen unten. **Automatisch scrollen** ist anfangs aktiv. Schalten Sie es aus, um beim Lesen die Position zu halten. **Pause** friert die Anzeige ein, bis Sie sie fortsetzen.
 
-Pause hält die Anzeige an.
+<a id="log-filter"></a>
 
-Ein Doppelklick öffnet das Modul.
+Markieren Sie unter **Protokolle → Alle Module** Vision und Motion. **Nur Auswahl** zeigt nur deren Einträge. **In Liste hervorheben** umrahmt diese Zeilen mit abgerundeten Ecken und lässt die übrigen Einträge sichtbar. Heben Sie die Auswahl auf, um alles ohne Hervorhebung zu sehen. Stufe und Suchbegriffe gelten in beiden Ansichten.
 
-Exportieren speichert die Treffer als CSV oder JSON.
+<a href="https://github.com/user-attachments/assets/d7c0b99f-7f79-43ad-bb3f-de6d7069ce68"><img src="https://github.com/user-attachments/assets/d7c0b99f-7f79-43ad-bb3f-de6d7069ce68" width="830" alt="Protokolle mehrerer Module hervorheben · Vision + Motion"></a>
+
+Ein Doppelklick öffnet das Modul. Exportieren speichert die angezeigten Einträge als CSV oder JSON.
 
 Filter und das Leeren der Anzeige ändern keine Protokolldateien.
 

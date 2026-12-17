@@ -27,7 +27,7 @@ RealLink2 启动器（`SpiralLab.RealLink2.Launcher`）负责启动和停止各�
 3. 选中 `CApp` 行，点击列表下方的启动按钮。检查两列，程序应在运行，MQTT 应已连接。
 4. 在 RealLink2 代理服务器 中查找 `equipment/c/sequence/cycleHz`。它表示循环每秒运行的次数。停止选中模块，数值就不再更新。
 
-> 设备启停按钮会影响所有启用的行。拖动第一列设置启动顺序。停止时顺序相反。
+> 启动设备时使用已保存的配置，默认包括全部已启用模块。
 
 <a href="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132"><img src="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132" width="96" alt="RealLink2 启动器图标"></a>
 
@@ -61,9 +61,9 @@ RealLink2 启动器（`SpiralLab.RealLink2.Launcher`）负责启动和停止各�
    - 项目内的 EXE / .NET DLL 在原位置运行，目录名无需与 ID 一致。
    - 选择外部 EXE / .NET DLL 时会将整个发布目录复制到 `modules/<ID>/`，请使用可信的专用目录。
    - 移除条目会保留文件，替换文件前请停止模块。
-4. 拖动第一列，在同一列表中调整模块顺序。启动器从上到下启动已启用的模块，按相反顺序停止。多选时也遵循此顺序。重置和调试需要 `ModuleHost`。
+4. 拖动首列调整优先级。先启动前置模块，按相反顺序停止和重置。重置和调试需要 `ModuleHost`。
 
-   按住 Ctrl 或 Shift 选择多行。底部按钮只对选中的模块执行启动、停止、重置或重启。按注册顺序启动，按相反顺序停止和重置。若某个模块失败，系统会显示原因并继续处理其他模块。拖动行号即可调整顺序。
+   按 Ctrl 或 Shift 多选行。下方按钮只作用于选中项。请先启动所需的前置模块。
 
 单击**停止**旁的箭头选择**重启**。停止或重启前，请确认项目、数量和模块 ID。取消后状态保持不变。
 
@@ -88,6 +88,7 @@ projects/
   RealLink1/
     modules.json
     mqtt.json
+    startup.json
     logging.json
     logs/
     topics.csv
@@ -153,6 +154,38 @@ projects/
 详情显示启动与退出时间。
 
 设备启动和停止需要确认。等待启动时可查看进度和耗时、选择其他行并查看日志。
+
+<a id="startup-profile"></a>
+
+### 启动配置 · 导出诊断报告
+
+停止模块后打开**启动配置**，添加 `Inspection`。在左侧勾选 `Vision`，在中间勾选其前置模块 `Motion`。确认右侧显示 **Motion → Vision** 后保存。项目中的 `startup.json` 保存配置和所有配置共用的依赖关系。
+
+<a href="https://github.com/user-attachments/assets/8c384605-0ba3-4f42-ab9d-2513e0ddf73a"><img src="https://github.com/user-attachments/assets/8c384605-0ba3-4f42-ab9d-2513e0ddf73a" width="695" alt="启动配置与前置模块 · Motion → Vision"></a>
+
+启动设备时自动包含前置模块。如有缺失、禁用或循环依赖，启动会被阻止。停止设备也会停止此启动器单独启动的模块。运行中不代表 MQTT 已连接。
+
+点击配置旁的导出图标保存 JSON 诊断报告，查看模块状态、资源、控制循环和最近 100 条警告或错误的事件信息。不含日志正文、路径和参数。
+
+<a id="health"></a>
+
+### 监视控制循环
+
+**循环状态**独立于进程和 MQTT 状态。每完成一次实际循环，用传给主机的同一模块报告一次。首次调用开始监视，无报告显示“—”。
+
+<a href="https://github.com/user-attachments/assets/9c42b681-d129-4733-9da6-d7022831b126"><img src="https://github.com/user-attachments/assets/9c42b681-d129-4733-9da6-d7022831b126" width="830" alt="控制循环状态 · Vision"></a>
+
+图中 Vision 的目标周期为 50 ms。请将下例的 5 ms 改为实际目标周期。`ReportCycle` 仅报告进度，不设置周期。
+
+选择模块查看上次完成时间、目标周期、报告间隔的均值与最大值、Hz 和消息。平均间隔超过目标两倍，或中断至少 3 个周期且达到 1 秒，显示延迟。中断至少 10 个周期且达到 3 秒，显示超时。启动器刷新时检查，不会据此重启设备。
+
+```csharp
+module.ReportCycle(TimeSpan.FromMilliseconds(5), "Inspecting");
+```
+
+```c
+rl2_module_report_cycle(&module, 5.0, "Inspecting");
+```
 
 ### 恢复故障模块
 
@@ -316,13 +349,15 @@ equipment/eq01/motion/X/position,Motion,Sequence;HMI,Number,mm,12.5,mm,0,false,X
 
 队列满时可能丢失部分记录。
 
-在 **日志 → 全部模块 → 取消全选** 后勾选多个模块，结合级别和关键词筛选。
+新日志按接收顺序添加到列表底部。默认开启**自动滚动**。关闭后，接收新日志时会保留阅读位置。**暂停**会停止刷新列表，恢复后显示期间收到的日志。
 
-暂停只停止刷新。
+<a id="log-filter"></a>
 
-双击行可定位模块。
+在**日志 → 全部模块**中勾选 Vision 和 Motion。**仅显示所选模块**只显示这两个模块的日志。**在全部日志中高亮**保留其他行，并用圆角边框标出所选模块的日志。取消全部选择可查看没有高亮的完整列表。两种模式都可按级别和关键词筛选。
 
-可将筛选结果导出为 CSV 或 JSON。
+<a href="https://github.com/user-attachments/assets/d3b416b2-c844-4ab7-8129-95fac0a68dfd"><img src="https://github.com/user-attachments/assets/d3b416b2-c844-4ab7-8129-95fac0a68dfd" width="830" alt="突出显示多个模块的日志 · Vision + Motion"></a>
+
+双击行可定位模块。可将显示的日志导出为 CSV 或 JSON。
 
 筛选和清空历史不影响文件。
 

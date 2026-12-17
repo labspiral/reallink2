@@ -23,6 +23,12 @@ Enter `equipment/eq01/` to include `equipment/eq01/motion/X` and exclude `equipm
 
 Ask “Did Vision publish frame F01?” Use `broker_status`, `broker_clients`, `broker_topics`, `broker_traffic` and `broker_retained`. A topic prefix hides the global client list and totals. Enable selected fields to read `frame`. Watch additions require local approval. Only on an isolated `test-` project bound to loopback, allow a `test/` prefix for one approved JSON publish or request. Never retry an uncertain command.
 
+Ask which modules subscribe to `test/axis/x`. Use `broker_topology` with the search below. A topic prefix hides subscriber IDs. For request and reply pairs, compare correlation hashes in `broker_traffic`. Offline recordings remain local.
+
+`broker_topology` · `{"search":"test/axis/+"}`
+
+[Equipment topology](BROKER.md#topology) · [Trigger capture and offline playback](BROKER.md#trace)
+
 `broker_traffic`
 
 ```json
@@ -40,6 +46,10 @@ Find the topic first, then check logs around the receipt time. A client ID alone
 ```
 
 Ask “Why was F01 delayed?” Read `launcher_modules`, `launcher_metrics` and `launcher_logs`. Enable log details to see text and stacks. Compare `launcher_topics` and `launcher_gateway_check` without connecting to devices. To control selected modules, list their IDs, enable control, review `launcher_plan`, then use `launcher_execute` with the one-time ticket within 60 seconds. An operator must approve in Launcher.
+
+Read `launcher_modules` in dependency order. Check `Health`, `scheduled` and `requires`. Only permitted prerequisites are listed. `launcher_plan` never adds other IDs.
+
+[Startup profile and prerequisites](LAUNCHER.md#startup-profile) · [Control loop health](LAUNCHER.md#health) · [Highlighting several modules in the log](LAUNCHER.md#log-filter)
 
 ## Connection checks
 

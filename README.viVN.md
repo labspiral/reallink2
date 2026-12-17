@@ -24,15 +24,15 @@ Giao một nhiệm vụ cho mỗi mô-đun và thống nhất tên chủ đề c
 
 ## Broker
 
-Kết nối mô-đun trên nhiều máy tính và xem chủ đề, thời điểm nhận cùng giá trị. Thêm các chủ đề thường dùng vào danh sách theo dõi. [Broker](BROKER.viVN.md)
+Xem mô-đun nào phát và đăng ký chủ đề. So sánh giá trị trên biểu đồ hoặc ghi lại bản tin trước và sau khi thỏa điều kiện để phát lại ngoại tuyến. [Broker](BROKER.viVN.md)
 
-<a href="https://github.com/user-attachments/assets/4973c050-dfaf-44cc-a387-a4d0855e034e"><img src="https://github.com/user-attachments/assets/4973c050-dfaf-44cc-a387-a4d0855e034e" width="560" alt="Broker"></a>
+<a href="https://github.com/user-attachments/assets/8f5c627a-f6ee-4b88-9951-3a7b894b8b75"><img src="https://github.com/user-attachments/assets/8f5c627a-f6ee-4b88-9951-3a7b894b8b75" width="690" alt="Biểu đồ xu hướng và chẩn đoán chủ đề"></a>
 
 ## Launcher
 
-Đăng ký mô-đun theo dự án, đặt thứ tự khởi động và xem trạng thái kết nối cùng nhật ký trên một màn hình. [Trình khởi chạy](LAUNCHER.viVN.md) · [MCP](MCP.viVN.md)
+Đăng ký mô-đun theo dự án và lưu thứ tự khởi động. Nếu giá trị ngừng cập nhật, hãy đối chiếu kết nối MQTT, trạng thái vòng điều khiển và nhật ký. [Trình khởi chạy](LAUNCHER.viVN.md) · [MCP](MCP.viVN.md)
 
-<a href="https://github.com/user-attachments/assets/536773d6-b316-4633-a172-3ca268731947"><img src="https://github.com/user-attachments/assets/536773d6-b316-4633-a172-3ca268731947" width="560" alt="Launcher"></a>
+<a href="https://github.com/user-attachments/assets/68343573-2456-4660-a636-8713ca942c35"><img src="https://github.com/user-attachments/assets/68343573-2456-4660-a636-8713ca942c35" width="690" alt="Tình trạng vòng điều khiển"></a>
 
 <a id="start"></a>
 

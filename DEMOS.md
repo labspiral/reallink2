@@ -129,6 +129,8 @@ The number on each die is its bin. The sample finishes with 221 dies. Bin 1 has 
 
 Subscribe to `equipment/wafer_inspection/01/#` in Broker. Send `{"Id":"run01","Name":"Start"}` to `control/cmd` and check `control/ack` for acceptance. Use a fresh ID each time and leave Retain off. Motion matches the capture IDs in `vision/trigger` and `vision/result`, updates `state` and publishes the final map and `BinCounts` on `inspection/result`.
 
+If the camera times out, look for a `vision/result` with the same capture ID as `vision/trigger`. Compare timestamps in the `motion` and `vision` logs in Launcher. [Trigger capture and offline playback](BROKER.md#trace) · [Highlighting several modules in the log](LAUNCHER.md#log-filter)
+
 The first build copies [topics.csv](demos/example_wafer_inspection/topics.csv) for the Launcher topic editor. Edit [Inspection.cs](demos/example_wafer_inspection/Inspection.cs) for the message format, [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs) for control rules and [InspectAsync](demos/example_wafer_inspection/vision/Program.cs) for the simulated camera.
 
 <a id="motion-demo"></a>

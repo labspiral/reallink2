@@ -23,6 +23,12 @@ Model Context Protocol (MCP) を使うと、この PC の AI ツールからブ�
 
 「Vision は F01 を送信した？」と聞いてください。`broker_status`、`broker_clients`、`broker_topics`、`broker_traffic`、`broker_retained` を確認します。接頭辞を指定すると全体の接続一覧と集計は非表示です。`frame` は JSON 項目を許可すると表示されます。ウォッチへの追加は現場で承認します。ループバックで起動した独立した `test-` プロジェクトで `test/` 配下だけを許可し、JSON の送信・要求を毎回承認します。結果不明時は自動再送しません。
 
+`test/axis/x` の購読者を次の条件で `broker_topology` に問い合わせます。接頭辞で制限すると購読者 ID は非表示です。要求と応答は `broker_traffic` の相関ハッシュで比較します。記録ファイルはローカル専用です。
+
+`broker_topology` · `{"search":"test/axis/+"}`
+
+[装置構成図](BROKER.jaJP.md#topology) · [条件キャプチャとオフライン再生](BROKER.jaJP.md#trace)
+
 `broker_traffic`
 
 ```json
@@ -40,6 +46,10 @@ Model Context Protocol (MCP) を使うと、この PC の AI ツールからブ�
 ```
 
 「F01 が遅れた原因は？」と聞いてください。`launcher_modules`、`launcher_metrics`、`launcher_logs` で調べます。本文を許可するとスタックも確認できます。`launcher_topics` と `launcher_gateway_check` は機器に接続せず設定を比較します。対象 ID を許可し、`launcher_plan` で順序を確認します。60 秒以内に使い切り番号で `launcher_execute` を要求し、現場で承認します。
+
+`launcher_modules` は依存順に表示します。`Health`、`scheduled`、`requires` で状態、対象、許可された依存先を確認します。`launcher_plan` は他の ID を追加しません。
+
+[起動プロファイルと依存関係](LAUNCHER.jaJP.md#startup-profile) · [制御ループの状態](LAUNCHER.jaJP.md#health) · [複数モジュールのログを強調表示](LAUNCHER.jaJP.md#log-filter)
 
 ## 接続できない場合
 

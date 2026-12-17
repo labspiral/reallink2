@@ -851,6 +851,21 @@ typedef struct rl2_module {
 } rl2_module;
 
 /// <summary>
+/// <para>Report a completed cycle to Launcher using the same table address passed to rl2_module_host_run.
+/// The first call enables monitoring. Use a positive target period and an optional UTF-8 message (up to 512 bytes).
+/// Returns 1 if recorded, 0 for an invalid period or inactive host. No network or pipe I/O.</para>
+/// <para>rl2_module_host_run에 넘긴 구조체의 같은 주소로 실제 주기 완료를 알립니다.
+/// 첫 호출부터 감시합니다. 목표 주기는 양수이며 UTF-8 메시지(최대 512바이트)는 생략할 수 있습니다.
+/// 기록하면 1, 주기가 잘못되었거나 호스트가 없으면 0입니다. 통신을 기다리지 않습니다.</para>
+/// <example>
+/// <code>
+/// rl2_module_report_cycle(&amp;module, 5.0, "Inspecting");
+/// </code>
+/// </example>
+/// </summary>
+RL2_API int __cdecl rl2_module_report_cycle(const rl2_module *module, double expected_ms, const char *message);
+
+/// <summary>
 /// <para>
 /// Start and handle commands on this thread until an owned exit or a signaled Windows event (NULL for none).
 /// Returns 1 on clean shutdown and 0 on host failure. Launcher reports individual hook failures.

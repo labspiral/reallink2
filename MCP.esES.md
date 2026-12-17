@@ -23,6 +23,12 @@ Con `equipment/eq01/` se ve `equipment/eq01/motion/X` y se excluye `equipment/eq
 
 «¿Envió Vision el fotograma F01?» Consulte `broker_status`, `broker_clients`, `broker_topics`, `broker_traffic` y `broker_retained`. Un prefijo oculta la lista global de clientes y los totales. Autorice campos JSON para ver `frame`. Confirme localmente las incorporaciones a vigilancia. Solo pruebe envíos y solicitudes JSON individuales en un proyecto aislado `test-` con bucle local y prefijo `test/`. No repita automáticamente órdenes inciertas.
 
+Use `broker_topology` con la búsqueda siguiente para saber quién se suscribe a `test/axis/x`. Al limitar el prefijo se ocultan los ID de suscriptor. Compare los hashes de correlación en `broker_traffic`. Las grabaciones permanecen en el equipo.
+
+`broker_topology` · `{"search":"test/axis/+"}`
+
+[Topología del equipo](BROKER.esES.md#topology) · [Captura por condición y reproducción sin conexión](BROKER.esES.md#trace)
+
 `broker_traffic`
 
 ```json
@@ -40,6 +46,10 @@ Localice el tema y luego los registros de esa hora. El ID del cliente por sí so
 ```
 
 «¿Por qué se retrasó F01?» Consulte `launcher_modules`, `launcher_metrics` y `launcher_logs`. Autorice los detalles para ver texto y pila de llamadas. `launcher_topics` y `launcher_gateway_check` comparan reglas sin conectar dispositivos. Autorice los ID y revise el orden de `launcher_plan`. Use el ticket una vez en 60 segundos con `launcher_execute` y confirme en el equipo.
+
+`launcher_modules` ordena los módulos por dependencia. Revise `Health`, `scheduled` y `requires`. Solo se muestran los requisitos autorizados. `launcher_plan` no añade otros ID.
+
+[Perfil de arranque y requisitos](LAUNCHER.esES.md#startup-profile) · [Estado del ciclo de control](LAUNCHER.esES.md#health) · [Resaltar registros de varios módulos](LAUNCHER.esES.md#log-filter)
 
 ## Comprobar la conexión
 

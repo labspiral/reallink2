@@ -30,7 +30,7 @@ Mở **RealLink2 Broker** từ màn hình nền hoặc menu Start của Windows.
 2. Sau khi chạy ví dụ, chọn `equipment/axis/0/speed` để xem `12.5`. Nhấp tiêu đề cột để sắp xếp, kéo cạnh để đổi độ rộng. Hàng được chọn và hàng vừa cập nhật có màu khác nhau. Bật danh sách máy khách và đổi giao diện ở thanh trạng thái.
 3. Đóng cửa sổ vẫn giữ broker chạy ở khay hệ thống. Di chuột để xem trạng thái và số kết nối, nhấp để mở lại. Nhấp chuột phải và xác nhận để thoát. Phiên bản hiện ở menu khay và thanh trạng thái.
 
-[![Danh sách chủ đề, máy khách đang kết nối và bản xem trước JSON trong RealLink2 Broker](https://github.com/user-attachments/assets/4973c050-dfaf-44cc-a387-a4d0855e034e)](https://github.com/user-attachments/assets/4973c050-dfaf-44cc-a387-a4d0855e034e)
+<a href="https://github.com/user-attachments/assets/8f5c627a-f6ee-4b88-9951-3a7b894b8b75"><img src="https://github.com/user-attachments/assets/8f5c627a-f6ee-4b88-9951-3a7b894b8b75" width="760" alt="Biểu đồ xu hướng và chẩn đoán chủ đề"></a>
 
 ## Giấy phép và thời gian dùng thử broker
 
@@ -67,8 +67,7 @@ Với QoS 1, broker xác nhận đã nhận tin. Một tin có thể đến hai 
 Di chuột lên biểu tượng để xem chức năng. Nhấn bánh răng để mở phần cài đặt. Trong trình soạn thảo, nhấn đĩa mềm để lưu hoặc đồng hồ để gọi lại nội dung vừa gửi.
 
 - **Tìm chủ đề** · Tìm theo tên hoặc bộ lọc MQTT. Dùng + cho một cấp, # cho các cấp còn lại và OR để kết hợp các lựa chọn. `motor OR line/+/state OR vision/#`
-- **Ẩn mục chọn** · Ẩn chủ đề trong dự án này và xóa khỏi danh sách theo dõi. Việc gửi và đăng ký nhận vẫn tiếp tục.
-- **Xóa lịch sử** · Xóa lịch sử và đặt lại mục ẩn. Giữ danh sách theo dõi và giá trị lưu giữ.
+- **Xóa lịch sử** · Xóa lịch sử theo dõi. Giữ danh sách theo dõi và giá trị lưu giữ.
 - **Chế độ xem dữ liệu** · Tối đa 8.192 chủ đề, xem trước 1,024 Bytes hoặc 4,096 Bytes từ bản tin tiếp theo sau khi thêm vào danh sách theo dõi.
   - Nhấp đúp dòng lịch sử để xem dữ liệu gốc và JSON tới 262,144 Bytes.
   - Chi tiết cũ mất khi bộ đệm đầy.
@@ -92,6 +91,50 @@ Thẻ **Theo dõi** phía dưới hiển thị giá trị mới nhất của nhi
 
 Mỗi dự án lưu danh sách và thứ tự riêng. Sau khi khởi động lại, các giá trị lưu giữ còn hạn hiện ngay. Những dòng khác chờ tin mới.
 
+<a id="trend"></a>
+
+## Đồ thị và chẩn đoán chủ đề
+
+Chọn chủ đề hoặc kéo một dòng theo dõi vào **Xu hướng**. Với `{"axis":{"x":25},"ready":true}`, thêm riêng `axis.x` và `ready`. Để trống trường nếu chỉ có một số hoặc giá trị logic. Từ bản tin tiếp theo, mỗi tín hiệu có thang đo riêng.
+
+Thêm tín hiệu rồi gửi lần lượt hai giá trị sau. Vị trí tăng lên trong khi tín hiệu sẵn sàng giảm từ 1 xuống 0.
+
+```json
+{"axis":{"x":25},"ready":true}
+```
+
+```json
+{"axis":{"x":60},"ready":false}
+```
+
+Nhấp để tạm dừng và di chuột để đo chênh lệch thời gian. Giữ Ctrl và lăn chuột để dịch thời gian. Đổi khoảng thời gian để phóng to và xuất phần đang xem ra CSV. Tối đa 8 tín hiệu, mỗi tín hiệu lưu 8.192 mẫu gần nhất. Bỏ qua mẫu hiển thị không chứng minh mất bản tin MQTT.
+
+Mở `topics.csv` của dự án Launcher trong **Chẩn đoán**. Kiểm tra chủ đề chưa thấy bản tin, không có bên nhận, nhiều bên gửi trong 30 giây, sai định dạng hoặc Retain. Số máy đang kết nối có bộ lọc khớp gồm cả `+` và `#`, không xác nhận ứng dụng đã xử lý. Hệ thống kiểm tra bản tin đầy đủ mới đến 64 KiB và chỉ so sánh kiểu gốc của JSON.
+
+Chọn dòng và áp dụng `100` ms. Sau hơn 300 ms không có dữ liệu mới, cảnh báo chậm sẽ hiện. Tần suất vượt hai lần mục tiêu (ít nhất 3 bản tin) sẽ hiện cảnh báo trong 3 giây. Đặt `0` cho sự kiện. Quy tắc và tín hiệu chỉ áp dụng trong phiên dự án này.
+
+<a href="https://github.com/user-attachments/assets/742d54cb-d8c8-4468-94d6-b4af68508b94"><img src="https://github.com/user-attachments/assets/742d54cb-d8c8-4468-94d6-b4af68508b94" width="830" alt="Biểu đồ xu hướng và chẩn đoán chủ đề · test/axis/x"></a>
+
+<a id="topology"></a>
+
+## Sơ đồ thiết bị · Theo dõi bản tin
+
+Kết nối hai máy khách thử nghiệm Motion và HMI. Cho HMI đăng ký `test/axis/+` rồi dùng Motion phát số `40` đến `test/axis/x`.
+
+Tìm `Motion` trong **Sơ đồ thiết bị** và kiểm tra **Motion → test/axis/x → HMI**. Bên gửi gần nhất và các đăng ký phù hợp chưa xác nhận đã nhận. Nhấn biểu tượng sóng để xem bản tin. **Cùng ID** ghép yêu cầu và phản hồi MQTT theo dữ liệu tương quan.
+
+<a href="https://github.com/user-attachments/assets/cc0973c0-1a7d-4f2d-992f-7e858e54025c"><img src="https://github.com/user-attachments/assets/cc0973c0-1a7d-4f2d-992f-7e858e54025c" width="830" alt="Sơ đồ thiết bị · Motion → HMI"></a>
+
+<a id="trace"></a>
+
+### Ghi theo điều kiện và phát lại ngoại tuyến
+
+Trong **Theo dõi bản tin**, nhập `test/axis/x`, `>`, `80`, đặt trước và sau là 2 rồi chọn **Đặt điều kiện**. Gửi 25, 60, 82, 76, 77. Dấu ◆ chỉ 82. Bản tin trước và sau có thể thuộc chủ đề khác. Bạn cũng có thể ghi và dừng thủ công.
+
+<a href="https://github.com/user-attachments/assets/68811d9c-8cda-4743-a918-bfac3d6a39e0"><img src="https://github.com/user-attachments/assets/68811d9c-8cda-4743-a918-bfac3d6a39e0" width="830" alt="Ghi theo điều kiện và phát lại ngoại tuyến · test/axis/x &gt; 80"></a>
+
+Bảo vệ tệp `.rltrace` chứa toàn bộ bản ghi và nội dung. Khi tải tệp, bạn có thể phát từng bước hoặc ở tốc độ ¼–4 lần mà không gửi MQTT. Giới hạn 2.048 bản tin, 8 MiB dữ liệu và 16.384 byte mỗi nội dung. Kiểm tra số bản tin bị bỏ qua và lưu trước khi ghi lại hoặc đổi dự án.
+
 ## Máy khách mới
 
 Nhấn **Mở trong cửa sổ riêng** (↗) trên thẻ máy khách hoặc lịch sử lưu lượng để xem nhiều cửa sổ cùng lúc.
@@ -100,7 +143,7 @@ Nhấn **Gắn lại thẻ** hoặc dấu × của cửa sổ để trở về t
 
 Dấu × trên thẻ máy khách sẽ ngắt kết nối.
 
-**Dữ liệu** (↗) · Khi tách cả ba thẻ dữ liệu, lịch sử và danh sách theo dõi, danh sách chủ đề sẽ mở rộng xuống dưới. Cửa sổ dữ liệu cập nhật theo chủ đề đã chọn và giữ nội dung tìm kiếm cùng chế độ xem khi gắn lại.
+**Dữ liệu** (↗) · Khi tách cả năm thẻ phía dưới, danh sách chủ đề sẽ mở rộng xuống dưới. Cửa sổ dữ liệu cập nhật theo chủ đề đã chọn và giữ nội dung tìm kiếm cùng chế độ xem khi gắn lại.
 
 Mở hai thẻ và kết nối bằng hai ID khác nhau. Thẻ đầu đăng ký `test/# OR line/+/state`. Thẻ sau gửi `{"value":12.5}` đến `test/value`. Kiểm tra bản tin ở thẻ đầu. Trình soạn thảo nhận tối đa 65.536 ký tự.
 
@@ -246,7 +289,7 @@ Cấp quyền ghi cho `db/` cạnh tệp chạy.
 
 Dừng broker để chuyển, tạo hoặc sao chép dự án.
 
-`db/<tên dự án>/project.db` lưu chủ đề, danh sách theo dõi, các mục ẩn và giá trị lưu giữ còn hạn.
+`db/<tên dự án>/project.db` lưu chủ đề, danh sách theo dõi và giá trị lưu giữ còn hạn.
 
 Khi mở lại, máy chủ chọn dự án chạy thành công gần nhất.
 

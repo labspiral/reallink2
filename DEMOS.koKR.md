@@ -127,6 +127,8 @@ bin/Debug/projects/wafer_inspection/
 
 브로커에서 `equipment/wafer_inspection/01/#`를 구독하세요. `control/cmd`에 `{"Id":"run01","Name":"Start"}`를 보내면 `control/ack`에서 수락 여부를 알 수 있습니다. 매번 새 ID를 쓰고 Retain은 끄세요. 모션은 `vision/trigger`와 `vision/result`의 촬영 ID를 대조해 `state`를 갱신하고 마지막에 `inspection/result`로 맵과 `BinCounts`를 알립니다.
 
+카메라 응답이 끊기면 브로커에서 `vision/trigger`의 촬영 ID와 같은 `vision/result`가 있는지 확인하세요. 이어서 런처에서 `motion`과 `vision` 로그를 함께 보면 요청과 오류 시각을 대조할 수 있습니다. [조건 캡처와 오프라인 재생](BROKER.koKR.md#trace) · [여러 모듈의 로그 강조](LAUNCHER.koKR.md#log-filter)
+
 런처의 토픽 스키마는 최초 빌드 때 [topics.csv](demos/example_wafer_inspection/topics.csv)로 준비합니다. 통신 규약은 [Inspection.cs](demos/example_wafer_inspection/Inspection.cs), 제어 조건은 [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs), 모의 카메라는 [InspectAsync](demos/example_wafer_inspection/vision/Program.cs)에서 바꾸세요.
 
 <a id="motion-demo"></a>

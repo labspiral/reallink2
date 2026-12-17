@@ -23,6 +23,12 @@ MCP(Model Context Protocol)를 사용하면 같은 PC의 AI 도구에서 브로�
 
 “Vision이 F01을 보냈어?”라고 물어보세요. `broker_status`로 가동 상태를, `broker_clients`로 접속을, `broker_topics`와 `broker_traffic`으로 최신 관측값과 이력을, `broker_retained`로 보존값을 확인합니다. 토픽 접두어를 지정하면 전체 접속 목록과 집계를 숨깁니다. 와치 추가는 현장에서 승인합니다. 분리된 `test-` 프로젝트에서 루프백으로 시작하고 `test/` 아래 범위를 허용해야 한 번씩 승인해 JSON 발행·요청을 시험할 수 있습니다. 결과가 불확실하면 자동 재시도하지 마세요.
 
+`test/axis/x`의 구독자를 물어보세요. 아래 검색 조건으로 `broker_topology`를 사용합니다. 토픽 접두어를 제한하면 구독자 ID는 숨겨집니다. 요청과 응답은 `broker_traffic`의 상관 해시로 비교합니다. 오프라인 기록 파일은 로컬에만 남습니다.
+
+`broker_topology` · `{"search":"test/axis/+"}`
+
+[장비 구성도](BROKER.koKR.md#topology) · [조건 캡처와 오프라인 재생](BROKER.koKR.md#trace)
+
 `broker_traffic`
 
 ```json
@@ -40,6 +46,10 @@ MCP(Model Context Protocol)를 사용하면 같은 PC의 AI 도구에서 브로�
 ```
 
 “F01이 왜 늦어졌어?”라고 물어보세요. `launcher_modules`로 실행 상태를, `launcher_metrics`로 자원 사용량을, `launcher_logs`로 관련 로그를 확인합니다. 본문 권한을 켜면 메시지와 호출 스택도 보입니다. `launcher_topics`와 `launcher_gateway_check`는 장치에 연결하지 않고 규약과 매핑을 비교합니다. 제어하려면 허용할 ID를 나열하고 권한을 켭니다. `launcher_plan`의 순서를 확인하고 60초 안에 일회용 번호로 `launcher_execute`를 요청하세요. 런처에서 작업자가 승인해야 실행됩니다.
+
+`launcher_modules`는 의존 순서대로 모듈을 보여 줍니다. `Health`, `scheduled`, `requires`에서 제어 루프 상태, 시작 대상 여부, 허용된 선행 모듈을 확인하세요. `launcher_plan`은 다른 ID를 자동으로 추가하지 않습니다.
+
+[시작 프로필과 선행 모듈](LAUNCHER.koKR.md#startup-profile) · [제어 루프 상태](LAUNCHER.koKR.md#health) · [여러 모듈의 로그 강조](LAUNCHER.koKR.md#log-filter)
 
 ## 접속 문제 해결
 

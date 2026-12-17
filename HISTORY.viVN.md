@@ -4,12 +4,30 @@
 
 [README](README.viVN.md)
 
-## v1.0.3
+## v1.0.7 (2026.12.17)
+
+- Broker ghi bản tin, lưu các sự kiện trước và sau điều kiện kích hoạt và phát lại ngoại tuyến.
+
+## v1.0.6 (2026.12.17)
+
+- Broker hiển thị sơ đồ thiết bị và theo dõi bản tin giữa các mô-đun.
+
+## v1.0.5 (2026.12.17)
+
+- Launcher hỗ trợ quan hệ phụ thuộc, hồ sơ khởi động và báo cáo chẩn đoán.
+
+## v1.0.4 (2026.12.17)
+
+- Broker có đồ thị xu hướng và chẩn đoán chủ đề. Launcher theo dõi vòng điều khiển.
+- Đã bỏ chức năng ẩn chủ đề đã chọn. Xóa nội dung tìm kiếm để xem lại tất cả chủ đề.
+- Nhật ký Launcher hỗ trợ tự động cuộn, lọc và tô sáng nhiều mô-đun.
+
+## v1.0.3 (2026.12.16)
 
 - Launcher kiểm tra broker trước khi khởi động và cho phép dừng ngay khi vừa mở. Broker và Launcher hiển thị hàng đã chọn theo cùng một cách.
 - Mọi ví dụ thiết bị đều có mô-đun chuyển động C# và C++. HMI GEM hiển thị trạng thái giao tiếp, điều khiển và xử lý.
 
-## v1.0.2
+## v1.0.2 (2026.12.16)
 
 - Các demo trên máy tính dùng chủ đề riêng cho lệnh di chuyển, trạng thái, vị trí và kết quả.
 

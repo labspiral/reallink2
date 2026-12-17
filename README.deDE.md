@@ -24,15 +24,15 @@ Legen Sie für jedes Modul eine Aufgabe sowie die Topics und Datenformate fest. 
 
 ## Broker
 
-Der Broker verbindet Module auf mehreren PCs. Prüfen Sie Topics, Empfangszeiten und Werte. Nehmen Sie wichtige Topics in die Beobachtungsliste auf. [Broker](BROKER.deDE.md)
+Prüfen Sie Sender und Abonnenten eines Themas. Vergleichen Sie Werte im Diagramm oder zeichnen Sie Nachrichten rund um ein Ereignis für die Offline-Wiedergabe auf. [Broker](BROKER.deDE.md)
 
-<a href="https://github.com/user-attachments/assets/f9b14364-365d-45fd-afc4-5bd4a68f6ab7"><img src="https://github.com/user-attachments/assets/f9b14364-365d-45fd-afc4-5bd4a68f6ab7" width="560" alt="Broker"></a>
+<a href="https://github.com/user-attachments/assets/0d3283c3-0fe2-4cce-8cc6-212183cd6549"><img src="https://github.com/user-attachments/assets/0d3283c3-0fe2-4cce-8cc6-212183cd6549" width="690" alt="Trend und Themendiagnose"></a>
 
 ## Launcher
 
-Registrieren Sie Module je Projekt, legen Sie die Startreihenfolge fest und prüfen Sie Verbindungen und Protokolle. [Launcher](LAUNCHER.deDE.md) · [MCP](MCP.deDE.md)
+Registrieren Sie Module je Projekt und speichern Sie die Startfolge. Bei ausbleibenden Werten vergleichen Sie MQTT-Verbindung, Zyklusstatus und Protokolle. [Launcher](LAUNCHER.deDE.md) · [MCP](MCP.deDE.md)
 
-<a href="https://github.com/user-attachments/assets/120ea00c-bb40-40e2-89cf-5aef54315394"><img src="https://github.com/user-attachments/assets/120ea00c-bb40-40e2-89cf-5aef54315394" width="560" alt="Launcher"></a>
+<a href="https://github.com/user-attachments/assets/5ccb6811-2b82-4dd2-bce6-2abb33ccb08a"><img src="https://github.com/user-attachments/assets/5ccb6811-2b82-4dd2-bce6-2abb33ccb08a" width="690" alt="Zustand der Steuerschleife"></a>
 
 <a id="start"></a>
 

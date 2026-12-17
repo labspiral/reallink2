@@ -30,7 +30,7 @@ Open **RealLink2 Broker** from the desktop or the Windows Start menu. For the de
 2. Run the quick start. Select `equipment/axis/0/speed` in **Topic monitor** to see `12.5` in **Payload**.
 3. Closing the window keeps the broker running in the tray. Hover for status and client count or click to reopen. To stop the server, right-click the tray icon, choose **Exit** and confirm **Exit server**. **Cancel** keeps clients connected.
 
-[![RealLink2 Broker topic monitor, clients and JSON preview](https://github.com/user-attachments/assets/05ec7c11-194f-47fa-bbc6-e80756433cbf)](https://github.com/user-attachments/assets/05ec7c11-194f-47fa-bbc6-e80756433cbf)
+<a href="https://github.com/user-attachments/assets/6dd1e302-1ea3-4aae-89a9-fee0dfa146ef"><img src="https://github.com/user-attachments/assets/6dd1e302-1ea3-4aae-89a9-fee0dfa146ef" width="760" alt="Trend chart and topic diagnostics"></a>
 
 ## Broker license and evaluation
 
@@ -70,8 +70,7 @@ Hover over an icon to see its action. The gear opens **Settings**. In the payloa
 | --- | --- |
 | **Search** | Combine name fragments and MQTT filters, such as `motor OR line/+/state OR vision/#`. Use `+` for one level, `#` for all remaining levels and `OR` or `\|` for alternatives. |
 | **Topic monitor** | Changed values are highlighted. Click a header to sort or drag its edge to resize. |
-| **Hide selected** | Hide the topic in this project and remove it from the watch list. Publishing and subscriptions continue. |
-| **Clear history** | Clear observations and reset hidden rows. The watch list and retained values are kept. |
+| **Clear history** | Clear the monitor history. Keep the watch list and retained values. |
 | **Payload** · **Traffic** | Compare raw data with formatted JSON or search recent publishes. **Pause** freezes only the display. |
 | **Status bar** | Toggle the client list or light/dark theme. Selection and recent changes have distinct colors. Check the server version here or in the tray menu. Drag the splitters to resize panels. |
 
@@ -106,6 +105,50 @@ The **Watch** tab shows the latest value for each topic you choose. You can use 
 
 Each project saves its list and order. After a restart, unexpired retained values appear immediately. Other rows wait for a new message.
 
+<a id="trend"></a>
+
+## Chart and diagnose a topic
+
+Select a topic or drag a row from Watch to **Trend**. For a JSON message such as `{"axis":{"x":25},"ready":true}`, add `axis.x` and `ready` separately. Leave the field blank for a single number or boolean. New messages draw two traces with independent scales.
+
+Add the signals, then send these two values in order. The position rises while the ready signal drops from 1 to 0.
+
+```json
+{"axis":{"x":25},"ready":true}
+```
+
+```json
+{"axis":{"x":60},"ready":false}
+```
+
+Click to freeze the display. Move the pointer to measure elapsed time from that point. Use Ctrl + wheel to move through time, change the time range to zoom and export the visible samples as CSV. Each of the 8 signals holds up to 8,192 samples. Missing display samples do not prove MQTT loss.
+
+In **Diagnostics**, open the Launcher project's `topics.csv`. A missing publish, no matching connected subscriber, multiple publishers in 30 seconds, a format mismatch or a different Retain flag requires review. Matching includes `+` and `#`. It does not confirm application processing. Payload checks use the next complete message up to 64 KiB and check the JSON root type only.
+
+Select a row, enter `100` ms and apply. A gap over 300 ms flags a late update. A burst above twice the target rate (at least three messages) leaves a warning for 3 seconds. Use `0` for events. Rules and signals apply to the current project session only.
+
+<a href="https://github.com/user-attachments/assets/3fb314f4-4c3e-4a99-a2de-938f3576145e"><img src="https://github.com/user-attachments/assets/3fb314f4-4c3e-4a99-a2de-938f3576145e" width="830" alt="Trend chart and topic diagnostics · test/axis/x"></a>
+
+<a id="topology"></a>
+
+## Equipment topology · Message trace
+
+Connect two test clients named Motion and HMI. Subscribe HMI to `test/axis/+` and publish the number `40` from Motion to `test/axis/x`.
+
+Open **Equipment topology** and search for `Motion`. Follow **Motion → test/axis/x → HMI**. The last publisher and current matching subscriptions cannot confirm receipt. Click the waveform to inspect one topic. **Match ID** pairs MQTT requests and replies that carry the same correlation data.
+
+<a href="https://github.com/user-attachments/assets/a09d741f-8ab9-47c0-9627-1c2ebbef2cfa"><img src="https://github.com/user-attachments/assets/a09d741f-8ab9-47c0-9627-1c2ebbef2cfa" width="830" alt="Equipment topology · Motion → HMI"></a>
+
+<a id="trace"></a>
+
+### Trigger capture and offline playback
+
+In **Message trace**, enter `test/axis/x`, choose `>`, enter `80`, set both counts to 2 and click **Arm trigger**. Publish 25, 60, 82, 76, 77. The diamond marks 82. The two messages on each side can come from any topic. Alternatively use **Record** and **Stop**.
+
+<a href="https://github.com/user-attachments/assets/273d4a37-2019-4b1c-a8bd-a2bb1d8db69c"><img src="https://github.com/user-attachments/assets/273d4a37-2019-4b1c-a8bd-a2bb1d8db69c" width="830" alt="Trigger capture and offline playback · test/axis/x &gt; 80"></a>
+
+Save the entire buffer to a private `.rltrace` file, including payloads. Load it to step through events or play at ¼× to 4× without sending MQTT messages. Limits are 2,048 messages, 8 MiB of data and 16,384 bytes per payload. Check the skipped count and save before starting another capture or switching projects.
+
 ## Test client
 
 Use **Open in a separate window** (↗) beside a client or the traffic history to watch multiple views at once.
@@ -114,7 +157,7 @@ Use **Open in a separate window** (↗) beside a client or the traffic history t
 
 The × on a client tab disconnects it.
 
-**Payload** (↗) · Detaching the payload, traffic and watch list tabs gives the topic list the full height. The payload window follows the selected topic and keeps the search text and view mode when docked.
+**Payload** (↗) · Detaching all five lower tabs gives the topic list the full height. The payload window follows the selected topic and keeps the search text and view mode when docked.
 
 1. Start the broker and click **New client** twice to open two tabs. Use a unique ID in each tab and click **Connect**. A green dot indicates a connected client.
 2. In the first tab, enter `test/#` and click **Subscribe**. To add multiple filters, enter `test/# OR line/+/state`. Subscriptions without wildcards match exact names.
@@ -279,7 +322,7 @@ Choose **New…** to start with an empty database or copy an existing one.
 
 Give RealLink2 Broker write access to `db/` beside the executable.
 
-Each `db/<project-name>/project.db` stores its own topics, watch and hide settings, and unexpired retained values.
+Each `db/<project-name>/project.db` stores its own topics, watch list, and unexpired retained values.
 
 Ordinary previews and traffic stay in memory. A crash can lose observations waiting for the next 250 ms flush. Concurrent retained changes share one SQLite transaction for up to 64 topics.
 

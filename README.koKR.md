@@ -24,15 +24,15 @@ MQTT는 이름표가 붙은 메시지를 주고받는 방식입니다. 이름표
 
 ## 브로커
 
-서로 다른 PC의 모듈을 연결하고 토픽, 수신 시각, 실제 값을 보여줍니다. 자주 확인하는 토픽은 **와치**에 추가하세요. [브로커](BROKER.koKR.md)
+토픽의 발행자와 구독 모듈을 확인하고, 값이 바뀌는 순간을 차트로 살펴보세요. 조건을 정해 그 전후의 메시지를 기록하면 장비에 다시 보내지 않고도 재생할 수 있습니다. [브로커](BROKER.koKR.md)
 
-<a href="https://github.com/user-attachments/assets/7b9d556c-2dff-4138-97e5-57dd3f9606b9"><img src="https://github.com/user-attachments/assets/7b9d556c-2dff-4138-97e5-57dd3f9606b9" width="560" alt="브로커"></a>
+<a href="https://github.com/user-attachments/assets/db299cc9-0349-4d33-b27c-c2ce4fd474ce"><img src="https://github.com/user-attachments/assets/db299cc9-0349-4d33-b27c-c2ce4fd474ce" width="690" alt="차트와 토픽 진단"></a>
 
 ## 런처
 
-프로젝트별로 모듈을 등록하고 실행 순서를 정합니다. 모듈별 연결 상태와 로그를 한 화면에서 확인할 수 있습니다. [런처](LAUNCHER.koKR.md) · [MCP](MCP.koKR.md)
+프로젝트별로 모듈을 등록하고 시작 순서를 저장합니다. 모듈이 실행 중인데 값이 멈췄다면 MQTT 연결과 루프 상태를 먼저 확인하고 관련 로그를 함께 보세요. [런처](LAUNCHER.koKR.md) · [MCP](MCP.koKR.md)
 
-<a href="https://github.com/user-attachments/assets/a6988586-f203-48bf-afaa-24ecafc34358"><img src="https://github.com/user-attachments/assets/a6988586-f203-48bf-afaa-24ecafc34358" width="560" alt="런처"></a>
+<a href="https://github.com/user-attachments/assets/bb33c6ff-fd69-47ca-9918-15b63186c46c"><img src="https://github.com/user-attachments/assets/bb33c6ff-fd69-47ca-9918-15b63186c46c" width="690" alt="제어 루프 상태"></a>
 
 <a id="빠른-시작"></a>
 

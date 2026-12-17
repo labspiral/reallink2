@@ -24,15 +24,15 @@ Give each module one job and agree on topic names and data formats. The HMI requ
 
 ## Broker
 
-Connect modules across PCs and inspect each topic, arrival time and payload. Add frequently checked topics to **Watch**. [Broker](BROKER.md)
+See which modules publish and subscribe to a topic. Plot the values or capture messages around a trigger and replay them offline. [Broker](BROKER.md)
 
-<a href="https://github.com/user-attachments/assets/05ec7c11-194f-47fa-bbc6-e80756433cbf"><img src="https://github.com/user-attachments/assets/05ec7c11-194f-47fa-bbc6-e80756433cbf" width="560" alt="Broker"></a>
+<a href="https://github.com/user-attachments/assets/6dd1e302-1ea3-4aae-89a9-fee0dfa146ef"><img src="https://github.com/user-attachments/assets/6dd1e302-1ea3-4aae-89a9-fee0dfa146ef" width="690" alt="Trend chart and topic diagnostics"></a>
 
 ## Launcher
 
-Register modules by project, choose their start order and review connection status and logs in one place. [Launcher](LAUNCHER.md) · [MCP](MCP.md)
+Group modules by project and save the startup order. If a running module stops sending values, compare its MQTT connection, loop health and logs. [Launcher](LAUNCHER.md) · [MCP](MCP.md)
 
-<a href="https://github.com/user-attachments/assets/643f8960-a112-45c3-a75c-009048c4541c"><img src="https://github.com/user-attachments/assets/643f8960-a112-45c3-a75c-009048c4541c" width="560" alt="Launcher"></a>
+<a href="https://github.com/user-attachments/assets/4ad248b5-56de-4dc1-b4da-8cfa33645fee"><img src="https://github.com/user-attachments/assets/4ad248b5-56de-4dc1-b4da-8cfa33645fee" width="690" alt="Control loop health"></a>
 
 <a id="quick-start"></a>
 

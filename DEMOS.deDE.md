@@ -129,6 +129,8 @@ Die Zahl in jedem Feld gibt die Klasse (Bin) an. Von 221 Chips sind 199 gut (1),
 
 Abonnieren Sie im Broker `equipment/wafer_inspection/01/#`. Senden Sie `{"Id":"run01","Name":"Start"}` an `control/cmd`. Prüfen Sie in `control/ack`, ob Motion den Befehl annimmt. Verwenden Sie jedes Mal eine neue ID und deaktivieren Sie Retain. Motion vergleicht die Aufnahme-IDs aus `vision/trigger` und `vision/result`, aktualisiert `state` und sendet die Karte mit `BinCounts` über `inspection/result`.
 
+Bleibt die Kameraantwort aus, suchen Sie ein `vision/result` mit der Aufnahme-ID aus `vision/trigger`. Vergleichen Sie im Launcher die Zeiten der Protokolle von `motion` und `vision`. [Aufzeichnung mit Auslöser und Offline-Wiedergabe](BROKER.deDE.md#trace) · [Protokolle mehrerer Module hervorheben](LAUNCHER.deDE.md#log-filter)
+
 Der erste Build kopiert [topics.csv](demos/example_wafer_inspection/topics.csv) für den Topic-Editor in Launcher. Die Nachrichtenformate stehen in [Inspection.cs](demos/example_wafer_inspection/Inspection.cs), die Steuerungsregeln in [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs) und die Kamerasimulation in [InspectAsync](demos/example_wafer_inspection/vision/Program.cs).
 
 <a id="motion-demo"></a>

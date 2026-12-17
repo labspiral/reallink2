@@ -4,12 +4,30 @@
 
 [README](README.deDE.md)
 
-## v1.0.3
+## v1.0.7 (2026.12.17)
+
+- Broker zeichnet Nachrichten rund um einen Auslöser auf und spielt sie offline ab.
+
+## v1.0.6 (2026.12.17)
+
+- Broker zeigt die Anlagentopologie und den Nachrichtenverlauf zwischen Modulen.
+
+## v1.0.5 (2026.12.17)
+
+- Launcher berücksichtigt Modulabhängigkeiten, speichert Startprofile und exportiert Diagnoseberichte.
+
+## v1.0.4 (2026.12.17)
+
+- Der Broker bietet Verlauf und Themendiagnose. Launcher überwacht den Steuerungszyklus.
+- Das Ausblenden einzelner Themen entfällt. Eine leere Suche zeigt alle Themen an.
+- Launcher unterstützt automatisches Scrollen sowie das Filtern und Hervorheben mehrerer Module im Protokoll.
+
+## v1.0.3 (2026.12.16)
 
 - Der Launcher prüft den Broker vor dem Start und unterstützt sofortiges Stoppen. Broker und Launcher zeigen ausgewählte Zeilen einheitlich an.
 - Alle Anlagenbeispiele bieten Achsmodule in C# und C++. Die GEM-Anzeige zeigt Kommunikation, Steuerung und Prozess.
 
-## v1.0.2
+## v1.0.2 (2026.12.16)
 
 - Die Desktop-Demos nutzen separate Themen für Bewegungsbefehle, Zustand, Position und Ergebnis.
 

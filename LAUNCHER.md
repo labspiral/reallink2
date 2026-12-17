@@ -29,7 +29,7 @@ Open **RealLink2 Launcher** from the desktop or the Windows Start menu. For the 
 3. Select the `CApp` row and start it with the button below the list. Check both columns. The program should be running and MQTT should be connected.
 4. In RealLink2 Broker look for `equipment/c/sequence/cycleHz`. Its value shows how many times the loop runs per second. Stop the selected row and watch the updates stop.
 
-> The equipment buttons affect every enabled row. Drag the first column to set the start order. Stopping runs in reverse.
+> Equipment Start uses the saved profile. The default includes all enabled modules.
 
 <a href="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132"><img src="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132" width="96" alt="RealLink2 Launcher icon"></a>
 
@@ -49,9 +49,9 @@ Each row shows the worker state and MQTT connection separately. After **Reset**,
 1. Start the RealLink2 broker. In Launcher choose **New** or select a project. The last selection is restored without starting any modules. Broker projects and launcher projects can have different names.
 2. For standard data exchange, open **Gateways**, select the adapter, review the MQTT address and device settings and save. Check the sample rows in **Topic mapping** before starting. Each gateway has a separate connection, JSON file and CSV. Restart that module to apply changes. A running module and a connected MQTT client do not establish that the device is online. Check message quality and timestamps.
 3. For custom logic use **Add module**. Enter a unique ID and a path such as `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe` relative to the selected project root. A module in the project stays in its original folder, even if its folder name differs from the ID. Selecting an external module copies its entire publish folder into `modules/<ID>/`. Use a dedicated folder and trusted files. Removing an entry keeps the files. Stop the module before replacing them.
-4. Drag the first column to order modules in one list. Launcher starts enabled entries from top to bottom and stops them in reverse, even for a selection. Reset and debugging require `ModuleHost`.
+4. Drag the first column to set priority. Prerequisites start first. Stop and reset run in reverse order. Reset and debugging require `ModuleHost`.
 
-   Use Ctrl or Shift to select multiple rows. The lower buttons start, stop, reset or restart only the selected modules. Startup follows project order. Stop and reset run in reverse. A failed operation identifies the affected module and the remaining selection is still processed. Drag the order handle to move one row.
+   Use Ctrl or Shift to select modules. The lower buttons affect only those modules. Start any missing prerequisites first.
 
 Open the arrow beside **Stop** to restart. Check the project, count and selected IDs before confirming stop or restart. Cancel leaves every module running as before.
 
@@ -76,6 +76,7 @@ projects/
   RealLink1/
     modules.json
     mqtt.json
+    startup.json
     logging.json
     logs/
     topics.csv
@@ -145,6 +146,38 @@ Process uptime freezes at exit and includes time spent ready after reset.
 The detail panel shows both timestamps.
 
 Confirm equipment start and stop in the dialog. During startup the progress bar and elapsed time stay visible. You can still select rows and read logs.
+
+<a id="startup-profile"></a>
+
+### Startup profile · Export diagnostic report
+
+Stop the modules. Open **Startup profile**, add `Inspection` and check `Vision` on the left. For Vision, check `Motion` in the middle. Verify **Motion → Vision** on the right and save. The project stores the profile and shared dependencies in `startup.json`.
+
+<a href="https://github.com/user-attachments/assets/c7144b16-a0b2-40d1-bc44-66e67f843caa"><img src="https://github.com/user-attachments/assets/c7144b16-a0b2-40d1-bc44-66e67f843caa" width="695" alt="Startup profile and prerequisites · Motion → Vision"></a>
+
+Equipment Start adds required modules automatically. A disabled or missing prerequisite or a cycle blocks startup. Equipment Stop also stops modules started separately by this launcher. A running module can still be waiting for MQTT.
+
+The export icon beside the profile saves a JSON diagnostic report with module status, resource use, loop health and the last 100 warning or error events. It excludes log text, paths and arguments.
+
+<a id="health"></a>
+
+### Monitor the control loop
+
+The **Health** column shows progress separately from MQTT and process state. Call the SDK once at the end of each real cycle. Use the same module passed to the host. The first call starts monitoring. An em dash means no report is available.
+
+<a href="https://github.com/user-attachments/assets/4ad248b5-56de-4dc1-b4da-8cfa33645fee"><img src="https://github.com/user-attachments/assets/4ad248b5-56de-4dc1-b4da-8cfa33645fee" width="830" alt="Control loop health · Vision"></a>
+
+The Vision example targets 50 ms. Replace the 5 ms below with your loop's target. `ReportCycle` reports progress without setting the loop interval.
+
+Select a module to see the last completion, target period, mean and maximum time between reports, Hz and message. Delayed means the mean exceeds twice the target or the last report is at least 3 periods and 1 second old. Timeout starts at 10 periods and at least 3 seconds. Launcher checks on refresh and never restarts equipment based on this signal.
+
+```csharp
+module.ReportCycle(TimeSpan.FromMilliseconds(5), "Inspecting");
+```
+
+```c
+rl2_module_report_cycle(&module, 5.0, "Inspecting");
+```
 
 ### Recover a module
 
@@ -324,11 +357,15 @@ Files are under `logs/<module>/*.jsonl` in the project.
 
 A full queue can drop entries.
 
-In **Logs → All modules**, clear the selection and tick the modules you need.
+New entries appear at the bottom. **Auto-scroll** follows them by default. Turn it off to keep your place while new entries arrive. **Pause** freezes the list until you resume.
 
-Combine a level with search terms.
+<a id="log-filter"></a>
 
-Pause freezes the view, double-click opens the module and Export writes the filtered rows to CSV or JSON.
+In **Logs → All modules**, check Vision and Motion. **Show selected** displays just their entries. **Highlight matches** keeps the other modules visible and outlines matching rows with rounded corners. Clear the selection to show all rows without highlighting. Both modes respect the level and search filters.
+
+<a href="https://github.com/user-attachments/assets/4b72e105-10b4-4b24-9bf2-508a0585fd07"><img src="https://github.com/user-attachments/assets/4b72e105-10b4-4b24-9bf2-508a0585fd07" width="830" alt="Highlighting several modules in the log · Vision + Motion"></a>
+
+Double-click a row to open its module. Export saves the displayed rows as CSV or JSON.
 
 Filtering and clearing history leave files untouched.
 

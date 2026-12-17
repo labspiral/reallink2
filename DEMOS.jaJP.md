@@ -131,6 +131,8 @@ bin/Debug/projects/wafer_inspection/
 
 Broker で `equipment/wafer_inspection/01/#` を購読します。`control/cmd` に `{"Id":"run01","Name":"Start"}` を送り、`control/ack` で受付結果を確認します。毎回新しい ID を使い、Retain をオフにします。モーションは `vision/trigger` と `vision/result` の撮影 ID を照合して `state` を更新し、最後に `inspection/result` でマップと `BinCounts` を送ります。
 
+カメラがタイムアウトしたら、`vision/trigger` の撮影 ID と一致する `vision/result` を探します。ランチャーで `motion` と `vision` のログの時刻を照合します。 [条件キャプチャとオフライン再生](BROKER.jaJP.md#trace) · [複数モジュールのログを強調表示](LAUNCHER.jaJP.md#log-filter)
+
 初回ビルド時に Launcher のトピック編集用に [topics.csv](demos/example_wafer_inspection/topics.csv) がコピーされます。通信形式は [Inspection.cs](demos/example_wafer_inspection/Inspection.cs)、制御条件は [Machine.cs](demos/example_wafer_inspection/motion/Machine.cs)、模擬カメラは [InspectAsync](demos/example_wafer_inspection/vision/Program.cs) で変更します。
 
 <a id="motion-demo"></a>

@@ -24,15 +24,15 @@ MQTT は名前を使ってメッセージを届けます。名前を**トピッ�
 
 ## ブローカー
 
-複数の PC のモジュールをつなぎ、トピック、受信時刻、値を表示します。頻繁に確認するトピックはウォッチに登録します。 [ブローカー](BROKER.jaJP.md)
+トピックの発行元と購読先を確認し、値の変化をグラフで比較します。条件成立の前後を記録してオフラインで再生できます。 [ブローカー](BROKER.jaJP.md)
 
-<a href="https://github.com/user-attachments/assets/bb0f1f43-d7f1-4be9-8224-7abe1fe1ebaf"><img src="https://github.com/user-attachments/assets/bb0f1f43-d7f1-4be9-8224-7abe1fe1ebaf" width="560" alt="ブローカー"></a>
+<a href="https://github.com/user-attachments/assets/861923db-8173-48a0-9909-28e831b2fb83"><img src="https://github.com/user-attachments/assets/861923db-8173-48a0-9909-28e831b2fb83" width="690" alt="トレンドとトピック診断"></a>
 
 ## ランチャー
 
-プロジェクトごとにモジュールを登録し、起動順を設定します。接続状態とログを同じ画面で確認できます。 [ランチャー](LAUNCHER.jaJP.md) · [MCP](MCP.jaJP.md)
+プロジェクト別にモジュールを登録し、起動順を保存します。実行中に値が更新されなくなったら、MQTT 接続、制御ループの状態、ログを照合します。 [ランチャー](LAUNCHER.jaJP.md) · [MCP](MCP.jaJP.md)
 
-<a href="https://github.com/user-attachments/assets/31f0d908-03d9-46ea-a8da-ae0d949885ba"><img src="https://github.com/user-attachments/assets/31f0d908-03d9-46ea-a8da-ae0d949885ba" width="560" alt="ランチャー"></a>
+<a href="https://github.com/user-attachments/assets/f17a197d-6b67-4c13-8182-c510a70aaadc"><img src="https://github.com/user-attachments/assets/f17a197d-6b67-4c13-8182-c510a70aaadc" width="690" alt="制御ループの状態"></a>
 
 <a id="start"></a>
 

@@ -29,7 +29,7 @@ Mở **RealLink2 Launcher** từ màn hình nền hoặc menu Start của Window
 3. Chọn dòng `CApp` rồi nhấn nút khởi động bên dưới danh sách. Kiểm tra hai cột. Chương trình phải đang chạy và MQTT phải được kết nối.
 4. Tìm `equipment/c/sequence/cycleHz` trong RealLink2 Broker. Đây là số vòng lặp mỗi giây. Dừng mô-đun đã chọn và xem giá trị ngừng cập nhật.
 
-> Các nút điều khiển thiết bị áp dụng cho mọi dòng đã bật. Kéo cột đầu để xếp thứ tự khởi động. Khi dừng, thứ tự đảo ngược.
+> Thiết bị dùng hồ sơ đã lưu. Mặc định bao gồm mọi mô-đun đã bật.
 
 <a href="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132"><img src="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132" width="96" alt="Biểu tượng trình khởi chạy RealLink2"></a>
 
@@ -49,9 +49,9 @@ Trạng thái mô-đun và kết nối MQTT hiển thị riêng. Sau khi **Đặ
 1. Khởi động broker RealLink2. Chọn dự án trong Launcher hoặc nhấn **Tạo mới**. Lần sau, ứng dụng chọn lại dự án gần nhất và chờ bạn khởi động mô-đun. Hai ứng dụng có thể dùng tên dự án khác nhau.
 2. Trong **Gateway**, chọn giao thức, lưu thông tin kết nối MQTT và thiết bị rồi kiểm tra các dòng mẫu trong **Ánh xạ chủ đề**. Mỗi gateway có kết nối MQTT và cặp tệp JSON, CSV riêng. Sau khi chỉnh sửa chỉ cần khởi động lại mô-đun liên quan. Kiểm tra chất lượng và dấu thời gian của dữ liệu để biết thiết bị có đang liên lạc hay không.
 3. Trong **Thêm mô-đun**, nhập ID duy nhất và đường dẫn tính từ thư mục gốc của dự án đã chọn, chẳng hạn `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe`. EXE / .NET DLL trong dự án chạy tại chỗ dù tên thư mục khác ID. Nếu chọn EXE / .NET DLL bên ngoài, toàn bộ thư mục phát hành được sao chép vào `modules/<ID>/`. Hãy dùng thư mục riêng đáng tin cậy. Xóa mục vẫn giữ lại các tệp. Dừng mô-đun trước khi thay tệp.
-4. Kéo cột đầu tiên để sắp xếp mô-đun trong một danh sách. Launcher khởi động các mục đã bật từ trên xuống và dừng theo thứ tự ngược lại, kể cả khi chọn nhiều mục. Đặt lại và gỡ lỗi cần `ModuleHost`.
+4. Kéo cột đầu để đổi ưu tiên. Mô-đun cần thiết chạy trước. Dừng và đặt lại theo thứ tự ngược. Đặt lại và gỡ lỗi cần `ModuleHost`.
 
-   Dùng Ctrl hoặc Shift để chọn nhiều hàng. Các nút bên dưới chỉ khởi động, dừng, đặt lại hoặc khởi động lại các mô-đun đã chọn. Thứ tự khởi động theo dự án, còn dừng và đặt lại theo thứ tự ngược. Nếu có lỗi, hệ thống báo tên mô-đun và tiếp tục xử lý các mô-đun còn lại. Kéo số thứ tự để di chuyển một hàng.
+   Giữ Ctrl hoặc Shift để chọn nhiều dòng. Các nút dưới chỉ áp dụng cho dòng đã chọn. Hãy khởi động các mô-đun cần thiết trước.
 
 Mở mũi tên cạnh **Dừng** để khởi động lại. Kiểm tra dự án, số lượng và ID trước khi xác nhận dừng hoặc khởi động lại. Hủy sẽ giữ nguyên trạng thái.
 
@@ -78,6 +78,7 @@ projects/
   RealLink1/
     modules.json
     mqtt.json
+    startup.json
     logging.json
     logs/
     topics.csv
@@ -145,6 +146,38 @@ Thời gian chạy tính cả lúc sẵn sàng sau đặt lại và dừng khi t
 Xem giờ bắt đầu và kết thúc ở phần chi tiết.
 
 Xác nhận khi khởi động và dừng thiết bị. Trong lúc chờ, bạn có thể xem tiến độ và thời gian đã trôi qua, chọn dòng khác và đọc nhật ký.
+
+<a id="startup-profile"></a>
+
+### Hồ sơ khởi động · Xuất báo cáo chẩn đoán
+
+Dừng mô-đun. Mở **Hồ sơ khởi động** và thêm `Inspection`. Chọn `Vision` bên trái và chọn `Motion` ở giữa để chạy trước. Kiểm tra **Motion → Vision** bên phải rồi lưu. Tệp `startup.json` của dự án lưu hồ sơ và các quan hệ phụ thuộc dùng chung.
+
+<a href="https://github.com/user-attachments/assets/bdd65710-fea0-49eb-921a-54735f33a111"><img src="https://github.com/user-attachments/assets/bdd65710-fea0-49eb-921a-54735f33a111" width="695" alt="Hồ sơ khởi động và mô-đun tiên quyết · Motion → Vision"></a>
+
+Thiết bị tự thêm mô-đun cần chạy trước. Mô-đun thiếu, bị tắt hoặc phụ thuộc vòng sẽ chặn khởi động. Dừng thiết bị cũng dừng các mô-đun do Launcher này chạy riêng. Mô-đun đang chạy có thể vẫn chờ kết nối MQTT.
+
+Biểu tượng xuất bên cạnh hồ sơ lưu báo cáo JSON gồm trạng thái, tài nguyên, vòng điều khiển và tối đa 100 cảnh báo hoặc lỗi gần đây. Không lưu nội dung nhật ký, đường dẫn hay đối số.
+
+<a id="health"></a>
+
+### Theo dõi vòng điều khiển
+
+Cột **Chu kỳ** hiển thị tiến độ độc lập với tiến trình và MQTT. Dùng đúng mô-đun đã giao cho host và báo một lần khi hoàn thành mỗi chu kỳ. Lần gọi đầu tiên bắt đầu giám sát. Dấu “—” nghĩa là chưa có báo cáo.
+
+<a href="https://github.com/user-attachments/assets/68343573-2456-4660-a636-8713ca942c35"><img src="https://github.com/user-attachments/assets/68343573-2456-4660-a636-8713ca942c35" width="830" alt="Tình trạng vòng điều khiển · Vision"></a>
+
+Vision trong hình có chu kỳ mục tiêu 50 ms. Thay 5 ms trong ví dụ bằng chu kỳ mục tiêu của bạn. `ReportCycle` báo tiến độ và không đặt chu kỳ.
+
+Chọn mô-đun để xem lần hoàn thành gần nhất, chu kỳ mục tiêu, khoảng cách trung bình và lớn nhất, Hz và thông báo. Trạng thái chậm xuất hiện khi trung bình vượt gấp đôi mục tiêu hoặc khi thiếu tín hiệu ít nhất 3 chu kỳ và 1 giây. Quá hạn khi thiếu ít nhất 10 chu kỳ và 3 giây. Launcher kiểm tra khi làm mới và không tự khởi động lại thiết bị.
+
+```csharp
+module.ReportCycle(TimeSpan.FromMilliseconds(5), "Inspecting");
+```
+
+```c
+rl2_module_report_cycle(&module, 5.0, "Inspecting");
+```
 
 ### Khôi phục mô-đun gặp lỗi
 
@@ -322,13 +355,15 @@ Khi dự án đang mở, Launcher nhận nhật ký của mô-đun cục bộ đ
 
 Có thể mất bản ghi khi hàng đợi đầy.
 
-Chọn **Nhật ký → Mọi mô-đun → Bỏ chọn tất cả**, đánh dấu nhiều mô-đun rồi kết hợp mức và từ khóa.
+Nhật ký mới được thêm vào cuối danh sách. **Tự động cuộn** được bật mặc định. Tắt để giữ vị trí đang đọc khi có bản ghi mới. **Tạm dừng** ngừng cập nhật màn hình đến khi bạn tiếp tục.
 
-Tạm dừng chỉ ngừng cập nhật màn hình.
+<a id="log-filter"></a>
 
-Nhấp đúp để mở mô-đun.
+Trong **Nhật ký → Mọi mô-đun**, chọn Vision và Motion. **Chỉ hiện mục đã chọn** chỉ hiện nhật ký của hai mô-đun này. **Tô sáng trong danh sách** giữ các dòng khác và đánh dấu những dòng đã chọn bằng khung bo góc. Bỏ chọn tất cả để xem toàn bộ mà không tô sáng. Mức và từ khóa vẫn áp dụng ở cả hai chế độ.
 
-Xuất kết quả lọc ra CSV hoặc JSON.
+<a href="https://github.com/user-attachments/assets/8618e15b-aebd-4e12-80f3-0a7e55e63ff6"><img src="https://github.com/user-attachments/assets/8618e15b-aebd-4e12-80f3-0a7e55e63ff6" width="830" alt="Tô sáng nhật ký của nhiều mô-đun · Vision + Motion"></a>
+
+Nhấp đúp vào dòng để mở mô-đun. Xuất các dòng đang hiển thị ra CSV hoặc JSON.
 
 Lọc và xóa lịch sử không ảnh hưởng đến tệp.
 
