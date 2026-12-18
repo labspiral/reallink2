@@ -98,13 +98,12 @@ Añada el paquete NuGet `SpiralLab.RealLink2` a una aplicación de consola .NET 
 ```csharp
 using System;
 using System.Threading;
-using MQTTnet.Protocol;
 using SpiralLab.RealLink2;
 
 using var client = RealLinkFactory.Create(new RealLinkModuleConfig { ClientId = "guide-secsgem" });
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
 await client.ConnectAsync(timeout.Token);
-const MqttQualityOfServiceLevel qos = MqttQualityOfServiceLevel.AtLeastOnce;
+const QualityOfServiceLevels qos = QualityOfServiceLevels.AtLeastOnce;
 await client.PublishAsync("equipment/eq01/state/temperature", 25.3,
     qos, isRetain: false, cancellationToken: timeout.Token);
 await client.PublishAsync("equipment/eq01/event/inspection-completed", "PASS",

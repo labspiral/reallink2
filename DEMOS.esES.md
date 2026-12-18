@@ -494,7 +494,7 @@ Await client.SubscribeAsync(New String() {"motion/x/state", "motion/x/position",
 Dim id As String = Guid.NewGuid().ToString("N")
 Dim move = New With {.id = id, .command = "Move", .position = 100}
 client.Topics.Forget("motion/x/result")
-Await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce)
+Await client.PublishAsync("motion/x/cmd", move, QualityOfServiceLevels.AtLeastOnce)
 ```
 
 Después de recibir un mensaje, lee los valores locales con `TryRead`. El temporizador solo regula la actualización de la pantalla.
@@ -522,7 +522,7 @@ await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "moti
 string id = Guid.NewGuid().ToString("N");
 var move = new { id, command = "Move", position = 100 };
 client.Topics.Forget("motion/x/result");
-await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+await client.PublishAsync("motion/x/cmd", move, QualityOfServiceLevels.AtLeastOnce);
 ```
 
 Después de recibir un mensaje, lee los valores locales con `TryRead`. El temporizador solo regula la actualización de la pantalla.

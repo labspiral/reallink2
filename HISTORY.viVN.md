@@ -4,6 +4,12 @@
 
 [README](README.viVN.md)
 
+## v1.0.8 (2026.12.18)
+
+- Broker hiển thị tuyến truyền trực tiếp, lưu bố cục theo dự án và cho phép tách sơ đồ và trang theo dõi thành cửa sổ riêng.
+- Launcher khởi động mọi mô-đun đã bật theo quan hệ phụ thuộc và xuất nhật ký, bản kết xuất nhỏ và ký hiệu vào ZIP chẩn đoán.
+- Ứng dụng khách .NET đã tích hợp MQTTnet. Hãy biên dịch lại ứng dụng với các kiểu QoS, tin nhắn và sự kiện của RealLink2.
+
 ## v1.0.7 (2026.12.17)
 
 - Broker ghi bản tin, lưu các sự kiện trước và sau điều kiện kích hoạt và phát lại ngoại tuyến.

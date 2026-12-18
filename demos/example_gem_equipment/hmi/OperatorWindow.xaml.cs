@@ -5,7 +5,6 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
-using MQTTnet.Protocol;
 using Newtonsoft.Json;
 using SpiralLab.RealLink2;
 
@@ -92,7 +91,7 @@ namespace Equipment
                 message = action + " requested";
                 // Publish sends the request. Only a matching control/ack confirms acceptance.
                 // 발행 후 같은 ID의 control/ack를 받아야 제어기가 요청을 수락했는지 알 수 있습니다.
-                if (!await client.PublishAsync(Station.Root + "control/cmd", command, MqttQualityOfServiceLevel.AtLeastOnce))
+                if (!await client.PublishAsync(Station.Root + "control/cmd", command, QualityOfServiceLevels.AtLeastOnce))
                     message = "Delivery uncertain. Check equipment state.";
             }
             catch (Exception ex)

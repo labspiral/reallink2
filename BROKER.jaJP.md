@@ -130,9 +130,9 @@ Retain をオフにすると、後から購読する人のためにこのメッ�
 
 テストクライアント Motion と HMI を接続します。HMI で `test/axis/+` を購読し、Motion から `test/axis/x` に数値 `40` を発行します。
 
-**装置構成図**で `Motion` を検索し、**Motion → test/axis/x → HMI** を確認します。直近の発行元と現在の購読条件の一致は受信を保証しません。波形ボタンで追跡し、**同じ ID** で相関データが一致する MQTT の要求と応答を表示します。
+構成図で `Motion` を選ぶと右に関連トピックが表示されます。**Motion → HMI** は購読条件と一致する経路です。線が太いほど毎秒の発行数が多く、↑ は発行数、↓ は購読一致数です。実際の受信は HMI で確認します。赤い経路では接続とトピック診断を確認します。
 
-<a href="https://github.com/user-attachments/assets/2e6a934c-ac56-4595-94f9-2e18f364d56b"><img src="https://github.com/user-attachments/assets/2e6a934c-ac56-4595-94f9-2e18f364d56b" width="830" alt="装置構成図 · Motion → HMI"></a>
+カードをドラッグするとプロジェクトの `topology.json` に位置を保存します。**自動配置**で保存位置を初期化します。波形ボタンで追跡し、同じ相関 ID の要求と応答を確認します。両タブは ↗ で分離し、× で戻ります。MCP は常に最後です。
 
 <a id="trace"></a>
 

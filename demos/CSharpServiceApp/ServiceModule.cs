@@ -3,8 +3,6 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using MQTTnet;
-using MQTTnet.Protocol;
 using SpiralLab.RealLink2;
 
 namespace CSharpServiceApp
@@ -17,7 +15,7 @@ namespace CSharpServiceApp
     {
         private const string CommandTopic = "motion/x/cmd";
         private const string ResultTopic = "motion/x/result";
-        private const MqttQualityOfServiceLevel Qos = MqttQualityOfServiceLevel.AtLeastOnce;
+        private const QualityOfServiceLevels Qos = QualityOfServiceLevels.AtLeastOnce;
         private readonly object gate = new object();
         private Task movement = Task.CompletedTask;
         private CancellationTokenSource cancelMove;
@@ -33,7 +31,7 @@ namespace CSharpServiceApp
 
         // A command is a normal publish. Don't run old commands delivered on subscription.
         // 명령은 일반 발행입니다. 구독할 때 받은 보존 명령은 실행하지 않습니다.
-        private Task HandleCommand(MqttApplicationMessage message)
+        private Task HandleCommand(RealLinkMessage message)
         {
             if (message.Topic != CommandTopic || message.Retain)
                 return Task.CompletedTask;
@@ -106,7 +104,7 @@ namespace CSharpServiceApp
 
         // A short question has one reply. The SDK copies the reply topic and correlation ID.
         // 짧은 조회는 한 번만 회신합니다. SDK가 응답 토픽과 요청 ID를 그대로 사용합니다.
-        private Task ReplyToQuery(MqttApplicationMessage request)
+        private Task ReplyToQuery(RealLinkMessage request)
         {
             if (request.Topic != "serviceApp/request" || request.Retain)
                 return Task.CompletedTask;

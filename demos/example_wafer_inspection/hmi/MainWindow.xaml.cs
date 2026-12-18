@@ -7,7 +7,6 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
-using MQTTnet.Protocol;
 using SpiralLab.RealLink2;
 
 namespace WaferInspection.Hmi
@@ -148,7 +147,7 @@ namespace WaferInspection.Hmi
             {
                 // A broker acknowledgement does not mean that the inspection has finished.
                 // 브로커가 발행을 확인해도 검사가 끝난 것은 아닙니다.
-                await client.PublishAsync(topic, command, MqttQualityOfServiceLevel.AtLeastOnce, isRetain: false);
+                await client.PublishAsync(topic, command, QualityOfServiceLevels.AtLeastOnce, isRetain: false);
                 client.Logger.LogInformation("Sent {Command} ({Id})", name, command.Id);
             }
             catch (Exception ex)

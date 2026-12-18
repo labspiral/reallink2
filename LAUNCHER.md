@@ -29,7 +29,7 @@ Open **RealLink2 Launcher** from the desktop or the Windows Start menu. For the 
 3. Select the `CApp` row and start it with the button below the list. Check both columns. The program should be running and MQTT should be connected.
 4. In RealLink2 Broker look for `equipment/c/sequence/cycleHz`. Its value shows how many times the loop runs per second. Stop the selected row and watch the updates stop.
 
-> Equipment Start uses the saved profile. The default includes all enabled modules.
+> Equipment Start runs all enabled modules. To start just a few, select them in the list and click Start.
 
 <a href="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132"><img src="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132" width="96" alt="RealLink2 Launcher icon"></a>
 
@@ -147,17 +147,15 @@ The detail panel shows both timestamps.
 
 Confirm equipment start and stop in the dialog. During startup the progress bar and elapsed time stay visible. You can still select rows and read logs.
 
-<a id="startup-profile"></a>
+<a id="dependencies"></a>
 
-### Startup profile · Export diagnostic report
+### Dependencies · Diagnostic ZIP
 
-Stop the modules. Open **Startup profile**, add `Inspection` and check `Vision` on the left. For Vision, check `Motion` in the middle. Verify **Motion → Vision** on the right and save. The project stores the profile and shared dependencies in `startup.json`.
+Stop the modules and open **Dependencies**. Select `Vision` on the left and check `Motion` in the middle. Verify **Motion → Vision** and save. The project keeps prerequisites in `startup.json`. Other modules follow list order. Missing or disabled prerequisites and cycles block startup. Equipment Stop also stops modules started separately by this Launcher.
 
-<a href="https://github.com/user-attachments/assets/c7144b16-a0b2-40d1-bc44-66e67f843caa"><img src="https://github.com/user-attachments/assets/c7144b16-a0b2-40d1-bc44-66e67f843caa" width="695" alt="Startup profile and prerequisites · Motion → Vision"></a>
+Choose **Diagnostic ZIP** and save the file. Read module states and exit codes in `report.json`. Find the corresponding log messages, exceptions and call stacks in `events.jsonl`. The `logs/<ID>/` folder holds retained logs and minidumps. Extract the matching `*.symbols.zip` beside a dump for the symbols captured at the time of the crash.
 
-Equipment Start adds required modules automatically. A disabled or missing prerequisite or a cycle blocks startup. Equipment Stop also stops modules started separately by this launcher. A running module can still be waiting for MQTT.
-
-The export icon beside the profile saves a JSON diagnostic report with module status, resource use, loop health and the last 100 warning or error events. It excludes log text, paths and arguments.
+`symbols/` contains PDBs matched to the installed builds at export. Check `manifest.json` for hashes and missing files. A disabled dump collector or a build without symbols can leave gaps. Review logs and memory for sensitive information before sharing.
 
 <a id="health"></a>
 

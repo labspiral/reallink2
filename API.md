@@ -29,18 +29,25 @@ The app keeps one `IMqtt` client until the window closes. Connect and subscribe 
 
 ```csharp
 using System;
-using MQTTnet.Protocol;
 using Newtonsoft.Json.Linq;
 using SpiralLab.RealLink2;
 ```
+
+The `SpiralLab.RealLink2` package includes MQTTnet. You can ship the client without a separate `MQTTnet.dll`.
+
+Choose a delivery level with `QualityOfServiceLevels`. `AtMostOnce` (0) skips acknowledgements, `AtLeastOnce` (1) can deliver duplicates, and `ExactlyOnce` (2) delivers once per MQTT hop.
 
 **Connect → Subscribe**
 
 Subscribe to the three feedback topics before publishing. Each move gets a new `id`. Leave Retain off so a new subscriber will not replay an old command.
 
+To log connections and disconnections, register both handlers before `ConnectAsync`. Read the topic and payload from `RealLinkMessageReceivedEventArgs.ApplicationMessage`.
+
 ```csharp
 var config = new RealLinkMqttConfig { ClientId = "motion-hmi", IsAutoReconnect = true };
 IMqtt client = RealLinkFactory.Create(config);
+client.OnConnectedAsync += (RealLinkConnectedEventArgs e) => client.LogAsync(e.ClientId);
+client.OnDisconnectedAsync += (RealLinkDisconnectedEventArgs e) => client.LogAsync(e.Reason);
 await client.ConnectAsync();
 await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
 ```
@@ -52,7 +59,7 @@ string id = Guid.NewGuid().ToString("N");
 var move = new { id, command = "Move", position = 100 };
 // Discard only this client’s cached result from the previous move.
 client.Topics.Forget("motion/x/result");
-await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+await client.PublishAsync("motion/x/cmd", move, QualityOfServiceLevels.AtLeastOnce);
 ```
 
 QoS 1 confirms that the broker received the command. A previous result may still be in the cache. Check the new ID before acting on it.
@@ -319,6 +326,8 @@ Use `RequestAsync` for a single reply. In `CSharpWebApp`, send `{"operation":"Ge
 
 Here `service` and `client` are two connected clients. Register just one responder.
 
+`RequestAsync` returns a `RealLinkMessage`. Pass the original `e.ApplicationMessage` to `ReplyAsync` so the reply keeps the request ID.
+
 ```csharp
 const string topic = "serviceApp/request";
 service.RequestReceivedAsync += e =>
@@ -327,7 +336,7 @@ await service.SubscribeAsync(topic);
 ```
 
 ```csharp
-var reply = await client.RequestAsync("serviceApp/request",
+RealLinkMessage reply = await client.RequestAsync("serviceApp/request",
     new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
 Console.WriteLine(PayloadHelper.FromString(reply));
 ```
@@ -610,7 +619,7 @@ Count bytes after UTF-8 encoding or JSON serialization.
 | Sampled (.NET, C, C++) | One finite JSON number encoded in 1–64 ASCII bytes. |
 | RealLink2 Broker | 1 KiB preview, 4 KiB for watched topics, up to 256 KiB in details. The test payload editor accepts 65,536 characters. |
 
-Read large text directly in the receive handler. For binary data use `e.ApplicationMessage.Payload` (`PayloadSegment` on .NET Framework) and copy the bytes if you need them after the callback.
+Read large text directly in the receive handler. For binary data use `e.ApplicationMessage.Payload` and copy the bytes if you need them after the callback.
 
 ```csharp
 client.OnMessageReceivedAsync += e =>

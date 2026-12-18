@@ -121,9 +121,9 @@ Chọn dòng và áp dụng `100` ms. Sau hơn 300 ms không có dữ liệu m�
 
 Kết nối hai máy khách thử nghiệm Motion và HMI. Cho HMI đăng ký `test/axis/+` rồi dùng Motion phát số `40` đến `test/axis/x`.
 
-Tìm `Motion` trong **Sơ đồ thiết bị** và kiểm tra **Motion → test/axis/x → HMI**. Bên gửi gần nhất và các đăng ký phù hợp chưa xác nhận đã nhận. Nhấn biểu tượng sóng để xem bản tin. **Cùng ID** ghép yêu cầu và phản hồi MQTT theo dữ liệu tương quan.
+Chọn `Motion` trên sơ đồ để xem chủ đề liên quan bên phải. **Motion → HMI** cho biết đăng ký phù hợp. Đường càng dày thì số lần phát mỗi giây càng cao. ↑ đếm số lần phát và ↓ đếm số lần khớp đăng ký. Kiểm tra việc nhận trên HMI. Với đường màu đỏ, kiểm tra kết nối và chẩn đoán chủ đề.
 
-<a href="https://github.com/user-attachments/assets/cc0973c0-1a7d-4f2d-992f-7e858e54025c"><img src="https://github.com/user-attachments/assets/cc0973c0-1a7d-4f2d-992f-7e858e54025c" width="830" alt="Sơ đồ thiết bị · Motion → HMI"></a>
+Kéo thẻ để lưu vị trí vào `topology.json` trong dự án broker. **Tự sắp xếp** đặt lại vị trí. Nhấn biểu tượng sóng để theo dõi chủ đề và ghép yêu cầu với phản hồi theo ID tương quan. Dùng ↗ để tách từng thẻ và × để gắn lại. MCP luôn ở cuối.
 
 <a id="trace"></a>
 

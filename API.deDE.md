@@ -29,18 +29,25 @@ Verwenden Sie bis zum Schließen des Fensters denselben `IMqtt`-Client. Verbinde
 
 ```csharp
 using System;
-using MQTTnet.Protocol;
 using Newtonsoft.Json.Linq;
 using SpiralLab.RealLink2;
 ```
+
+Das Paket `SpiralLab.RealLink2` enthält MQTTnet. Die Clientanwendung benötigt keine separate `MQTTnet.dll`.
+
+Wählen Sie mit `QualityOfServiceLevels` die Zustellstufe. `AtMostOnce` (0) verzichtet auf Bestätigungen, `AtLeastOnce` (1) erlaubt doppelte Zustellungen und `ExactlyOnce` (2) stellt die Nachricht auf jeder MQTT-Verbindung genau einmal zu.
 
 **Connect → Subscribe**
 
 Abonnieren Sie zuerst die drei Themen für Zustand, Position und Ergebnis. Jede Bewegung erhält eine neue `id`. Deaktivieren Sie Retain für Befehle, damit neue Abonnenten keine alten Befehle erhalten.
 
+Registrieren Sie beide Ereignisse vor `ConnectAsync`, um den Auf- und Abbau der Verbindung zu protokollieren. Lesen Sie Thema und Nutzdaten aus `RealLinkMessageReceivedEventArgs.ApplicationMessage`.
+
 ```csharp
 var config = new RealLinkMqttConfig { ClientId = "motion-hmi", IsAutoReconnect = true };
 IMqtt client = RealLinkFactory.Create(config);
+client.OnConnectedAsync += (RealLinkConnectedEventArgs e) => client.LogAsync(e.ClientId);
+client.OnDisconnectedAsync += (RealLinkDisconnectedEventArgs e) => client.LogAsync(e.Reason);
 await client.ConnectAsync();
 await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
 ```
@@ -52,7 +59,7 @@ string id = Guid.NewGuid().ToString("N");
 var move = new { id, command = "Move", position = 100 };
 // Nur das vorige Ergebnis aus dem lokalen Cache entfernen.
 client.Topics.Forget("motion/x/result");
-await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+await client.PublishAsync("motion/x/cmd", move, QualityOfServiceLevels.AtLeastOnce);
 ```
 
 Bei QoS 1 bestätigt der Broker den Empfang des Befehls. Im Cache kann noch ein älteres Ergebnis stehen. Vergleichen Sie daher die ID mit der des neuen Befehls.
@@ -319,6 +326,8 @@ Verwenden Sie `RequestAsync`, wenn Sie eine einzelne Antwort erwarten. Senden Si
 
 Im Beispiel sind `service` und `client` zwei verbundene Clients. Starten Sie nur eine Anwendung, die auf die Anfrage antwortet.
 
+`RequestAsync` liefert eine `RealLinkMessage`. Übergeben Sie `e.ApplicationMessage` unverändert an `ReplyAsync`, damit die Antwort die Anfrage-ID behält.
+
 ```csharp
 const string topic = "serviceApp/request";
 service.RequestReceivedAsync += e =>
@@ -327,7 +336,7 @@ await service.SubscribeAsync(topic);
 ```
 
 ```csharp
-var reply = await client.RequestAsync("serviceApp/request",
+RealLinkMessage reply = await client.RequestAsync("serviceApp/request",
     new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
 Console.WriteLine(PayloadHelper.FromString(reply));
 ```
@@ -600,7 +609,7 @@ Der normale .NET-Cache hält 2.048 Themen mit je 16 KiB.
 
 Größere Nachrichten lassen den alten Wert bestehen.
 
-Große Daten im Callback lesen, Binärdaten bei Bedarf aus `Payload` (Framework: `PayloadSegment`) kopieren.
+Große Daten im Callback lesen, Binärdaten bei Bedarf aus `Payload` kopieren.
 
 Sampled-Topics akzeptieren eine endliche JSON-Zahl in 1–64 ASCII-Bytes.
 

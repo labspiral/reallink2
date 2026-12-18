@@ -4,6 +4,12 @@
 
 [README](README.esES.md)
 
+## v1.0.8 (2026.12.18)
+
+- El broker muestra las rutas en tiempo real, guarda el diseño por proyecto y permite separar la topología y el seguimiento en ventanas.
+- El lanzador inicia todos los módulos habilitados según sus dependencias y exporta registros, minivolcados y símbolos en un ZIP de diagnóstico.
+- El cliente .NET incluye MQTTnet. Vuelva a compilar la aplicación con los tipos de RealLink2 para QoS, mensajes y eventos.
+
 ## v1.0.7 (2026.12.17)
 
 - Broker graba mensajes, captura eventos antes y después de un disparo y los reproduce sin conexión.

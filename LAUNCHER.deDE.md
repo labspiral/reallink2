@@ -29,7 +29,7 @@ Nutzen Sie für die anonymen, unverschlüsselten TCP-Verbindungen ein isoliertes
 3. Markieren Sie `CApp` und starten Sie es mit der Schaltfläche unter der Liste. Prüfen Sie beide Spalten. Das Programm muss laufen und MQTT muss verbunden sein.
 4. Suchen Sie in RealLink2 Broker nach `equipment/c/sequence/cycleHz`. Der Wert ist die Zahl der Schleifendurchläufe pro Sekunde. Stoppen Sie die gewählte Zeile. Die Aktualisierung endet.
 
-> Der Anlagenstart nutzt das gespeicherte Profil. Standardmäßig sind alle aktivierten Module enthalten.
+> Beim Anlagenstart starten alle aktivierten Module. Für eine Teilmenge wählen Sie die Module aus und klicken auf Start.
 
 <a href="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132"><img src="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132" width="96" alt="Symbol von RealLink2 Launcher"></a>
 
@@ -155,17 +155,15 @@ Details zeigen Start- und Endzeit.
 
 Bestätigen Sie den Start und Stopp der Anlage. Während des Starts sehen Sie Fortschritt und Dauer und können Zeilen auswählen und Protokolle lesen.
 
-<a id="startup-profile"></a>
+<a id="dependencies"></a>
 
-### Startprofil · Diagnosebericht exportieren
+### Abhängigkeiten · Diagnose-ZIP
 
-Stoppen Sie die Module. Legen Sie im **Startprofil** den Eintrag `Inspection` an. Wählen Sie links `Vision` und in der Mitte `Motion` als Voraussetzung. Prüfen Sie rechts **Motion → Vision** und speichern Sie. Die Datei `startup.json` des Projekts enthält Profile und gemeinsame Abhängigkeiten.
+Stoppen Sie die Module und öffnen Sie **Abhängigkeiten**. Wählen Sie links `Vision` und markieren Sie in der Mitte `Motion`. Prüfen Sie **Motion → Vision** und speichern Sie. Die Abhängigkeiten stehen in `startup.json`. Sonst gilt die Listenreihenfolge. Fehlende oder deaktivierte Voraussetzungen und Zyklen blockieren den Start. Der Anlagenstopp umfasst auch einzeln im Launcher gestartete Module.
 
-<a href="https://github.com/user-attachments/assets/7863f320-2ec0-4060-8d20-ddd3179c48c9"><img src="https://github.com/user-attachments/assets/7863f320-2ec0-4060-8d20-ddd3179c48c9" width="695" alt="Startprofil und Voraussetzungen · Motion → Vision"></a>
+Wählen Sie **Diagnose-ZIP** und speichern Sie die Datei. Prüfen Sie Zustand und Exitcode in `report.json` sowie Meldungen, Ausnahmen und Aufrufstapel zur gleichen Zeit in `events.jsonl`. Unter `logs/<ID>/` liegen aufbewahrte Protokolle und Minidumps. Entpacken Sie die zum Dump gehörende Datei `*.symbols.zip` für die Symbole vom Absturzzeitpunkt.
 
-Beim Anlagenstart kommen Voraussetzungen automatisch hinzu. Fehlende oder deaktivierte Module und Zyklen blockieren den Start. Der Anlagenstopp beendet auch separat im Launcher gestartete Module. Ein laufendes Modul kann noch auf MQTT warten.
-
-Das Exportsymbol neben dem Profil speichert einen JSON-Diagnosebericht mit Modulstatus, Auslastung, Regelkreis und bis zu 100 letzten Warnungen oder Fehlern. Logtexte, Pfade und Argumente bleiben außen vor.
+`symbols/` enthält PDBs passend zum Build beim Export. `manifest.json` enthält Hashwerte und Gründe für fehlende Dateien. Bei deaktivierten Dumps oder Builds ohne Symbole fehlen diese Daten. Prüfen Sie Protokolle und Speicher vor der Weitergabe auf vertrauliche Inhalte.
 
 <a id="health"></a>
 

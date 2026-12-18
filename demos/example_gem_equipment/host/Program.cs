@@ -6,7 +6,6 @@ using static Secs4Net.Item;
 using System;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using MQTTnet.Protocol;
 namespace Equipment
 {
     internal static class Program
@@ -156,7 +155,7 @@ namespace Equipment
                 // 모의 호스트가 S2F42 승인 후 한 번만 전달합니다. 시작 명령은 보존하거나 재시도하지 않습니다.
                 var command = new RemoteStart { Id = request.Id, Name = "START", HCACK = 0 };
                 bool sent = await PublishAsync(Station.Root + "gem/remote/start", command,
-                    MqttQualityOfServiceLevel.AtLeastOnce, isRetain: false, cancellationToken: token);
+                    QualityOfServiceLevels.AtLeastOnce, isRetain: false, cancellationToken: token);
                 if (sent) reply.Text = "S2F42  ·  HCACK 0";
                 else reply.Error = "START delivery uncertain";
             }

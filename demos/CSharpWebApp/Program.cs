@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text.Json;
-using MQTTnet.Protocol;
 using SpiralLab.RealLink2;
 
 namespace CSharpWebApp
@@ -99,7 +98,7 @@ namespace CSharpWebApp
 
             // Keep the JSON content type so Broker can format the live and restored value.
             // 브로커에서 실시간 값과 복원한 값이 모두 JSON으로 보이도록 형식을 유지합니다.
-            await mqtt.PublishAsync(input.Topic, input.Payload, MqttQualityOfServiceLevel.AtLeastOnce, input.Retain, token);
+            await mqtt.PublishAsync(input.Topic, input.Payload, QualityOfServiceLevels.AtLeastOnce, input.Retain, token);
             mqtt.Logger.LogInformation("Published JSON to {Topic}", input.Topic);
             return Results.NoContent();
         }

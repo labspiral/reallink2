@@ -29,7 +29,7 @@ Abre **RealLink2 Launcher** desde el escritorio o el menú Inicio de Windows. Si
 3. Seleccione la fila `CApp` e iníciela con el botón inferior. Compruebe ambas columnas. El programa debe estar en marcha y MQTT conectado.
 4. Busque `equipment/c/sequence/cycleHz` en RealLink2 Broker. Indica las vueltas del bucle por segundo. Al detener el módulo seleccionado, el valor deja de actualizarse.
 
-> El equipo usa el perfil guardado. Por defecto incluye todos los módulos habilitados.
+> Al iniciar el equipo se ejecutan todos los módulos habilitados. Para iniciar solo algunos, selecciónelos en la lista y pulse Iniciar.
 
 <a href="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132"><img src="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132" width="96" alt="Icono del lanzador de RealLink2"></a>
 
@@ -151,17 +151,15 @@ El detalle muestra la hora de inicio y fin.
 
 Confirme el inicio y la parada del equipo. Durante el inicio puede ver el progreso y el tiempo transcurrido, seleccionar filas y consultar registros.
 
-<a id="startup-profile"></a>
+<a id="dependencies"></a>
 
-### Perfil de inicio · Exportar diagnóstico
+### Dependencias · ZIP de diagnóstico
 
-Detenga los módulos. Abra **Perfil de inicio**, añada `Inspection` y marque `Vision` a la izquierda. Marque `Motion` como requisito en el centro. Compruebe **Motion → Vision** a la derecha y guarde. El archivo `startup.json` del proyecto guarda los perfiles y las dependencias comunes.
+Detenga los módulos y abra **Dependencias**. Seleccione `Vision` a la izquierda y marque `Motion` en el centro. Verifique **Motion → Vision** y guarde. El proyecto conserva los requisitos en `startup.json`. Los demás módulos siguen el orden de la lista. Si falta un requisito, está deshabilitado o hay un ciclo, se bloquea el inicio. La parada del equipo incluye los módulos iniciados por separado desde el lanzador.
 
-<a href="https://github.com/user-attachments/assets/46d6b1f8-4cd9-4ea5-b0ad-426fb806871c"><img src="https://github.com/user-attachments/assets/46d6b1f8-4cd9-4ea5-b0ad-426fb806871c" width="695" alt="Perfil de arranque y requisitos · Motion → Vision"></a>
+Guarde el **ZIP de diagnóstico**. Consulte los estados y códigos de salida en `report.json` y los mensajes, excepciones y pilas de llamadas del mismo momento en `events.jsonl`. En `logs/<ID>/` encontrará los registros conservados y los minivolcados. Extraiga el archivo `*.symbols.zip` que acompaña al volcado para obtener los símbolos del momento del fallo.
 
-El equipo incluye los requisitos automáticamente. Un requisito ausente o desactivado o una dependencia circular impide el inicio. La parada también detiene los módulos iniciados por separado en este Launcher. Un módulo en marcha puede estar esperando a MQTT.
-
-El icono de exportación junto al perfil guarda un informe JSON del estado, recursos, ciclo de control y los últimos 100 avisos o errores. Excluye el texto de los registros, las rutas y los argumentos.
+`symbols/` contiene los PDB que coinciden con las compilaciones instaladas al exportar. `manifest.json` indica los hashes y las causas de las ausencias. Si los volcados están desactivados o no hay símbolos, faltarán esos datos. Revise los registros y la memoria antes de compartirlos.
 
 <a id="health"></a>
 

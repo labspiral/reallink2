@@ -29,18 +29,25 @@ Dùng cùng một đối tượng `IMqtt` cho đến khi đóng cửa sổ. Kế
 
 ```csharp
 using System;
-using MQTTnet.Protocol;
 using Newtonsoft.Json.Linq;
 using SpiralLab.RealLink2;
 ```
+
+Gói `SpiralLab.RealLink2` đã tích hợp MQTTnet. Khi triển khai ứng dụng khách, bạn không cần sao chép riêng `MQTTnet.dll`.
+
+Dùng `QualityOfServiceLevels` để chọn mức chuyển tin. `AtMostOnce` (0) bỏ qua xác nhận, `AtLeastOnce` (1) có thể chuyển tin trùng lặp và `ExactlyOnce` (2) chuyển tin đúng một lần trên mỗi chặng MQTT.
 
 **Connect → Subscribe**
 
 Đăng ký trước ba chủ đề nhận trạng thái, vị trí và kết quả. Mỗi lệnh di chuyển có một `id` mới. Tắt Retain khi gửi lệnh để ứng dụng mới đăng ký không nhận lại lệnh cũ.
 
+Để ghi nhật ký kết nối và ngắt kết nối, hãy đăng ký cả hai hàm xử lý trước `ConnectAsync`. Đọc chủ đề và nội dung từ `RealLinkMessageReceivedEventArgs.ApplicationMessage`.
+
 ```csharp
 var config = new RealLinkMqttConfig { ClientId = "motion-hmi", IsAutoReconnect = true };
 IMqtt client = RealLinkFactory.Create(config);
+client.OnConnectedAsync += (RealLinkConnectedEventArgs e) => client.LogAsync(e.ClientId);
+client.OnDisconnectedAsync += (RealLinkDisconnectedEventArgs e) => client.LogAsync(e.Reason);
 await client.ConnectAsync();
 await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
 ```
@@ -52,7 +59,7 @@ string id = Guid.NewGuid().ToString("N");
 var move = new { id, command = "Move", position = 100 };
 // Chỉ xóa kết quả trước trong bộ nhớ đệm của máy khách này.
 client.Topics.Forget("motion/x/result");
-await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+await client.PublishAsync("motion/x/cmd", move, QualityOfServiceLevels.AtLeastOnce);
 ```
 
 Với QoS 1, broker xác nhận đã nhận lệnh. Bộ nhớ đệm có thể vẫn chứa kết quả cũ. Hãy so sánh ID với lệnh mới.
@@ -319,6 +326,8 @@ Dùng `RequestAsync` khi chỉ cần một phản hồi. Trong `CSharpWebApp`, g
 
 Ở đây `service` và `client` là hai máy khách đã kết nối. Chỉ chạy một ứng dụng trả lời truy vấn.
 
+`RequestAsync` trả về `RealLinkMessage`. Hãy chuyển nguyên `e.ApplicationMessage` cho `ReplyAsync` để giữ ID của yêu cầu.
+
 ```csharp
 const string topic = "serviceApp/request";
 service.RequestReceivedAsync += e =>
@@ -327,7 +336,7 @@ await service.SubscribeAsync(topic);
 ```
 
 ```csharp
-var reply = await client.RequestAsync("serviceApp/request",
+RealLinkMessage reply = await client.RequestAsync("serviceApp/request",
     new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
 Console.WriteLine(PayloadHelper.FromString(reply));
 ```
@@ -600,7 +609,7 @@ Bộ đệm .NET thường chứa tối đa 2.048 chủ đề, mỗi chủ đề
 
 Khi vượt giới hạn, giá trị cũ vẫn còn.
 
-Đọc bản tin lớn trong hàm nhận, sao chép `Payload` (`PayloadSegment` trên .NET Framework) nếu cần giữ dữ liệu nhị phân.
+Đọc bản tin lớn trong hàm nhận, sao chép `Payload` nếu cần giữ dữ liệu nhị phân.
 
 Topic Sampled nhận một số JSON hữu hạn dài 1–64 byte ASCII.
 

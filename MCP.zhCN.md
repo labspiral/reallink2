@@ -49,7 +49,9 @@
 
 `launcher_modules` 按依赖顺序列出模块。检查 `Health`、`scheduled` 和 `requires`。只显示允许查看的前置模块。`launcher_plan` 不会添加其他 ID。
 
-[启动配置与前置模块](LAUNCHER.zhCN.md#startup-profile) · [控制循环状态](LAUNCHER.zhCN.md#health) · [突出显示多个模块的日志](LAUNCHER.zhCN.md#log-filter)
+诊断 ZIP 和符号只能在启动器中导出。MCP 无法下载这些文件。
+
+[依赖关系和诊断 ZIP](LAUNCHER.zhCN.md#dependencies) · [控制循环状态](LAUNCHER.zhCN.md#health) · [突出显示多个模块的日志](LAUNCHER.zhCN.md#log-filter)
 
 ## 排查连接问题
 

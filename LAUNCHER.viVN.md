@@ -29,7 +29,7 @@ Mở **RealLink2 Launcher** từ màn hình nền hoặc menu Start của Window
 3. Chọn dòng `CApp` rồi nhấn nút khởi động bên dưới danh sách. Kiểm tra hai cột. Chương trình phải đang chạy và MQTT phải được kết nối.
 4. Tìm `equipment/c/sequence/cycleHz` trong RealLink2 Broker. Đây là số vòng lặp mỗi giây. Dừng mô-đun đã chọn và xem giá trị ngừng cập nhật.
 
-> Thiết bị dùng hồ sơ đã lưu. Mặc định bao gồm mọi mô-đun đã bật.
+> Khi khởi động thiết bị, mọi mô-đun đã bật sẽ chạy. Để chạy một số mô-đun, hãy chọn chúng rồi nhấn Bắt đầu.
 
 <a href="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132"><img src="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132" width="96" alt="Biểu tượng trình khởi chạy RealLink2"></a>
 
@@ -147,17 +147,15 @@ Xem giờ bắt đầu và kết thúc ở phần chi tiết.
 
 Xác nhận khi khởi động và dừng thiết bị. Trong lúc chờ, bạn có thể xem tiến độ và thời gian đã trôi qua, chọn dòng khác và đọc nhật ký.
 
-<a id="startup-profile"></a>
+<a id="dependencies"></a>
 
-### Hồ sơ khởi động · Xuất báo cáo chẩn đoán
+### Phụ thuộc · ZIP chẩn đoán
 
-Dừng mô-đun. Mở **Hồ sơ khởi động** và thêm `Inspection`. Chọn `Vision` bên trái và chọn `Motion` ở giữa để chạy trước. Kiểm tra **Motion → Vision** bên phải rồi lưu. Tệp `startup.json` của dự án lưu hồ sơ và các quan hệ phụ thuộc dùng chung.
+Dừng các mô-đun rồi mở **Phụ thuộc**. Chọn `Vision` bên trái và đánh dấu `Motion` ở giữa. Kiểm tra **Motion → Vision** rồi lưu. Tệp `startup.json` lưu các điều kiện tiên quyết. Các mô-đun khác theo thứ tự danh sách. Thiếu hoặc tắt mô-đun bắt buộc hay có vòng phụ thuộc sẽ chặn khởi động. Dừng thiết bị cũng dừng các mô-đun chạy riêng từ Launcher.
 
-<a href="https://github.com/user-attachments/assets/bdd65710-fea0-49eb-921a-54735f33a111"><img src="https://github.com/user-attachments/assets/bdd65710-fea0-49eb-921a-54735f33a111" width="695" alt="Hồ sơ khởi động và mô-đun tiên quyết · Motion → Vision"></a>
+Chọn **Xuất ZIP chẩn đoán** và lưu tệp. Xem trạng thái và mã thoát trong `report.json`, rồi tìm nội dung nhật ký, ngoại lệ và ngăn xếp lệnh gọi cùng thời điểm trong `events.jsonl`. Thư mục `logs/<ID>/` chứa nhật ký và bản kết xuất nhỏ. Giải nén `*.symbols.zip` bên cạnh bản kết xuất để lấy ký hiệu tại thời điểm lỗi.
 
-Thiết bị tự thêm mô-đun cần chạy trước. Mô-đun thiếu, bị tắt hoặc phụ thuộc vòng sẽ chặn khởi động. Dừng thiết bị cũng dừng các mô-đun do Launcher này chạy riêng. Mô-đun đang chạy có thể vẫn chờ kết nối MQTT.
-
-Biểu tượng xuất bên cạnh hồ sơ lưu báo cáo JSON gồm trạng thái, tài nguyên, vòng điều khiển và tối đa 100 cảnh báo hoặc lỗi gần đây. Không lưu nội dung nhật ký, đường dẫn hay đối số.
+`symbols/` chứa các PDB khớp với bản dựng khi xuất. `manifest.json` ghi mã băm và lý do thiếu tệp. Có thể thiếu dữ liệu nếu tắt kết xuất hoặc bản dựng không có ký hiệu. Kiểm tra dữ liệu nhạy cảm trong nhật ký và bộ nhớ trước khi chia sẻ.
 
 <a id="health"></a>
 

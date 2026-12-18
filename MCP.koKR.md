@@ -49,7 +49,9 @@ MCP(Model Context Protocol)를 사용하면 같은 PC의 AI 도구에서 브로�
 
 `launcher_modules`는 의존 순서대로 모듈을 보여 줍니다. `Health`, `scheduled`, `requires`에서 제어 루프 상태, 시작 대상 여부, 허용된 선행 모듈을 확인하세요. `launcher_plan`은 다른 ID를 자동으로 추가하지 않습니다.
 
-[시작 프로필과 선행 모듈](LAUNCHER.koKR.md#startup-profile) · [제어 루프 상태](LAUNCHER.koKR.md#health) · [여러 모듈의 로그 강조](LAUNCHER.koKR.md#log-filter)
+진단 ZIP과 심벌은 런처에서만 내보냅니다. MCP로 내려받을 수 없습니다.
+
+[선행 조건과 진단 ZIP](LAUNCHER.koKR.md#dependencies) · [제어 루프 상태](LAUNCHER.koKR.md#health) · [여러 모듈의 로그 강조](LAUNCHER.koKR.md#log-filter)
 
 ## 접속 문제 해결
 

@@ -4,6 +4,12 @@
 
 [README](README.md)
 
+## v1.0.8 (2026.12.18)
+
+- Broker shows live module routes, saves layouts per project and opens topology and trace in separate windows.
+- Launcher starts all enabled modules in dependency order and exports logs, minidumps and symbols in a diagnostic ZIP.
+- The .NET client includes MQTTnet. Rebuild apps with the RealLink2 QoS, message and event types.
+
 ## v1.0.7 (2026.12.17)
 
 - Broker records messages, captures trigger events and replays recordings offline.

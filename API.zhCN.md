@@ -29,18 +29,25 @@ HMI                        MQTT Broker                  CSharpServiceApp
 
 ```csharp
 using System;
-using MQTTnet.Protocol;
 using Newtonsoft.Json.Linq;
 using SpiralLab.RealLink2;
 ```
+
+`SpiralLab.RealLink2` 包已包含 MQTTnet。部署客户端时无需单独复制 `MQTTnet.dll`。
+
+用 `QualityOfServiceLevels` 选择传递级别。`AtMostOnce`（0）无需确认，`AtLeastOnce`（1）可能重复传递，`ExactlyOnce`（2）在每段 MQTT 连接上只传递一次。
 
 **Connect → Subscribe**
 
 先订阅状态、位置和结果这三个主题。每次移动都生成新的 `id`。发送命令时关闭 Retain，以免新订阅者再次收到旧命令。
 
+若要记录连接和断开，在调用 `ConnectAsync` 前注册这两个事件。收到消息时，从 `RealLinkMessageReceivedEventArgs.ApplicationMessage` 读取主题和内容。
+
 ```csharp
 var config = new RealLinkMqttConfig { ClientId = "motion-hmi", IsAutoReconnect = true };
 IMqtt client = RealLinkFactory.Create(config);
+client.OnConnectedAsync += (RealLinkConnectedEventArgs e) => client.LogAsync(e.ClientId);
+client.OnDisconnectedAsync += (RealLinkDisconnectedEventArgs e) => client.LogAsync(e.Reason);
 await client.ConnectAsync();
 await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
 ```
@@ -52,7 +59,7 @@ string id = Guid.NewGuid().ToString("N");
 var move = new { id, command = "Move", position = 100 };
 // 仅清除本机缓存中的上一次结果。
 client.Topics.Forget("motion/x/result");
-await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+await client.PublishAsync("motion/x/cmd", move, QualityOfServiceLevels.AtLeastOnce);
 ```
 
 QoS 1 发布成功表示代理已收到命令。缓存中可能仍有旧结果，请先核对新命令的 ID。
@@ -319,6 +326,8 @@ int main(void)
 
 下面的 `service` 和 `client` 是两个已连接的客户端。只运行一个应答程序。
 
+`RequestAsync` 返回 `RealLinkMessage`。回复时将原始 `e.ApplicationMessage` 传给 `ReplyAsync`，以保留请求 ID。
+
 ```csharp
 const string topic = "serviceApp/request";
 service.RequestReceivedAsync += e =>
@@ -327,7 +336,7 @@ await service.SubscribeAsync(topic);
 ```
 
 ```csharp
-var reply = await client.RequestAsync("serviceApp/request",
+RealLinkMessage reply = await client.RequestAsync("serviceApp/request",
     new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
 Console.WriteLine(PayloadHelper.FromString(reply));
 ```
@@ -602,7 +611,7 @@ MQTT 剩余长度上限为 268,435,455 字节，需减去主题等可变报头�
 
 超限后旧值保持不变。
 
-大消息请在回调中读取，若要保留二进制数据请复制 `Payload`（.NET Framework 为 `PayloadSegment`）。
+大消息请在回调中读取，若要保留二进制数据请复制 `Payload`。
 
 Sampled 主题仅接受 1–64 个 ASCII 字节的有限 JSON 数值。
 

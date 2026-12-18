@@ -1,7 +1,6 @@
 Imports System.Globalization
 Imports System.Windows.Forms
 Imports Microsoft.Extensions.Logging
-Imports MQTTnet.Protocol
 Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Linq
 Imports SpiralLab.RealLink2
@@ -110,7 +109,7 @@ Public Class Form1
         busy = True
         UpdateButtons()
         Try
-            Await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce)
+            Await client.PublishAsync("motion/x/cmd", move, QualityOfServiceLevels.AtLeastOnce)
             If IsDisposed OrElse Disposing Then Return
             client.Logger.LogInformation("Published Move {Id} to {Position}", id, position)
             lblHint.Text = "Published. Compare the result ID with the command ID."

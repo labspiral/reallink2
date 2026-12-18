@@ -121,9 +121,9 @@ Seleccione una fila y aplique `100` ms. Un intervalo superior a 300 ms indica re
 
 Conecte dos clientes de prueba llamados Motion y HMI. Suscriba HMI a `test/axis/+` y publique el número `40` desde Motion en `test/axis/x`.
 
-Busque `Motion` en **Topología del equipo** y revise **Motion → test/axis/x → HMI**. El último emisor y las suscripciones coincidentes no confirman la recepción. El icono de onda abre la traza. **Mismo ID** agrupa las solicitudes y respuestas MQTT con los mismos datos de correlación.
+Seleccione `Motion` en la topología para ver sus temas a la derecha. **Motion → HMI** indica una suscripción coincidente. Las líneas más gruesas indican más publicaciones por segundo. ↑ cuenta publicaciones y ↓ coincidencias. Confirme la recepción en HMI. Para rutas rojas, revise la conexión y el diagnóstico de temas.
 
-<a href="https://github.com/user-attachments/assets/5a6a2b23-8428-41b3-a918-306785eedf53"><img src="https://github.com/user-attachments/assets/5a6a2b23-8428-41b3-a918-306785eedf53" width="830" alt="Topología del equipo · Motion → HMI"></a>
+Arrastre las tarjetas para guardar sus posiciones en `topology.json` en el proyecto del broker. **Organizar** las restablece. Pulse la onda para seguir un tema y agrupe solicitudes y respuestas por ID de correlación. Separe cada pestaña con ↗ y acóplela con ×. MCP queda al final.
 
 <a id="trace"></a>
 

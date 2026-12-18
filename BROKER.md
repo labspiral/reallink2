@@ -135,9 +135,9 @@ Select a row, enter `100` ms and apply. A gap over 300 ms flags a late update. A
 
 Connect two test clients named Motion and HMI. Subscribe HMI to `test/axis/+` and publish the number `40` from Motion to `test/axis/x`.
 
-Open **Equipment topology** and search for `Motion`. Follow **Motion → test/axis/x → HMI**. The last publisher and current matching subscriptions cannot confirm receipt. Click the waveform to inspect one topic. **Match ID** pairs MQTT requests and replies that carry the same correlation data.
+Select `Motion` in **Equipment topology** to see related topics on the right. The **Motion → HMI** arrow shows a matching subscription. Thicker lines indicate more publications per second. ↑ counts publications and ↓ counts matches. Confirm actual receipt on HMI. For red paths, check connections and topic diagnostics.
 
-<a href="https://github.com/user-attachments/assets/a09d741f-8ab9-47c0-9627-1c2ebbef2cfa"><img src="https://github.com/user-attachments/assets/a09d741f-8ab9-47c0-9627-1c2ebbef2cfa" width="830" alt="Equipment topology · Motion → HMI"></a>
+Drag cards to save positions in the broker project's `topology.json`. **Auto arrange** clears saved positions. Click the waveform beside a topic and use **Match ID** to pair requests and replies. Both tabs open in separate windows with ↗ and dock again with ×. MCP stays last.
 
 <a id="trace"></a>
 

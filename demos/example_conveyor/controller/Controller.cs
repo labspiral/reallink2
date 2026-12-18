@@ -6,7 +6,6 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using MQTTnet.Protocol;
 using SpiralLab.RealLink2;
 
 namespace Equipment
@@ -27,7 +26,7 @@ namespace Equipment
         private volatile bool disconnected;
         protected Snapshot Status = new Snapshot();
         protected const string Root = Station.Root;
-        protected const MqttQualityOfServiceLevel Qos = MqttQualityOfServiceLevel.AtLeastOnce;
+        protected const QualityOfServiceLevels Qos = QualityOfServiceLevels.AtLeastOnce;
 
         private const string Axis = Root + Station.Axis + "/";
         private readonly Stopwatch travel = new Stopwatch();

@@ -29,18 +29,25 @@ HMI                        MQTT Broker                  CSharpServiceApp
 
 ```csharp
 using System;
-using MQTTnet.Protocol;
 using Newtonsoft.Json.Linq;
 using SpiralLab.RealLink2;
 ```
+
+`SpiralLab.RealLink2` パッケージには MQTTnet が含まれます。クライアントの配布時に `MQTTnet.dll` を別途コピーする必要はありません。
+
+`QualityOfServiceLevels` で配信レベルを選びます。`AtMostOnce`（0）は受信確認を省略し、`AtLeastOnce`（1）は重複する場合があります。`ExactlyOnce`（2）は MQTT の各通信区間で一度だけ配信します。
 
 **Connect → Subscribe**
 
 最初に状態、位置、結果の 3 トピックを購読します。移動ごとに新しい `id` を付けます。新しい購読者に古い指令が届かないように、指令の Retain は無効にします。
 
+接続と切断を記録するには、`ConnectAsync` の前に両方のハンドラーを登録します。受信したトピックと本文は `RealLinkMessageReceivedEventArgs.ApplicationMessage` から読み取ります。
+
 ```csharp
 var config = new RealLinkMqttConfig { ClientId = "motion-hmi", IsAutoReconnect = true };
 IMqtt client = RealLinkFactory.Create(config);
+client.OnConnectedAsync += (RealLinkConnectedEventArgs e) => client.LogAsync(e.ClientId);
+client.OnDisconnectedAsync += (RealLinkDisconnectedEventArgs e) => client.LogAsync(e.Reason);
 await client.ConnectAsync();
 await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
 ```
@@ -52,7 +59,7 @@ string id = Guid.NewGuid().ToString("N");
 var move = new { id, command = "Move", position = 100 };
 // このアプリのキャッシュから前回の結果だけを消します。
 client.Topics.Forget("motion/x/result");
-await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+await client.PublishAsync("motion/x/cmd", move, QualityOfServiceLevels.AtLeastOnce);
 ```
 
 QoS 1 で送信が成功した時点でブローカーが指令を受け取っています。キャッシュには以前の結果が残ることがあるので、新しい指令の ID と照合します。
@@ -319,6 +326,8 @@ Sampled で `demo/result` などの JSON トピックは `directPublishTopics` �
 
 ここでは `service` と `client` は接続済みの別々のクライアントです。応答するアプリは 1 つだけ起動します。
 
+`RequestAsync` は `RealLinkMessage` を返します。応答時に元の `e.ApplicationMessage` をそのまま `ReplyAsync` に渡すと、要求 ID が保持されます。
+
 ```csharp
 const string topic = "serviceApp/request";
 service.RequestReceivedAsync += e =>
@@ -327,7 +336,7 @@ await service.SubscribeAsync(topic);
 ```
 
 ```csharp
-var reply = await client.RequestAsync("serviceApp/request",
+RealLinkMessage reply = await client.RequestAsync("serviceApp/request",
     new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
 Console.WriteLine(PayloadHelper.FromString(reply));
 ```
@@ -608,7 +617,7 @@ MQTT の残り長の上限は 268,435,455 バイトです。
 
 通常の .NET キャッシュは 2,048 トピック、各 16 KiB までで、超過時は前の値が残ります。
 
-大きなデータは受信時に読み、保持するバイナリは `Payload`（.NET Framework は `PayloadSegment`）からコピーします。
+大きなデータは受信時に読み、保持するバイナリは `Payload`からコピーします。
 
 Sampled トピックは 1～64 ASCII バイトの有限 JSON 数値のみです。
 

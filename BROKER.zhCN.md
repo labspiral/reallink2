@@ -120,9 +120,9 @@ QoS 1 要求代理确认收到消息。消息可能重复到达。关闭保留�
 
 连接两个测试客户端 Motion 和 HMI。用 HMI 订阅 `test/axis/+`，再用 Motion 向 `test/axis/x` 发布数字 `40`。
 
-在**设备拓扑**中搜索 `Motion`，查看 **Motion → test/axis/x → HMI**。最近发布者和当前匹配的订阅不能证明实际送达。点击波形按钮跟踪主题。**相同 ID** 显示具有相同关联数据的 MQTT 请求和响应。
+在设备拓扑中选择 `Motion`，右侧会显示相关主题。**Motion → HMI** 表示匹配当前订阅的路径。线越粗，每秒发布量越大。↑ 表示发布量，↓ 表示订阅匹配量。请在 HMI 确认是否实际收到。红色路径提示检查连接和主题诊断。
 
-<a href="https://github.com/user-attachments/assets/a12d99d0-3847-4b11-a072-525b8e04da35"><img src="https://github.com/user-attachments/assets/a12d99d0-3847-4b11-a072-525b8e04da35" width="830" alt="设备拓扑 · Motion → HMI"></a>
+拖动卡片会将位置保存到代理项目的 `topology.json`。**自动布局**会重置已保存的位置。单击波形按钮跟踪主题，按相同的关联 ID 查看请求和响应。两个选项卡均可用 ↗ 分离，用 × 停靠。MCP 始终排在最后。
 
 <a id="trace"></a>
 

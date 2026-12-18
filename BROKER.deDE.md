@@ -125,9 +125,9 @@ Wählen Sie eine Zeile und übernehmen Sie `100` ms. Nach mehr als 300 ms ohne n
 
 Verbinden Sie die Testclients Motion und HMI. Abonnieren Sie mit HMI `test/axis/+`. Senden Sie von Motion die Zahl `40` an `test/axis/x`.
 
-Suchen Sie in **Anlagentopologie** nach `Motion`. Prüfen Sie **Motion → test/axis/x → HMI**. Die letzten Sender und passende aktive Abonnements bestätigen keinen Empfang. Das Wellensymbol öffnet den Verlauf. **Gleiche ID** zeigt MQTT-Anfragen und Antworten mit identischen Korrelationsdaten.
+Wählen Sie `Motion` in der Topologie. Rechts erscheinen die zugehörigen Themen. **Motion → HMI** zeigt ein passendes Abonnement. Dickere Linien zeigen mehr Veröffentlichungen pro Sekunde. ↑ zählt Veröffentlichungen und ↓ passende Nachrichten. Prüfen Sie den Empfang im HMI. Bei roten Pfaden prüfen Sie die Verbindung und die Themendiagnose.
 
-<a href="https://github.com/user-attachments/assets/bc2616a8-289c-4fac-b135-29d2879124b8"><img src="https://github.com/user-attachments/assets/bc2616a8-289c-4fac-b135-29d2879124b8" width="830" alt="Anlagentopologie · Motion → HMI"></a>
+Ziehen Sie die Karten, um Positionen in `topology.json` im Broker-Projekt zu speichern. **Anordnen** setzt sie zurück. Über das Wellensymbol verfolgen Sie ein Thema. Gruppieren Sie Anfragen und Antworten nach Korrelations-ID. ↗ löst beide Registerkarten einzeln, × dockt sie an. MCP bleibt ganz rechts.
 
 <a id="trace"></a>
 

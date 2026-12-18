@@ -4,7 +4,6 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using MQTTnet.Protocol;
 using SpiralLab.RealLink2;
 
 namespace Equipment
@@ -93,7 +92,7 @@ namespace Equipment
                         var reply = Measure(request);
                         reply.Id = request.Id;
                         reply.Number = request.Number;
-                        await PublishAsync(prefix + "result", reply, MqttQualityOfServiceLevel.AtLeastOnce,
+                        await PublishAsync(prefix + "result", reply, QualityOfServiceLevels.AtLeastOnce,
                             cancellationToken: token);
                     }
                 }

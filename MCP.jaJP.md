@@ -49,7 +49,9 @@ Model Context Protocol (MCP) を使うと、この PC の AI ツールからブ�
 
 `launcher_modules` は依存順に表示します。`Health`、`scheduled`、`requires` で状態、対象、許可された依存先を確認します。`launcher_plan` は他の ID を追加しません。
 
-[起動プロファイルと依存関係](LAUNCHER.jaJP.md#startup-profile) · [制御ループの状態](LAUNCHER.jaJP.md#health) · [複数モジュールのログを強調表示](LAUNCHER.jaJP.md#log-filter)
+診断 ZIP とシンボルはランチャーで出力します。MCP からは取得できません。
+
+[依存関係と診断 ZIP](LAUNCHER.jaJP.md#dependencies) · [制御ループの状態](LAUNCHER.jaJP.md#health) · [複数モジュールのログを強調表示](LAUNCHER.jaJP.md#log-filter)
 
 ## 接続できない場合
 

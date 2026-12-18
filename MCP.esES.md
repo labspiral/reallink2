@@ -49,7 +49,9 @@ Localice el tema y luego los registros de esa hora. El ID del cliente por sí so
 
 `launcher_modules` ordena los módulos por dependencia. Revise `Health`, `scheduled` y `requires`. Solo se muestran los requisitos autorizados. `launcher_plan` no añade otros ID.
 
-[Perfil de arranque y requisitos](LAUNCHER.esES.md#startup-profile) · [Estado del ciclo de control](LAUNCHER.esES.md#health) · [Resaltar registros de varios módulos](LAUNCHER.esES.md#log-filter)
+El ZIP y los símbolos se exportan localmente en el lanzador. MCP no permite descargarlos.
+
+[Dependencias y ZIP de diagnóstico](LAUNCHER.esES.md#dependencies) · [Estado del ciclo de control](LAUNCHER.esES.md#health) · [Resaltar registros de varios módulos](LAUNCHER.esES.md#log-filter)
 
 ## Comprobar la conexión
 

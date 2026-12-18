@@ -2,7 +2,6 @@ using System;
 using System.Globalization;
 using System.Windows.Forms;
 using Microsoft.Extensions.Logging;
-using MQTTnet.Protocol;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SpiralLab.RealLink2;
@@ -119,7 +118,7 @@ namespace WinFormsApp
             UpdateButtons();
             try
             {
-                await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+                await client.PublishAsync("motion/x/cmd", move, QualityOfServiceLevels.AtLeastOnce);
                 if (IsDisposed || Disposing) return;
                 client.Logger.LogInformation("Published Move {Id} to {Position}", id, position);
                 lblHint.Text = "Published. Compare the result ID with the command ID.";

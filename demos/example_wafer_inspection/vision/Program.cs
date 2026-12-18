@@ -5,7 +5,6 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using MQTTnet.Protocol;
 using SpiralLab.RealLink2;
 
 namespace WaferInspection.Vision
@@ -53,7 +52,7 @@ namespace WaferInspection.Vision
                 {
                     if (IsConnected && clock.ElapsedMilliseconds >= nextHeartbeat)
                     {
-                        await PublishAsync(StationTopics.VisionReady, 1, MqttQualityOfServiceLevel.AtLeastOnce,
+                        await PublishAsync(StationTopics.VisionReady, 1, QualityOfServiceLevels.AtLeastOnce,
                             cancellationToken: token);
                         nextHeartbeat = clock.ElapsedMilliseconds + 750;
                     }
@@ -110,7 +109,7 @@ namespace WaferInspection.Vision
             // 촬영 ID와 다이 좌표는 그대로 반환합니다. 합불은 모션이 판정합니다.
             if (!IsConnected) return;
             frame.Verdict = null;
-            await PublishAsync(StationTopics.Result, frame, MqttQualityOfServiceLevel.AtLeastOnce,
+            await PublishAsync(StationTopics.Result, frame, QualityOfServiceLevels.AtLeastOnce,
                 cancellationToken: token);
             if (frame.Bin != 1)
                 Console.WriteLine("{0}  die {1}  bin {2}  {3}", frame.WaferId, frame.Number, frame.Bin, frame.Defect);

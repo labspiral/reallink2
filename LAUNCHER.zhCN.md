@@ -27,7 +27,7 @@ RealLink2 启动器（`SpiralLab.RealLink2.Launcher`）负责启动和停止各�
 3. 选中 `CApp` 行，点击列表下方的启动按钮。检查两列，程序应在运行，MQTT 应已连接。
 4. 在 RealLink2 代理服务器 中查找 `equipment/c/sequence/cycleHz`。它表示循环每秒运行的次数。停止选中模块，数值就不再更新。
 
-> 启动设备时使用已保存的配置，默认包括全部已启用模块。
+> 启动设备时运行所有已启用模块。只需运行其中几个时，请在列表中选择后启动。
 
 <a href="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132"><img src="https://github.com/user-attachments/assets/9755d09c-ced6-4d09-8f5e-ad2e6a226132" width="96" alt="RealLink2 启动器图标"></a>
 
@@ -155,17 +155,15 @@ projects/
 
 设备启动和停止需要确认。等待启动时可查看进度和耗时、选择其他行并查看日志。
 
-<a id="startup-profile"></a>
+<a id="dependencies"></a>
 
-### 启动配置 · 导出诊断报告
+### 依赖关系 · 诊断 ZIP
 
-停止模块后打开**启动配置**，添加 `Inspection`。在左侧勾选 `Vision`，在中间勾选其前置模块 `Motion`。确认右侧显示 **Motion → Vision** 后保存。项目中的 `startup.json` 保存配置和所有配置共用的依赖关系。
+停止模块并打开**依赖关系**。在左侧选择 `Vision`，在中间勾选 `Motion`。确认右侧显示 **Motion → Vision** 后保存。依赖关系保存在 `startup.json` 中。其他模块按列表顺序启动。缺少或禁用前置模块、出现循环依赖时会暂停启动。停止设备也会停止由此启动器单独启动的模块。
 
-<a href="https://github.com/user-attachments/assets/8c384605-0ba3-4f42-ab9d-2513e0ddf73a"><img src="https://github.com/user-attachments/assets/8c384605-0ba3-4f42-ab9d-2513e0ddf73a" width="695" alt="启动配置与前置模块 · Motion → Vision"></a>
+选择**导出诊断 ZIP**并保存。在 `report.json` 查看状态和退出码，在 `events.jsonl` 查找同时段的日志正文、异常和调用堆栈。`logs/<ID>/` 包含保留的日志和小型转储。解压转储旁对应的 `*.symbols.zip` 即可获得崩溃时的符号。
 
-启动设备时自动包含前置模块。如有缺失、禁用或循环依赖，启动会被阻止。停止设备也会停止此启动器单独启动的模块。运行中不代表 MQTT 已连接。
-
-点击配置旁的导出图标保存 JSON 诊断报告，查看模块状态、资源、控制循环和最近 100 条警告或错误的事件信息。不含日志正文、路径和参数。
+`symbols/` 包含与导出时的模块匹配的 PDB。`manifest.json` 列出哈希值和缺失原因。如果禁用了转储或构建没有符号，部分文件可能缺失。共享前请检查日志和内存中的敏感信息。
 
 <a id="health"></a>
 

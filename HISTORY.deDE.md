@@ -4,6 +4,12 @@
 
 [README](README.deDE.md)
 
+## v1.0.8 (2026.12.18)
+
+- Der Broker zeigt Live-Verbindungen, speichert das Layout je Projekt und kann Topologie und Nachrichtenverfolgung in eigenen Fenstern öffnen.
+- Der Launcher startet alle aktivierten Module nach Abhängigkeit und exportiert Protokolle, Minidumps und Symbole als Diagnose-ZIP.
+- Der .NET-Client enthält MQTTnet. Erstellen Sie Ihre Anwendung mit den RealLink2-Typen für QoS, Nachrichten und Ereignisse neu.
+
 ## v1.0.7 (2026.12.17)
 
 - Broker zeichnet Nachrichten rund um einen Auslöser auf und spielt sie offline ab.

@@ -49,7 +49,9 @@ Tìm chủ đề rồi kiểm tra nhật ký gần thời điểm nhận. Chỉ 
 
 `launcher_modules` liệt kê theo thứ tự phụ thuộc. Kiểm tra `Health`, `scheduled` và `requires`. Chỉ các mô-đun được phép mới hiện. `launcher_plan` không tự thêm ID khác.
 
-[Hồ sơ khởi động và mô-đun tiên quyết](LAUNCHER.viVN.md#startup-profile) · [Tình trạng vòng điều khiển](LAUNCHER.viVN.md#health) · [Tô sáng nhật ký của nhiều mô-đun](LAUNCHER.viVN.md#log-filter)
+Chỉ xuất ZIP và ký hiệu trên Launcher cục bộ. MCP không cho tải các tệp này.
+
+[Phụ thuộc và ZIP chẩn đoán](LAUNCHER.viVN.md#dependencies) · [Tình trạng vòng điều khiển](LAUNCHER.viVN.md#health) · [Tô sáng nhật ký của nhiều mô-đun](LAUNCHER.viVN.md#log-filter)
 
 ## Kiểm tra kết nối
 

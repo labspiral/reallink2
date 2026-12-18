@@ -49,7 +49,9 @@ Suchen Sie zuerst das Thema und dann die Protokolle zur Empfangszeit. Eine Clien
 
 `launcher_modules` zeigt Module in Abhängigkeitsreihenfolge. Prüfen Sie `Health`, `scheduled` und `requires`. Nur erlaubte Voraussetzungen erscheinen. `launcher_plan` ergänzt keine IDs.
 
-[Startprofil und Voraussetzungen](LAUNCHER.deDE.md#startup-profile) · [Zustand der Steuerschleife](LAUNCHER.deDE.md#health) · [Protokolle mehrerer Module hervorheben](LAUNCHER.deDE.md#log-filter)
+Diagnose-ZIP und Symbole sind nur lokal im Launcher verfügbar. MCP bietet keinen Download.
+
+[Abhängigkeiten und Diagnose-ZIP](LAUNCHER.deDE.md#dependencies) · [Zustand der Steuerschleife](LAUNCHER.deDE.md#health) · [Protokolle mehrerer Module hervorheben](LAUNCHER.deDE.md#log-filter)
 
 ## Verbindung prüfen
 

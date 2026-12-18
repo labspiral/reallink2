@@ -7,14 +7,13 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using MQTTnet.Protocol;
 using SpiralLab.RealLink2;
 
 namespace WaferInspection.Motion
 {
     internal sealed class MotionModule : RealLinkClient
     {
-        private const MqttQualityOfServiceLevel Qos = MqttQualityOfServiceLevel.AtLeastOnce;
+        private const QualityOfServiceLevels Qos = QualityOfServiceLevels.AtLeastOnce;
         private readonly Machine machine = new Machine();
         private readonly ConcurrentQueue<Command> pending = new ConcurrentQueue<Command>();
         private readonly Queue<string> recentIds = new Queue<string>();

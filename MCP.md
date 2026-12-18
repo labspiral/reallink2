@@ -49,7 +49,9 @@ Ask “Why was F01 delayed?” Read `launcher_modules`, `launcher_metrics` and `
 
 Read `launcher_modules` in dependency order. Check `Health`, `scheduled` and `requires`. Only permitted prerequisites are listed. `launcher_plan` never adds other IDs.
 
-[Startup profile and prerequisites](LAUNCHER.md#startup-profile) · [Control loop health](LAUNCHER.md#health) · [Highlighting several modules in the log](LAUNCHER.md#log-filter)
+Export diagnostic ZIPs and symbols locally in Launcher. MCP cannot download them.
+
+[Dependencies and diagnostic ZIP](LAUNCHER.md#dependencies) · [Control loop health](LAUNCHER.md#health) · [Highlighting several modules in the log](LAUNCHER.md#log-filter)
 
 ## Connection checks
 

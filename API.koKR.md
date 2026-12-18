@@ -29,18 +29,25 @@ HMI                        MQTT Broker                  CSharpServiceApp
 
 ```csharp
 using System;
-using MQTTnet.Protocol;
 using Newtonsoft.Json.Linq;
 using SpiralLab.RealLink2;
 ```
+
+`SpiralLab.RealLink2` 패키지에 MQTTnet이 포함되어 있습니다. 클라이언트 앱을 배포할 때 `MQTTnet.dll`을 따로 복사할 필요가 없습니다.
+
+`QualityOfServiceLevels`로 전달 수준을 고릅니다. `AtMostOnce`(0)는 수신 확인을 생략하고, `AtLeastOnce`(1)는 중복 전달될 수 있습니다. `ExactlyOnce`(2)는 각 MQTT 통신 구간에서 한 번만 전달합니다.
 
 **Connect → Subscribe**
 
 먼저 상태·위치·결과를 받을 세 토픽을 구독하세요. 이동할 때마다 새 `id`를 만듭니다. 새 구독자가 지난 명령을 다시 받지 않도록 명령에는 Retain을 끕니다.
 
+연결과 해제를 로그로 남기려면 `ConnectAsync` 전에 두 이벤트를 등록하세요. 수신할 때는 `RealLinkMessageReceivedEventArgs`의 `ApplicationMessage`에서 토픽과 본문을 읽습니다.
+
 ```csharp
 var config = new RealLinkMqttConfig { ClientId = "motion-hmi", IsAutoReconnect = true };
 IMqtt client = RealLinkFactory.Create(config);
+client.OnConnectedAsync += (RealLinkConnectedEventArgs e) => client.LogAsync(e.ClientId);
+client.OnDisconnectedAsync += (RealLinkDisconnectedEventArgs e) => client.LogAsync(e.Reason);
 await client.ConnectAsync();
 await client.SubscribeAsync(new[] { "motion/x/state", "motion/x/position", "motion/x/result" });
 ```
@@ -52,7 +59,7 @@ string id = Guid.NewGuid().ToString("N");
 var move = new { id, command = "Move", position = 100 };
 // 이 앱에 저장된 이전 결과만 지웁니다.
 client.Topics.Forget("motion/x/result");
-await client.PublishAsync("motion/x/cmd", move, MqttQualityOfServiceLevel.AtLeastOnce);
+await client.PublishAsync("motion/x/cmd", move, QualityOfServiceLevels.AtLeastOnce);
 ```
 
 QoS 1에서 발행이 성공하면 브로커가 명령을 받은 것입니다. 캐시에는 이전 결과가 남을 수 있으니 새 명령의 ID와 비교하세요.
@@ -319,6 +326,8 @@ Sampled에서 `demo/result`처럼 JSON을 보낼 토픽은 `directPublishTopics`
 
 아래 `service`와 `client`는 브로커에 연결된 두 클라이언트입니다. 응답할 앱은 하나만 실행하세요.
 
+`RequestAsync`는 `RealLinkMessage`를 반환합니다. 회신할 때는 받은 `e.ApplicationMessage`를 그대로 `ReplyAsync`에 넘겨야 요청 ID가 유지됩니다.
+
 ```csharp
 const string topic = "serviceApp/request";
 service.RequestReceivedAsync += e =>
@@ -327,7 +336,7 @@ await service.SubscribeAsync(topic);
 ```
 
 ```csharp
-var reply = await client.RequestAsync("serviceApp/request",
+RealLinkMessage reply = await client.RequestAsync("serviceApp/request",
     new { operation = "GetStatus" }, TimeSpan.FromSeconds(3));
 Console.WriteLine(PayloadHelper.FromString(reply));
 ```
@@ -610,7 +619,7 @@ C의 일반 숫자 저장 공간에는 최대 4,096개 토픽을 담습니다. �
 | Sampled 입출력 토픽 (.NET, C, C++) | 유한한 JSON 숫자 하나를 ASCII 1~64바이트로 표현합니다. |
 | RealLink2 브로커 | 일반 미리보기 1 KiB, 관심 토픽 4 KiB, 상세 보기 최대 256 KiB입니다. 테스트 페이로드 입력란은 65,536자까지 받습니다. |
 
-큰 텍스트 메시지는 수신 이벤트에서 원문을 읽으세요. 바이너리는 `e.ApplicationMessage.Payload`(.NET Framework는 `PayloadSegment`)를 사용하고, 콜백이 끝난 뒤에도 필요하면 복사하세요.
+큰 텍스트 메시지는 수신 이벤트에서 원문을 읽으세요. 바이너리는 `e.ApplicationMessage.Payload`를 사용하고, 콜백이 끝난 뒤에도 필요하면 복사하세요.
 
 ```csharp
 client.OnMessageReceivedAsync += e =>
