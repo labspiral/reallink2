@@ -2,7 +2,7 @@
 #define RealLinkApiH
 
 #include <windows.h>
-#include "..\..\SpiralLab.RealLink2.CApi\include\reallink2_c.h"
+#include "..\..\..\SpiralLab.RealLink2.CApi\include\reallink2_c.h"
 
 // Use the C calling convention on both platforms. No MSVC import library is needed.
 // 두 플랫폼에서 C 호출 규약으로 함수를 불러옵니다. MSVC용 LIB는 필요 없습니다.

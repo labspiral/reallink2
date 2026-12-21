@@ -2,7 +2,7 @@
 
 [English](LAUNCHER.md) · [한국어](LAUNCHER.koKR.md) · [简体中文](LAUNCHER.zhCN.md) · [Deutsch](LAUNCHER.deDE.md) · [Tiếng Việt](LAUNCHER.viVN.md) · [Español](LAUNCHER.esES.md)
 
-[README](README.jaJP.md) · [ブローカー](BROKER.jaJP.md) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [トピックスキーマ](#topic-schema) · [ゲートウェイの設定](#gateway-settings) · [.NET / Native C API](API.jaJP.md)
+[README](README.jaJP.md) · [ブローカー](BROKER.jaJP.md) · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [トピックスキーマ](#topic-schema) · [ゲートウェイの設定](#gateway-settings) · [.NET / Native C API](API.jaJP.md)
 
 RealLink2 ランチャー（`SpiralLab.RealLink2.Launcher`）は装置の各機能を担うモジュールを起動・停止し、状態やログを表示します。
 
@@ -63,7 +63,7 @@ RealLink2 ランチャー（`SpiralLab.RealLink2.Launcher`）は装置の各機�
    - 交換前にモジュールを停止してください。
 4. 行の先頭列をドラッグするか、上下の矢印で順番を変えます。装置を起動すると、有効なモジュールが一覧の上から順に起動します。
 
-   Ctrl または Shift で複数の行を選びます。下部のボタンは選択した行だけに適用されます。起動は一覧の上から、停止とリセットは下から順に行います。リセットとデバッグには `ModuleHost` が必要です。 空のプロジェクトに切り替えると、モジュールを検索するか確認します。キャンセルすると一覧は空のままです。切り替え直後に Shift キーを押しながら最終行をクリックすると先頭行から選択できます。
+   ↑ と ↓ で 1 行ずつ、Page Up と Page Down で 1 画面ずつ移動します。 Ctrl または Shift で複数の行を選びます。下部のボタンは選択した行だけに適用されます。起動は一覧の上から、停止とリセットは下から順に行います。リセットとデバッグには `ModuleHost` が必要です。 空のプロジェクトに切り替えると、モジュールを検索するか確認します。キャンセルすると一覧は空のままです。切り替え直後に Shift キーを押しながら最終行をクリックすると先頭行から選択できます。
 
 モジュールの有効化、追加、検索、並べ替え、削除、更新やゲートウェイ設定の変更は、ランチャーから起動した全プロセスを停止してから行います。稼働中も一覧の検索、状態確認、停止は可能です。
 
@@ -308,7 +308,7 @@ TCP と SHM は別集計で、機器側の通信は含みません。
 
 警告やエラーの行を選ぶと、下のパネルに改行を保ったまま表示されます。長い行は自動的に折り返されます。スクロールするか、境界線を上にドラッグしてください。**コピー**で受信したメッセージ全体をコピーできます。
 
-.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 <a id="topic-schema"></a>
 
@@ -503,7 +503,7 @@ MSVC は対応するインポートライブラリをリンクし、C++Builder �
 
 C++ と C は次のコールバックで UTF-8 のメッセージを返します。
 
-| [.NET](demos/CSharpConsoleApp/Program.cs) | [C](demos/CApp/main.c) / [C++](demos/CppApp/CppApp.cpp) |
+| [.NET](demos/default/CSharpConsoleApp/Program.cs) | [C](demos/default/CApp/main.c) / [C++](demos/default/CppApp/CppApp.cpp) |
 | --- | --- |
 | `RealLinkModuleConfig` | `rl2_config` |
 | `RealLinkClient` | [`rl2_module`](SpiralLab.RealLink2.CApi/include/reallink2_c.h) |
@@ -536,7 +536,7 @@ C++ と C は次のコールバックで UTF-8 のメッセージを返します
 
 EXE は `Main` で `ModuleHost.RunAsync` を呼び出します。.NET DLL に `Main` は不要です。ランチャーは DLL のインスタンスごとに `ModuleHost.exe` を起動します。
 
-[CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
+[CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/default/CSharpServiceApp/ServiceModule.cs)
 
 .NET 10 クラスライブラリを AnyCPU または x64 でビルドします。
 
@@ -616,7 +616,7 @@ TCP と共有メモリでは自動再接続も指定できます。
 
 SDK はランチャーの設定を自動で読み取ります。直接起動時も同じ Main を使います。ランチャーからモジュールを停止します。
 
-ブローカーを起動し、F5 で [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) を実行します。`equipment/console/sequence/cycleHz` に実測した毎秒のループ回数が届きます。
+ブローカーを起動し、F5 で [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) を実行します。`equipment/console/sequence/cycleHz` に実測した毎秒のループ回数が届きます。
 
 `OnInitializeAsync` と `OnStartingAsync` で準備し、基底クラスの接続完了を待ちます。
 
@@ -635,7 +635,7 @@ SDK はランチャーの設定を自動で読み取ります。直接起動時�
 ## 発行と検証
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
+dotnet publish demos/default/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 Launcher の `default` に `bin/publish/console/CSharpConsoleApp.exe` を ID `CSharpConsoleApp` で追加します。

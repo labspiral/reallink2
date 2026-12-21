@@ -4,7 +4,7 @@
     <TargetFrameworks Condition="'$(NETCoreAppMaximumVersion)' >= '10.0'">$(TargetFrameworks);net10.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <ServerGarbageCollection>false</ServerGarbageCollection>
-    <OutputPath>..\..\bin\$(Configuration)\projects\default\modules\$(MSBuildProjectName)\</OutputPath>
+    <OutputPath>..\..\..\bin\$(Configuration)\projects\default\modules\$(MSBuildProjectName)\</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>

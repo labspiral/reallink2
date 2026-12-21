@@ -36,7 +36,7 @@
         <DCC_Namespace>System;Winapi;Vcl;$(DCC_Namespace)</DCC_Namespace>
         <IncludePath>$(BDSINCLUDE)\windows\vcl;$(IncludePath)</IncludePath>
         <IntermediateOutputDir>.\$(Platform)\$(Config)</IntermediateOutputDir>
-        <FinalOutputDir>..\..\bin\$(Config)\projects\default\modules\CppBuilderApp\$(Platform)</FinalOutputDir>
+        <FinalOutputDir>..\..\..\bin\$(Config)\projects\default\modules\CppBuilderApp\$(Platform)</FinalOutputDir>
         <BCC_EnableCPPExceptions>true</BCC_EnableCPPExceptions>
         <BCC_UsePCH>false</BCC_UsePCH>
         <AllPackageLibs>rtl.lib;vcl.lib</AllPackageLibs>
@@ -66,7 +66,7 @@
         </CppCompile>
         <FormResources Include="Unit1.dfm"/>
         <None Include="RealLinkApi.h"/>
-        <None Include="..\..\SpiralLab.RealLink2.CApi\include\reallink2_c.h"/>
+        <None Include="..\..\..\SpiralLab.RealLink2.CApi\include\reallink2_c.h"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>
@@ -103,6 +103,6 @@
             <ClientArch Condition="'$(Platform)'=='Win32'">Win32</ClientArch>
             <ClientSuffix Condition="'$(Platform)'=='Win32'">32</ClientSuffix>
         </PropertyGroup>
-        <Copy SourceFiles="..\..\SpiralLab.RealLink2.CApi\lib\$(ClientArch)\SpiralLab.RealLink2.CApi$(ClientSuffix).dll" DestinationFolder="$(FinalOutputDir)" SkipUnchangedFiles="true"/>
+        <Copy SourceFiles="..\..\..\SpiralLab.RealLink2.CApi\lib\$(ClientArch)\SpiralLab.RealLink2.CApi$(ClientSuffix).dll" DestinationFolder="$(FinalOutputDir)" SkipUnchangedFiles="true"/>
     </Target>
 </Project>

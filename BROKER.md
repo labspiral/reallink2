@@ -160,7 +160,7 @@ Each project saves interval targets, the timeout and transaction mappings in `mo
 
    `{"axis":{"x":12},"flags":[true,false]}`
 
-2. Under **Topics → Explore**, open `test` and select `fields`. In **Payload → Fields**, turn on **Compare** to save the current values as a baseline for up to 512 fields.
+2. Under **Topics → Explore**, open `test` and select `fields`. In **Payload → Fields**, turn on **Compare** to save the current values as a baseline for up to 512 fields. Other branches stay open. Use ← and → to collapse or expand a branch. Select `#` to see all topics. Use ↑ and ↓ to move one row or Page Up and Page Down to move one page.
 3. Turn Retain off and publish the second message to the same topic. The value at `/axis/x` changes from 12 to 55. Both entries under `flags` disappear.
 
    `{"axis":{"x":55}}`
@@ -184,6 +184,8 @@ Drag a card to move a module. Turn the wheel to zoom at the pointer. Hold the mi
 Each project saves the card positions, zoom and center in `topology.json`. **Auto arrange** resets the layout and view.
 
 Open the first tab, **Topology**. Select a topic on the right to filter **Trace** below. Pick a message to read its payload. Use **Match ID** for a request and its reply. Turn off **Details** for a larger map, or use ↗ to open a panel separately. Close the window to dock it.
+
+Select a row or scroll up to hold the view while capture continues. Turn **Follow** back on to see the latest matching message.
 
 Select one message in Trace. Raw shows the captured payload. JSON indents the same value. A number such as 860 looks the same in both. Open Details for the publisher, matching subscribers, QoS and request ID. Use the copy button to copy the current view. Raw shows binary data in hexadecimal. Trace keeps the first 16 KiB of a larger payload and skips JSON formatting for incomplete captures.
 

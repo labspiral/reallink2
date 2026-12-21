@@ -4,6 +4,10 @@
 
 [README](README.md)
 
+## v1.1.1 (2026.12.21)
+
+- Browse topics as a tree in Broker, pause scrolling in Trace and move through Broker and Launcher lists with the keyboard.
+
 ## v1.1.0 (2026.12.21)
 
 - Select an arrow in Broker to inspect its topics. Launcher groups rapid events and protects module settings during operation.

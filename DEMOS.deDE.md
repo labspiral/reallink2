@@ -53,13 +53,13 @@ bin/<Debug|Release>/projects/default/
 
 </details>
 
-Beginnen Sie mit [CApp](demos/CApp/main.c) oder [CppApp](demos/CppApp/CppApp.cpp). Die Launcher-Anleitung vergleicht die Funktionen für Start, Stopp und Zurücksetzen. [Lebenszyklus der Module](LAUNCHER.deDE.md#native-modules)
+Beginnen Sie mit [CApp](demos/default/CApp/main.c) oder [CppApp](demos/default/CppApp/CppApp.cpp). Die Launcher-Anleitung vergleicht die Funktionen für Start, Stopp und Zurücksetzen. [Lebenszyklus der Module](LAUNCHER.deDE.md#native-modules)
 
 Der Launcher verwaltet alle registrierten Module in einer Liste. Ziehen Sie die Nummer in der ersten Spalte an die gewünschte Position, um die Startreihenfolge zu ändern.
 
 Ordnen Sie die Module in einer Liste durch Ziehen der ersten Spalte. Der Launcher startet aktive Einträge von oben nach unten und stoppt sie in umgekehrter Reihenfolge. Dies gilt auch bei Mehrfachauswahl. Reset und Debugging erfordern `ModuleHost`.
 
-[Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
+[Delphi](demos/default/DelphiApp/build.ps1) · `./demos/default/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
 <a id="equipment-examples"></a>
 
@@ -142,7 +142,7 @@ Mit Connect → Subscribe → Request fragen Sie über serviceApp/request den St
 1. Starten Sie den Broker und dann **CSharpServiceApp**. Die Simulation beginnt jedes Mal bei null und benötigt keine Hardware.
 
    ```powershell
-   dotnet run -f net9.0-windows --project demos/CSharpServiceApp
+   dotnet run -f net9.0-windows --project demos/default/CSharpServiceApp
    ```
 
 2. Öffnen Sie **WinFormsApp**, **VbApp**, **WpfApp**, **MFCApp** oder **CppBuilderApp**. Klicken Sie auf **Connect** und dann auf **Subscribe**, um vor dem Senden Zustand, Position und Ergebnis zu abonnieren.
@@ -205,7 +205,7 @@ Wählen Sie in Visual Studio neben der Startschaltfläche das Ziel aus. Verwende
 Installieren Sie unter Windows das Targeting Pack für .NET Framework 4.8.1. `CSharpWebApp` nutzt ASP.NET Core und benötigt .NET 8, 9 oder 10.
 
 ```powershell
-dotnet build demos/CSharpConsoleApp -c Release -f net481
+dotnet build demos/default/CSharpConsoleApp -c Release -f net481
 .\bin\Release\projects\default\modules\CSharpConsoleApp\net481\CSharpConsoleApp.exe
 ```
 
@@ -258,7 +258,7 @@ Ab dem zweiten Start genügt der zweite Befehl.
 
 ## JSON mit C und C++ testen
 
-[CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp) · [.NET / Native C API](API.deDE.md)
+[CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp) · [.NET / Native C API](API.deDE.md)
 
 1. Erstellen Sie `CApp` und `CppApp` mit derselben Konfiguration. Starten Sie den Broker auf `127.0.0.1:1883`. Abonnieren Sie im Testclient `cApp/ready` und `cppApp/ready`.
 2. Starten Sie zuerst CppApp und dann CApp ohne Argumente. In Launcher steht CppApp über CApp.
@@ -282,17 +282,17 @@ Die Startmeldung nutzt rl2_mqtt_json_encode und rl2_mqtt_json_decode. Mit rl2_mq
 
 Tragen Sie bei Sampled JSON-Topics wie `cApp/ready` in `directPublishTopics` oder `direct_publish_topics` ein und senden Sie außerhalb der Schleife. `writeTopics` und `write_topics` sind Zahlen vorbehalten.
 
-## [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) ↔ [CppApp](demos/CppApp/CppApp.cpp)
+## [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) ↔ [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```powershell
-msbuild demos/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
+msbuild demos/default/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CppApp/x64/CppApp.exe
 ```
 
 Starten Sie zuerst CppApp und dann CSharpConsoleApp. C# sendet beim Start `b/test`. C++ spiegelt Anfragen auf `cppApp/request`, C# antwortet auf `consoleApp/request`.
 
 ```powershell
-dotnet run -f net9.0 --project demos/CSharpConsoleApp
+dotnet run -f net9.0 --project demos/default/CSharpConsoleApp
 ```
 
 ### Sampled in C, C++ und C#
@@ -366,11 +366,11 @@ Abonnieren Sie equipment/demo/+/speed im Broker. Jede App sendet 12.5 mm/s ohne 
 
 | Demos | Komponente |
 | --- | --- |
-| [PythonApp](demos/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/PythonApp/reallink.py) |
-| [DelphiApp](demos/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/DelphiApp/RealLink2.pas) |
+| [PythonApp](demos/default/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/default/PythonApp/reallink.py) |
+| [DelphiApp](demos/default/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/default/DelphiApp/RealLink2.pas) |
 
 ```powershell
-python demos/PythonApp/main.py
+python demos/default/PythonApp/main.py
 ```
 
 - `/p:Platform=Win32` → `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`
@@ -396,7 +396,7 @@ dotnet publish SensorApp -c Release -o bin/publish/vision
 
 Registrieren Sie `bin/publish/vision/SensorApp.exe` als `vision` und starten Sie das Modul. Abonnieren Sie `inspection/vision/result` und senden Sie die Zahl `42.25` an `inspection/vision/input`. Prüfen Sie innerhalb von fünf Sekunden, ob `fresh` im JSON-Ergebnis `true` ist.
 
-[Module als EXE oder .NET-DLL](LAUNCHER.deDE.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+[Module als EXE oder .NET-DLL](LAUNCHER.deDE.md#module-library) · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 ## Launcher · MQTT
 
@@ -458,7 +458,7 @@ F5 startet das Gateway-Modul mit lokalen JSON- und CSV-Dateien. Prüfen Sie zuer
 <details>
 <summary>C# · Konsole (.NET 8+)</summary>
 
-`Program.cs` · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · `IMqtt` · `CancellationTokenSource(TimeSpan.FromSeconds(5))`
+`Program.cs` · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · `IMqtt` · `CancellationTokenSource(TimeSpan.FromSeconds(5))`
 
 ```csharp
 using System;
@@ -495,7 +495,7 @@ internal class Program
 <details>
 <summary>VB.NET · WinForms</summary>
 
-[Program.vb](demos/VbApp/Program.vb) · [Form1.vb](demos/VbApp/Form1.vb) · [Form1.Designer.vb](demos/VbApp/Form1.Designer.vb)
+[Program.vb](demos/default/VbApp/Program.vb) · [Form1.vb](demos/default/VbApp/Form1.vb) · [Form1.Designer.vb](demos/default/VbApp/Form1.Designer.vb)
 
 [Connect → Subscribe → Publish](#motion-demo)
 
@@ -523,7 +523,7 @@ If client.TryRead("motion/x/position", value) Then txtPosition.Text = value.Text
 <details>
 <summary>WinForms · C#</summary>
 
-[Program.cs](demos/WinFormsApp/Program.cs) · [Form1.cs](demos/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs)
+[Program.cs](demos/default/WinFormsApp/Program.cs) · [Form1.cs](demos/default/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/default/WinFormsApp/Form1.Designer.cs)
 
 [Connect → Subscribe → Publish](#motion-demo)
 
@@ -552,7 +552,7 @@ if (client.TryRead("motion/x/position", out value))
 <details>
 <summary>WPF · C#</summary>
 
-[Program.cs](demos/WpfApp/Program.cs) · [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs)
+[Program.cs](demos/default/WpfApp/Program.cs) · [MainWindow.xaml](demos/default/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/default/WpfApp/MainWindow.xaml.cs)
 
 [Connect → Subscribe → Publish](#platform-winforms) · Nach dem Empfang liest `TryRead` die lokalen Werte. Der Timer bestimmt nur, wie oft die Anzeige aktualisiert wird.
 
@@ -571,7 +571,7 @@ Mit **Auto read** liest die Anzeige alle 100 ms die letzten Werte. Klicken Sie z
 <details>
 <summary>Windows-Dienst · .NET Worker</summary>
 
-[Program.cs](demos/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/CSharpServiceApp/ServiceModule.cs)
+[Program.cs](demos/default/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/default/CSharpServiceApp/ServiceModule.cs)
 
 Abonnieren Sie beim Start `motion/x/cmd` und `serviceApp/request`. Senden Sie den Fortschritt während der Fahrt. Verwenden Sie `ReplyAsync` nur für kurze, getrennte Abfragen.
 
@@ -599,7 +599,7 @@ MSVC bindet die passende Importbibliothek ein.
 
 C++Builder lädt Funktionen über `GetProcAddress`.
 
-Verwenden Sie für Start- und Stopp-Rückrufe `rl2_module_host_run`, für direkte Verbindungen `rl2_mqtt_connect`. Geben Sie das Handle nach Abschluss aller Vorgänge mit `rl2_mqtt_destroy` frei. [CppApp](demos/CppApp/CppApp.cpp)
+Verwenden Sie für Start- und Stopp-Rückrufe `rl2_module_host_run`, für direkte Verbindungen `rl2_mqtt_connect`. Geben Sie das Handle nach Abschluss aller Vorgänge mit `rl2_mqtt_destroy` frei. [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```cpp
 #include <windows.h>
@@ -647,7 +647,7 @@ int main()
 <details>
 <summary>MFC · C++</summary>
 
-[MFCApp.cpp](demos/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/MFCApp/MFCApp.vcxproj)
+[MFCApp.cpp](demos/default/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/default/MFCApp/MFCApp.vcxproj)
 
 Der Empfangs-Callback speichert die letzten Texte für Zustand und Ergebnis. Die numerische Position lesen Sie aus dem SDK. Die letzte 0 beim Senden deaktiviert Retain.
 
@@ -671,7 +671,7 @@ Lassen Sie das Ziel auf 100 und klicken Sie einmal auf **Publish**. Verwenden Si
 <details>
 <summary>C++Builder · VCL</summary>
 
-[Unit1.cpp](demos/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/CppBuilderApp/CppBuilderApp.cbproj)
+[Unit1.cpp](demos/default/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/default/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/default/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/default/CppBuilderApp/CppBuilderApp.cbproj)
 
 Erstellen Sie das Projekt mit C++Builder ab XE4 für Win32 oder Win64. Es kopiert die passende DLL. Der Empfangs-Callback speichert die letzten Texte für Zustand und Ergebnis. Die numerische Position lesen Sie aus dem SDK. Die letzte 0 beim Senden deaktiviert Retain.
 
@@ -699,7 +699,7 @@ Erst nach dem Verbindungscallback abonnieren.
 
 Daten im Empfangscallback kopieren und Callbacks bis zur Rückkehr von `rl2_mqtt_destroy` gültig halten.
 
-Die Demos warten fünf Sekunden und liefern im Fehlerfall einen Wert ungleich null. [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c)
+Die Demos warten fünf Sekunden und liefern im Fehlerfall einen Wert ungleich null. [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/default/CApp/main.c)
 
 ```c
 #include <windows.h>
@@ -751,7 +751,7 @@ int main(void)
 <details>
 <summary>Python 3 · ctypes</summary>
 
-[main.py](demos/PythonApp/main.py) · [reallink.py](demos/PythonApp/reallink.py)
+[main.py](demos/default/PythonApp/main.py) · [reallink.py](demos/default/PythonApp/reallink.py)
 
 Der Ausschnitt beginnt nach dem Verbinden. Das Beispiel prüft die Aufrufe, wartet bis zu fünf Sekunden auf die Nachricht und trennt beim Stoppen die Verbindung.
 
@@ -774,7 +774,7 @@ if api.rl2_mqtt_subscribe(client, topic, 1, 0):
 <details>
 <summary>Delphi · Win32 / Win64</summary>
 
-[DelphiApp.dpr](demos/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/DelphiApp/RealLink2.pas)
+[DelphiApp.dpr](demos/default/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/default/DelphiApp/RealLink2.pas)
 
 Der Ausschnitt beginnt nach dem Verbinden. Das Beispiel prüft die Aufrufe, wartet bis zu fünf Sekunden auf die Nachricht und trennt beim Stoppen die Verbindung.
 
@@ -797,12 +797,12 @@ Writeln(AnsiString(SpeedTopic), ' = ', Speed:0:1, ' mm/s');
 <details>
 <summary>Web · ASP.NET Core + JavaScript</summary>
 
-[Program.cs](demos/CSharpWebApp/Program.cs) · [app.js](demos/CSharpWebApp/wwwroot/app.js)
+[Program.cs](demos/default/CSharpWebApp/Program.cs) · [app.js](demos/default/CSharpWebApp/wwwroot/app.js)
 
 Mit **CSharpWebApp** können Sie denselben Ablauf unter `http://127.0.0.1:5080` testen. **Send request** fragt den Dienststatus über `serviceApp/request` ab und wartet bis zu drei Sekunden. Das geht auch während der Fahrt. Das Ergebnis der Fahrt steht in `motion/x/result`.
 
 ```powershell
-dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+dotnet run -f net9.0 --project demos/default/CSharpWebApp --no-launch-profile
 ```
 
 ```csharp

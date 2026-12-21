@@ -55,13 +55,13 @@ bin/<Debug|Release>/projects/default/
 
 </details>
 
-请先查看 [CApp](demos/CApp/main.c) 或 [CppApp](demos/CppApp/CppApp.cpp)。启动器指南列出了启动、停止和重置函数。 [模块生命周期](LAUNCHER.zhCN.md#native-modules)
+请先查看 [CApp](demos/default/CApp/main.c) 或 [CppApp](demos/default/CppApp/CppApp.cpp)。启动器指南列出了启动、停止和重置函数。 [模块生命周期](LAUNCHER.zhCN.md#native-modules)
 
 启动器在同一列表中管理已注册的模块。拖动第一列的序号即可调整启动顺序。
 
 拖动第一列，在同一列表中调整模块顺序。启动器从上到下启动已启用的模块，按相反顺序停止。多选时也遵循此顺序。重置和调试需要 `ModuleHost`。
 
-[Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
+[Delphi](demos/default/DelphiApp/build.ps1) · `./demos/default/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
 <a id="equipment-examples"></a>
 
@@ -144,7 +144,7 @@ bin/Debug/projects/wafer_inspection/
 1. 启动代理，然后运行 **CSharpServiceApp**。每次都从 0 开始模拟移动，无需连接实际设备。
 
    ```powershell
-   dotnet run -f net9.0-windows --project demos/CSharpServiceApp
+   dotnet run -f net9.0-windows --project demos/default/CSharpServiceApp
    ```
 
 2. 打开 **WinFormsApp**、**VbApp**、**WpfApp**、**MFCApp** 或 **CppBuilderApp**。先单击 **Connect**，再单击 **Subscribe** 订阅状态、位置和结果。
@@ -207,7 +207,7 @@ sequenceDiagram
 在 Windows 上安装 .NET Framework 4.8.1 目标包。`CSharpWebApp` 使用 ASP.NET Core，请选择 .NET 8、9 或 10。
 
 ```powershell
-dotnet build demos/CSharpConsoleApp -c Release -f net481
+dotnet build demos/default/CSharpConsoleApp -c Release -f net481
 .\bin\Release\projects\default\modules\CSharpConsoleApp\net481\CSharpConsoleApp.exe
 ```
 
@@ -260,7 +260,7 @@ bin/Release/projects/default/modules/
 
 ## 用 C 和 C++ 收发 JSON
 
-[CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp) · [.NET / Native C API](API.zhCN.md)
+[CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp) · [.NET / Native C API](API.zhCN.md)
 
 1. 用同一配置生成 `CApp` 和 `CppApp`。在 `127.0.0.1:1883` 启动代理。先用测试客户端订阅 `cApp/ready` 和 `cppApp/ready`。
 2. 先启动 CppApp，再启动 CApp，无需参数。在启动器中将 CppApp 排在 CApp 前面。
@@ -284,17 +284,17 @@ cppApp/check -> {"ready":true}
 
 使用 Sampled 时，将 `cApp/ready` 等 JSON 主题加入 `directPublishTopics` 或 `direct_publish_topics`，在循环外发布。`writeTopics` 和 `write_topics` 仅用于数值。
 
-## [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) ↔ [CppApp](demos/CppApp/CppApp.cpp)
+## [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) ↔ [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```powershell
-msbuild demos/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
+msbuild demos/default/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CppApp/x64/CppApp.exe
 ```
 
 先启动 CppApp，再启动 CSharpConsoleApp。C# 启动时发布 `b/test`。C++ 原样回复 `cppApp/request` 的请求，C# 响应 `consoleApp/request`。
 
 ```powershell
-dotnet run -f net9.0 --project demos/CSharpConsoleApp
+dotnet run -f net9.0 --project demos/default/CSharpConsoleApp
 ```
 
 ### 使用 C、C++ 和 C# 练习 Sampled
@@ -366,11 +366,11 @@ dotnet run -f net9.0 --project demos/CSharpConsoleApp
 
 | 演示 | 组件 |
 | --- | --- |
-| [PythonApp](demos/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/PythonApp/reallink.py) |
-| [DelphiApp](demos/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/DelphiApp/RealLink2.pas) |
+| [PythonApp](demos/default/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/default/PythonApp/reallink.py) |
+| [DelphiApp](demos/default/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/default/DelphiApp/RealLink2.pas) |
 
 ```powershell
-python demos/PythonApp/main.py
+python demos/default/PythonApp/main.py
 ```
 
 - `/p:Platform=Win32` → `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`
@@ -396,7 +396,7 @@ dotnet publish SensorApp -c Release -o bin/publish/vision
 
 将 `bin/publish/vision/SensorApp.exe` 注册为 `vision` 并启动。订阅 `inspection/vision/result`，向 `inspection/vision/input` 发送数字 `42.25`。检查五秒内收到的 JSON 中 `fresh` 是否为 `true`。
 
-[EXE 和 .NET DLL 模块](LAUNCHER.zhCN.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+[EXE 和 .NET DLL 模块](LAUNCHER.zhCN.md#module-library) · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 ## Launcher · MQTT
 
@@ -450,7 +450,7 @@ PLC → MQTT · [Beckhoff TwinCAT ADS](GATEWAY_ADS.zhCN.md) · [Siemens S7](GATE
 <details>
 <summary>C# · 控制台 (.NET 8+)</summary>
 
-`Program.cs` · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · `IMqtt` · `CancellationTokenSource(TimeSpan.FromSeconds(5))`
+`Program.cs` · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · `IMqtt` · `CancellationTokenSource(TimeSpan.FromSeconds(5))`
 
 ```csharp
 using System;
@@ -487,7 +487,7 @@ internal class Program
 <details>
 <summary>VB.NET · WinForms</summary>
 
-[Program.vb](demos/VbApp/Program.vb) · [Form1.vb](demos/VbApp/Form1.vb) · [Form1.Designer.vb](demos/VbApp/Form1.Designer.vb)
+[Program.vb](demos/default/VbApp/Program.vb) · [Form1.vb](demos/default/VbApp/Form1.vb) · [Form1.Designer.vb](demos/default/VbApp/Form1.Designer.vb)
 
 [Connect → Subscribe → Publish](#motion-demo)
 
@@ -515,7 +515,7 @@ If client.TryRead("motion/x/position", value) Then txtPosition.Text = value.Text
 <details>
 <summary>WinForms · C#</summary>
 
-[Program.cs](demos/WinFormsApp/Program.cs) · [Form1.cs](demos/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs)
+[Program.cs](demos/default/WinFormsApp/Program.cs) · [Form1.cs](demos/default/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/default/WinFormsApp/Form1.Designer.cs)
 
 [Connect → Subscribe → Publish](#motion-demo)
 
@@ -544,7 +544,7 @@ if (client.TryRead("motion/x/position", out value))
 <details>
 <summary>WPF · C#</summary>
 
-[Program.cs](demos/WpfApp/Program.cs) · [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs)
+[Program.cs](demos/default/WpfApp/Program.cs) · [MainWindow.xaml](demos/default/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/default/WpfApp/MainWindow.xaml.cs)
 
 [Connect → Subscribe → Publish](#platform-winforms) · 收到消息后用 `TryRead` 读取本地值。界面定时器只控制显示刷新频率。
 
@@ -563,7 +563,7 @@ if (client.TryRead("motion/x/position", out value))
 <details>
 <summary>Windows 服务 · .NET Worker</summary>
 
-[Program.cs](demos/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/CSharpServiceApp/ServiceModule.cs)
+[Program.cs](demos/default/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/default/CSharpServiceApp/ServiceModule.cs)
 
 启动时订阅 `motion/x/cmd` 和 `serviceApp/request`。移动时发布进度，仅对独立的简短查询使用 `ReplyAsync`。
 
@@ -587,7 +587,7 @@ await PublishAsync("motion/x/result", new { id, status = "Completed", position =
 
 C 和 C++ 通过 `reallink2_c.h` 使用同一套 UTF-8 C API。
 
-MSVC 链接对应的导入库，C++Builder 通过 `GetProcAddress` 加载函数。 需要启动和停止回调时调用 `rl2_module_host_run`，直接连接时使用 `rl2_mqtt_connect`。所有操作结束后用 `rl2_mqtt_destroy` 释放句柄。 [CppApp](demos/CppApp/CppApp.cpp)
+MSVC 链接对应的导入库，C++Builder 通过 `GetProcAddress` 加载函数。 需要启动和停止回调时调用 `rl2_module_host_run`，直接连接时使用 `rl2_mqtt_connect`。所有操作结束后用 `rl2_mqtt_destroy` 释放句柄。 [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```cpp
 #include <windows.h>
@@ -635,7 +635,7 @@ int main()
 <details>
 <summary>MFC · C++</summary>
 
-[MFCApp.cpp](demos/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/MFCApp/MFCApp.vcxproj)
+[MFCApp.cpp](demos/default/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/default/MFCApp/MFCApp.vcxproj)
 
 接收回调保存最新的状态和结果文本。通过 SDK 读取位置数值。发布函数的最后一个参数为 0 表示禁用 Retain。
 
@@ -659,7 +659,7 @@ bool sent = subscribed && rl2_mqtt_publish_json(client_, "motion/x/cmd", json, 1
 <details>
 <summary>C++Builder · VCL</summary>
 
-[Unit1.cpp](demos/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/CppBuilderApp/CppBuilderApp.cbproj)
+[Unit1.cpp](demos/default/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/default/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/default/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/default/CppBuilderApp/CppBuilderApp.cbproj)
 
 使用 C++Builder XE4 或更高版本生成 Win32 或 Win64 应用。项目会自动复制对应的 DLL。 接收回调保存最新的状态和结果文本。通过 SDK 读取位置数值。发布函数的最后一个参数为 0 表示禁用 Retain。
 
@@ -687,7 +687,7 @@ bool sent = subscribed && api.publish_json(client, "motion/x/cmd", json, 1, 0);
 
 在接收回调中复制数据，直到 `rl2_mqtt_destroy` 返回前都要保持回调有效。
 
-演示等待 5 秒，失败时返回非零退出码。 [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c)
+演示等待 5 秒，失败时返回非零退出码。 [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/default/CApp/main.c)
 
 ```c
 #include <windows.h>
@@ -739,7 +739,7 @@ int main(void)
 <details>
 <summary>Python 3 · ctypes</summary>
 
-[main.py](demos/PythonApp/main.py) · [reallink.py](demos/PythonApp/reallink.py)
+[main.py](demos/default/PythonApp/main.py) · [reallink.py](demos/default/PythonApp/reallink.py)
 
 以下为连接后的代码片段。完整示例会检查连接及各次调用结果，最多等待 5 秒接收消息，并在停止时断开连接。
 
@@ -762,7 +762,7 @@ if api.rl2_mqtt_subscribe(client, topic, 1, 0):
 <details>
 <summary>Delphi · Win32 / Win64</summary>
 
-[DelphiApp.dpr](demos/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/DelphiApp/RealLink2.pas)
+[DelphiApp.dpr](demos/default/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/default/DelphiApp/RealLink2.pas)
 
 以下为连接后的代码片段。完整示例会检查连接及各次调用结果，最多等待 5 秒接收消息，并在停止时断开连接。
 
@@ -785,12 +785,12 @@ Writeln(AnsiString(SpeedTopic), ' = ', Speed:0:1, ' mm/s');
 <details>
 <summary>网页 · ASP.NET Core + JavaScript</summary>
 
-[Program.cs](demos/CSharpWebApp/Program.cs) · [app.js](demos/CSharpWebApp/wwwroot/app.js)
+[Program.cs](demos/default/CSharpWebApp/Program.cs) · [app.js](demos/default/CSharpWebApp/wwwroot/app.js)
 
 运行 **CSharpWebApp**，在 `http://127.0.0.1:5080` 可进行相同操作。**Send request** 通过 `serviceApp/request` 查询服务状态，最多等待 3 秒。移动期间也可以查询。请从 `motion/x/result` 确认移动结果。
 
 ```powershell
-dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+dotnet run -f net9.0 --project demos/default/CSharpWebApp --no-launch-profile
 ```
 
 ```csharp

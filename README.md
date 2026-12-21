@@ -99,8 +99,8 @@ sequenceDiagram
 | .NET 8, 9, 10 | Windows and Linux. WinForms and WPF require Windows. |
 | MSVC C++ / MFC | Windows x86 and x64 with a matching DLL and import library |
 | C++Builder XE4+ | Windows Win32 and Win64 with a matching DLL |
-| [Pure C](demos/CApp/main.c), [Python](demos/PythonApp/main.py), [Delphi](demos/DelphiApp/DelphiApp.dpr) | Windows x86 and x64 via the [C API](SpiralLab.RealLink2.CApi/include/reallink2_c.h) in the matching native DLL |
-| [VB.NET](demos/VbApp/Form1.vb) | WinForms · `IMqtt` · .NET Framework 4.8.1 / .NET 8, 9, 10 |
+| [Pure C](demos/default/CApp/main.c), [Python](demos/default/PythonApp/main.py), [Delphi](demos/default/DelphiApp/DelphiApp.dpr) | Windows x86 and x64 via the [C API](SpiralLab.RealLink2.CApi/include/reallink2_c.h) in the matching native DLL |
+| [VB.NET](demos/default/VbApp/Form1.vb) | WinForms · `IMqtt` · .NET Framework 4.8.1 / .NET 8, 9, 10 |
 | Web | Browser → HTTP → ASP.NET Core gateway → MQTT broker |
 
 [Choose a .NET target for the demos](DEMOS.md#demo-framework) · `net8.0` / `net9.0` / `net10.0` / `net481`

@@ -2,7 +2,7 @@
 
 [English](LAUNCHER.md) · [한국어](LAUNCHER.koKR.md) · [简体中文](LAUNCHER.zhCN.md) · [日本語](LAUNCHER.jaJP.md) · [Tiếng Việt](LAUNCHER.viVN.md) · [Español](LAUNCHER.esES.md)
 
-[README](README.deDE.md) · [Broker](BROKER.deDE.md) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [Topic-Schema](#topic-schema) · [Gateway-Einstellungen](#gateway-settings) · [.NET / Native C API](API.deDE.md)
+[README](README.deDE.md) · [Broker](BROKER.deDE.md) · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [Topic-Schema](#topic-schema) · [Gateway-Einstellungen](#gateway-settings) · [.NET / Native C API](API.deDE.md)
 
 RealLink2 Launcher (`SpiralLab.RealLink2.Launcher`) startet und stoppt die Module der Anlage und zeigt ihren Status und ihre Protokolle an.
 
@@ -51,7 +51,7 @@ Modulstatus und MQTT-Verbindung werden getrennt angezeigt. Nach **Zurücksetzen*
 3. Geben Sie unter **Modul hinzufügen** eine eindeutige ID und einen Pfad wie `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe` relativ zum ausgewählten Projektordner an. Eine Moduldatei im Projekt bleibt an ihrem Ort, auch wenn der Ordner anders heißt als die ID. Bei einer externen Moduldatei wird der gesamte Veröffentlichungsordner nach `modules/<ID>/` kopiert. Verwenden Sie dafür einen eigenen, vertrauenswürdigen Ordner. Beim Entfernen des Eintrags bleiben die Dateien erhalten. Stoppen Sie das Modul vor dem Austausch.
 4. Ziehen Sie eine Zeile an der ersten Spalte oder nutzen Sie die Pfeiltasten nach oben und unten. Beim Anlagenstart starten die aktivierten Module von oben nach unten.
 
-   Wählen Sie mit Strg oder Umschalt mehrere Zeilen. Die unteren Schaltflächen gelten nur für die Auswahl. Der Start folgt der Liste, Stopp und Reset erfolgen in umgekehrter Reihenfolge. Reset und Debugging erfordern `ModuleHost`. Beim Wechsel zu einem leeren Projekt fragt Launcher, ob er den Modulordner durchsuchen soll. Abbrechen lässt die Liste leer. Mit Umschalt und Klick auf die letzte Zeile markieren Sie nach dem Wechsel alle Zeilen ab der ersten.
+   Mit ↑ und ↓ wechseln Sie die Zeile, mit Page Up und Page Down die Seite. Wählen Sie mit Strg oder Umschalt mehrere Zeilen. Die unteren Schaltflächen gelten nur für die Auswahl. Der Start folgt der Liste, Stopp und Reset erfolgen in umgekehrter Reihenfolge. Reset und Debugging erfordern `ModuleHost`. Beim Wechsel zu einem leeren Projekt fragt Launcher, ob er den Modulordner durchsuchen soll. Abbrechen lässt die Liste leer. Mit Umschalt und Klick auf die letzte Zeile markieren Sie nach dem Wechsel alle Zeilen ab der ersten.
 
 Beenden Sie vor Änderungen an Modulen und Gateways alle von Launcher gestarteten Prozesse. Das gilt auch für Aktivieren, Hinzufügen, Erkennen, Verschieben, Löschen und Aktualisieren. Suche, Statusanzeige und Stopp bleiben verfügbar.
 
@@ -301,7 +301,7 @@ Nur hier gestartete Prozesse lassen sich nach Bestätigung zwangsweise beenden.
 
 Wählen Sie die Zeile mit der Warnung oder dem Fehler aus. Im unteren Bereich bleiben Zeilenumbrüche erhalten. Lange Zeilen werden umgebrochen. Scrollen Sie oder ziehen Sie die Trennlinie nach oben. **Kopieren** übernimmt die gesamte empfangene Meldung.
 
-.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 <a id="topic-schema"></a>
 
@@ -495,7 +495,7 @@ Setzen Sie anschließend das Modul zurück und starten Sie es erneut.
 
 C++ und C liefern UTF-8-Meldungen über die folgenden Rückruffunktionen.
 
-| [.NET](demos/CSharpConsoleApp/Program.cs) | [C](demos/CApp/main.c) / [C++](demos/CppApp/CppApp.cpp) |
+| [.NET](demos/default/CSharpConsoleApp/Program.cs) | [C](demos/default/CApp/main.c) / [C++](demos/default/CppApp/CppApp.cpp) |
 | --- | --- |
 | `RealLinkModuleConfig` | `rl2_config` |
 | `RealLinkClient` | [`rl2_module`](SpiralLab.RealLink2.CApi/include/reallink2_c.h) |
@@ -530,7 +530,7 @@ Führen Sie den Host außerhalb des UI-Threads aus und halten Sie das Modul bis 
 
 Eine EXE ruft in `Main` die Methode `ModuleHost.RunAsync` auf. Eine .NET-DLL benötigt kein `Main`. Der Launcher startet für jede DLL-Instanz einen eigenen `ModuleHost.exe`-Prozess.
 
-[CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
+[CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/default/CSharpServiceApp/ServiceModule.cs)
 
 Erstellen Sie eine .NET 10-Klassenbibliothek für AnyCPU oder x64.
 
@@ -610,7 +610,7 @@ Modulname, MQTT-Client und Protokolle verwenden dieselbe ID. Setzen Sie für den
 
 Das SDK liest die Einstellungen von Launcher automatisch. Der direkte Start verwendet dieselbe Main-Methode. Stoppen Sie die Module in Launcher.
 
-Starten Sie den Broker und führen Sie [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) mit F5 aus. `equipment/console/sequence/cycleHz` zeigt die gemessenen Schleifendurchläufe pro Sekunde.
+Starten Sie den Broker und führen Sie [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) mit F5 aus. `equipment/console/sequence/cycleHz` zeigt die gemessenen Schleifendurchläufe pro Sekunde.
 
 Bereiten Sie den Start in `OnInitializeAsync` und `OnStartingAsync` vor und warten Sie auf die Verbindung der Basisklasse.
 
@@ -629,7 +629,7 @@ Prüfen Sie nicht reagierende Prozesse manuell.
 ## Veröffentlichen und prüfen
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
+dotnet publish demos/default/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 Fügen Sie in Launcher `bin/publish/console/CSharpConsoleApp.exe` mit der ID `CSharpConsoleApp` zu `default` hinzu. Der externe Ausgabeordner wird ins Projekt kopiert. Starten Sie nur eine Instanz pro ID.

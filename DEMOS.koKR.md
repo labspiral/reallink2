@@ -51,13 +51,13 @@ bin/<Debug|Release>/projects/default/
 
 </details>
 
-[CApp](demos/CApp/main.c) 또는 [CppApp](demos/CppApp/CppApp.cpp)부터 살펴보세요. 시작·중지·리셋 함수는 런처 가이드에서 비교할 수 있습니다. [모듈 수명 주기](LAUNCHER.koKR.md#native-modules)
+[CApp](demos/default/CApp/main.c) 또는 [CppApp](demos/default/CppApp/CppApp.cpp)부터 살펴보세요. 시작·중지·리셋 함수는 런처 가이드에서 비교할 수 있습니다. [모듈 수명 주기](LAUNCHER.koKR.md#native-modules)
 
 런처는 등록한 모듈을 한 목록에서 관리합니다. 첫 열의 순번을 끌어 실행 순서를 정하세요.
 
 첫 열의 순번을 끌어 모듈의 실행 순서를 정하세요. 런처는 한 목록에서 활성화한 모듈을 위에서 아래로 시작하고 역순으로 중지합니다. 여러 항목을 선택해도 같은 순서를 따릅니다. 리셋과 디버깅에는 `ModuleHost` 연동이 필요합니다.
 
-[Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
+[Delphi](demos/default/DelphiApp/build.ps1) · `./demos/default/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
 <a id="equipment-examples"></a>
 
@@ -140,7 +140,7 @@ bin/Debug/projects/wafer_inspection/
 1. 브로커를 시작하고 **CSharpServiceApp**을 실행하세요. 실제 장치 없이 매번 0에서 시작하는 X축 이동을 보여 줍니다.
 
    ```powershell
-   dotnet run -f net9.0-windows --project demos/CSharpServiceApp
+   dotnet run -f net9.0-windows --project demos/default/CSharpServiceApp
    ```
 
 2. **WinFormsApp**, **VbApp**, **WpfApp**, **MFCApp**, **CppBuilderApp** 중 하나를 여세요. **Connect**를 누른 뒤 **Subscribe**로 상태·위치·결과를 먼저 구독하세요.
@@ -203,7 +203,7 @@ Visual Studio에서는 시작 버튼 옆에서 실행할 버전을 고르세요.
 Windows에 .NET Framework 4.8.1 대상 지정 팩을 설치하세요. `CSharpWebApp`은 ASP.NET Core를 사용하므로 .NET 8, 9, 10에서 실행합니다.
 
 ```powershell
-dotnet build demos/CSharpConsoleApp -c Release -f net481
+dotnet build demos/default/CSharpConsoleApp -c Release -f net481
 .\bin\Release\projects\default\modules\CSharpConsoleApp\net481\CSharpConsoleApp.exe
 ```
 
@@ -263,7 +263,7 @@ bin/Release/projects/default/modules/
 
 ## C와 C++로 JSON 주고받기
 
-[CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp) · [.NET / Native C API](API.koKR.md)
+[CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp) · [.NET / Native C API](API.koKR.md)
 
 1. `CApp`과 `CppApp`을 같은 구성으로 빌드합니다. `127.0.0.1:1883`에서 브로커를 시작합니다. 테스트 클라이언트로 `cApp/ready`와 `cppApp/ready`를 먼저 구독합니다.
 2. CppApp을 먼저 실행한 뒤 CApp을 실행하세요. 인자는 필요 없습니다. 런처에서는 CppApp을 CApp 위에 놓으세요.
@@ -294,7 +294,7 @@ Sampled에서 `cApp/ready`처럼 JSON을 보낼 토픽은 `directPublishTopics` 
 저장소 루트에서 Developer PowerShell을 열고 CppApp을 실행합니다.
 
 ```powershell
-msbuild demos/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
+msbuild demos/default/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CppApp/x64/CppApp.exe
 ```
 
@@ -320,13 +320,13 @@ CppApp을 먼저 실행한 뒤 CSharpConsoleApp을 시작하세요. 시작할 �
 
 | 데모 | 실행 방법 |
 | --- | --- |
-| [PythonApp](demos/PythonApp/main.py) | Windows에서 Python 3으로 실행합니다. 표준 라이브러리 `ctypes`가 Python 프로세스에 맞는 Release DLL을 불러옵니다. |
-| [DelphiApp](demos/DelphiApp/DelphiApp.dpr) | RAD Studio에서 DPR을 열고 Win32 또는 Win64로 빌드한 뒤 해당 Release DLL을 EXE 옆에 둡니다. C 함수 선언은 [RealLink2.pas](demos/DelphiApp/RealLink2.pas)에 있습니다. |
+| [PythonApp](demos/default/PythonApp/main.py) | Windows에서 Python 3으로 실행합니다. 표준 라이브러리 `ctypes`가 Python 프로세스에 맞는 Release DLL을 불러옵니다. |
+| [DelphiApp](demos/default/DelphiApp/DelphiApp.dpr) | RAD Studio에서 DPR을 열고 Win32 또는 Win64로 빌드한 뒤 해당 Release DLL을 EXE 옆에 둡니다. C 함수 선언은 [RealLink2.pas](demos/default/DelphiApp/RealLink2.pas)에 있습니다. |
 
 저장소 루트에서 Visual Studio 개발자 PowerShell로 실행합니다. 32비트 프로세스는 `/p:Platform=Win32`로 빌드한 `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`을 사용합니다. x64 DLL은 `SpiralLab.RealLink2.CApi/lib/x64/SpiralLab.RealLink2.CApi.dll`입니다.
 
 ```powershell
-python demos/PythonApp/main.py
+python demos/default/PythonApp/main.py
 ```
 
 ## C, C++, C#으로 Sampled 실습하기
@@ -398,7 +398,7 @@ dotnet publish SensorApp -c Release -o bin/publish/vision
 
 `bin/publish/vision/SensorApp.exe`를 `vision`으로 등록하고 시작하세요. `inspection/vision/result`를 구독한 뒤 `inspection/vision/input`에 숫자 `42.25`를 보내세요. 5초 안에 받은 JSON에서 `fresh`가 `true`인지 확인하세요.
 
-[EXE와 .NET DLL 모듈](LAUNCHER.koKR.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+[EXE와 .NET DLL 모듈](LAUNCHER.koKR.md#module-library) · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 ## Launcher · MQTT
 
@@ -460,7 +460,7 @@ F5로 실행하면 로컬 JSON과 CSV를 사용해 게이트웨이 모듈이 시
 <details>
 <summary>C# · 콘솔 (.NET 8+)</summary>
 
-`Program.cs`에서 첫 수신값을 최대 5초 기다립니다. [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)은 같은 `IMqtt` 인터페이스로 Sampled 입출력도 처리합니다.
+`Program.cs`에서 첫 수신값을 최대 5초 기다립니다. [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)은 같은 `IMqtt` 인터페이스로 Sampled 입출력도 처리합니다.
 
 ```csharp
 using System;
@@ -497,7 +497,7 @@ internal class Program
 <details>
 <summary>VB.NET · WinForms</summary>
 
-[Program.vb](demos/VbApp/Program.vb) · [Form1.vb](demos/VbApp/Form1.vb) · [Form1.Designer.vb](demos/VbApp/Form1.Designer.vb)
+[Program.vb](demos/default/VbApp/Program.vb) · [Form1.vb](demos/default/VbApp/Form1.vb) · [Form1.Designer.vb](demos/default/VbApp/Form1.Designer.vb)
 
 [Connect → Subscribe → Publish](#motion-demo)
 
@@ -525,7 +525,7 @@ If client.TryRead("motion/x/position", value) Then txtPosition.Text = value.Text
 <details>
 <summary>WinForms · C#</summary>
 
-[Program.cs](demos/WinFormsApp/Program.cs) · [Form1.cs](demos/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs)
+[Program.cs](demos/default/WinFormsApp/Program.cs) · [Form1.cs](demos/default/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/default/WinFormsApp/Form1.Designer.cs)
 
 [Connect → Subscribe → Publish](#motion-demo)
 
@@ -554,7 +554,7 @@ if (client.TryRead("motion/x/position", out value))
 <details>
 <summary>WPF · C#</summary>
 
-[Program.cs](demos/WpfApp/Program.cs) · [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs)
+[Program.cs](demos/default/WpfApp/Program.cs) · [MainWindow.xaml](demos/default/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/default/WpfApp/MainWindow.xaml.cs)
 
 [Connect → Subscribe → Publish](#platform-winforms) · 수신한 값은 `TryRead`로 로컬에서 읽습니다. 화면 타이머는 표시를 갱신하는 간격만 정합니다.
 
@@ -573,7 +573,7 @@ if (client.TryRead("motion/x/position", out value))
 <details>
 <summary>Windows 서비스 · .NET Worker</summary>
 
-[Program.cs](demos/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/CSharpServiceApp/ServiceModule.cs)
+[Program.cs](demos/default/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/default/CSharpServiceApp/ServiceModule.cs)
 
 시작할 때 `motion/x/cmd`와 `serviceApp/request`를 구독합니다. 이동 중에는 진행 상황을 발행하고 별도의 짧은 조회에만 `ReplyAsync`로 답합니다.
 
@@ -599,7 +599,7 @@ C와 C++은 `reallink2_c.h` 하나로 같은 UTF-8 C API를 사용합니다.
 
 MSVC는 대상에 맞는 가져오기 라이브러리를 연결하고 C++Builder는 `GetProcAddress`로 함수를 불러옵니다.
 
-시작·중지 콜백을 쓰려면 `rl2_module_host_run`을 호출하세요. 직접 연결할 때는 `rl2_mqtt_connect`를 사용합니다. 모든 작업이 끝나면 `rl2_mqtt_destroy`로 핸들을 해제합니다. [CppApp](demos/CppApp/CppApp.cpp)
+시작·중지 콜백을 쓰려면 `rl2_module_host_run`을 호출하세요. 직접 연결할 때는 `rl2_mqtt_connect`를 사용합니다. 모든 작업이 끝나면 `rl2_mqtt_destroy`로 핸들을 해제합니다. [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```cpp
 #include <windows.h>
@@ -647,7 +647,7 @@ int main()
 <details>
 <summary>MFC · C++</summary>
 
-[MFCApp.cpp](demos/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/MFCApp/MFCApp.vcxproj)
+[MFCApp.cpp](demos/default/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/default/MFCApp/MFCApp.vcxproj)
 
 수신 콜백에서 상태와 결과의 최신 문자열을 보관합니다. 숫자 위치는 SDK에서 읽습니다. 발행 함수의 마지막 0은 Retain을 끕니다.
 
@@ -671,7 +671,7 @@ bool sent = subscribed && rl2_mqtt_publish_json(client_, "motion/x/cmd", json, 1
 <details>
 <summary>C++Builder · VCL</summary>
 
-[Unit1.cpp](demos/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/CppBuilderApp/CppBuilderApp.cbproj)
+[Unit1.cpp](demos/default/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/default/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/default/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/default/CppBuilderApp/CppBuilderApp.cbproj)
 
 C++Builder XE4 이상에서 Win32 또는 Win64로 빌드하세요. 프로젝트가 해당 DLL을 복사합니다. 수신 콜백에서 상태와 결과의 최신 문자열을 보관합니다. 숫자 위치는 SDK에서 읽습니다. 발행 함수의 마지막 0은 Retain을 끕니다.
 
@@ -695,7 +695,7 @@ bool sent = subscribed && api.publish_json(client, "motion/x/cmd", json, 1, 0);
 <details>
 <summary>C17 · Windows</summary>
 
-[reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h)를 포함하고 대상에 맞는 임포트 라이브러리를 연결하세요. 연결 콜백에서 구독과 발행을 요청하고 메인 스레드에서 수신을 확인한 뒤 클라이언트를 해제합니다. [CApp](demos/CApp/main.c)
+[reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h)를 포함하고 대상에 맞는 임포트 라이브러리를 연결하세요. 연결 콜백에서 구독과 발행을 요청하고 메인 스레드에서 수신을 확인한 뒤 클라이언트를 해제합니다. [CApp](demos/default/CApp/main.c)
 
 ```c
 #include <windows.h>
@@ -747,7 +747,7 @@ int main(void)
 <details>
 <summary>Python 3 · ctypes</summary>
 
-[main.py](demos/PythonApp/main.py) · [reallink.py](demos/PythonApp/reallink.py)
+[main.py](demos/default/PythonApp/main.py) · [reallink.py](demos/default/PythonApp/reallink.py)
 
 아래 코드는 연결한 뒤 실행하는 부분입니다. 전체 예제는 연결과 각 호출의 성공 여부를 확인하고 수신을 최대 5초 기다립니다. 중지하면 연결을 해제합니다.
 
@@ -770,7 +770,7 @@ if api.rl2_mqtt_subscribe(client, topic, 1, 0):
 <details>
 <summary>Delphi · Win32 / Win64</summary>
 
-[DelphiApp.dpr](demos/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/DelphiApp/RealLink2.pas)
+[DelphiApp.dpr](demos/default/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/default/DelphiApp/RealLink2.pas)
 
 아래 코드는 연결한 뒤 실행하는 부분입니다. 전체 예제는 연결과 각 호출의 성공 여부를 확인하고 수신을 최대 5초 기다립니다. 중지하면 연결을 해제합니다.
 
@@ -793,12 +793,12 @@ Writeln(AnsiString(SpeedTopic), ' = ', Speed:0:1, ' mm/s');
 <details>
 <summary>웹 · ASP.NET Core + JavaScript</summary>
 
-[Program.cs](demos/CSharpWebApp/Program.cs) · [app.js](demos/CSharpWebApp/wwwroot/app.js)
+[Program.cs](demos/default/CSharpWebApp/Program.cs) · [app.js](demos/default/CSharpWebApp/wwwroot/app.js)
 
 **CSharpWebApp**에서도 `http://127.0.0.1:5080`을 열어 같은 순서로 실습할 수 있습니다. **Send request**는 `serviceApp/request`로 서비스 상태를 묻고 최대 3초간 답을 기다립니다. 이동 중에도 조회할 수 있습니다. 이동 완료는 `motion/x/result`에서 확인하세요.
 
 ```powershell
-dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+dotnet run -f net9.0 --project demos/default/CSharpWebApp --no-launch-profile
 ```
 
 ```csharp

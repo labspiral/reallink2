@@ -261,7 +261,7 @@ if (bytes > 0) {
 }
 ```
 
-[CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp)
+[CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp)
 
 <details>
 <summary>전체 코드로 실행하기 · C17 / Windows</summary>
@@ -345,7 +345,7 @@ Console.WriteLine(PayloadHelper.FromString(reply));
 
 콘솔 예제에서는 `cppApp/check`를 구독하는 `CppApp`을 먼저 실행하세요.
 
-### [CApp](demos/CApp/main.c) → [CppApp](demos/CppApp/CppApp.cpp)
+### [CApp](demos/default/CApp/main.c) → [CppApp](demos/default/CppApp/CppApp.cpp)
 
 이 C 예제는 최대 2초 동안 기다립니다. 수신 콜백이나 제어 루프 밖에서 호출하세요. `NULL`이면 읽을 응답이 없습니다. `bytes`만큼만 읽고, 보관하려면 같은 스레드의 다음 요청 전에 복사하세요. 포인터는 직접 해제하지 마세요.
 
@@ -363,7 +363,7 @@ else puts("No reply");
 rl2_mqtt_reply_json(client, response_topic, "{\"ready\":true}", ticket, 1, 0);
 ```
 
-### .NET → [CppApp](demos/CppApp/CppApp.cpp)
+### .NET → [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```csharp
 var answer = await client.RequestAsync("cppApp/check", new { id = 7 }, TimeSpan.FromSeconds(2));
@@ -410,7 +410,7 @@ if (rl2_mqtt_try_read(client, "motion/x/position", 250, &position))
 <details>
 <summary>자세히 알아보기 · .NET / C</summary>
 
-### .NET · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+### .NET · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 ```csharp
 var config = new RealLinkSampledModuleConfig(
@@ -435,7 +435,7 @@ static async Task<bool> RunCycleAsync(IMqtt module)
 }
 ```
 
-### C · [CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp)
+### C · [CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```c
 rl2_config config = { 0 };
@@ -560,11 +560,11 @@ C의 일반 숫자 저장 공간에는 최대 4,096개 토픽을 담습니다. �
 
 </details>
 
-[CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
+[CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/default/CSharpServiceApp/ServiceModule.cs)
 
-[reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr)
+[reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/default/CApp/main.c) · [Python](demos/default/PythonApp/main.py) · [Delphi](demos/default/DelphiApp/DelphiApp.dpr)
 
-[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/MFCApp.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
+[CppApp](demos/default/CppApp/CppApp.cpp) · [MFC](demos/default/MFCApp/MFCApp.cpp) · [C++Builder](demos/default/CppBuilderApp/Unit1.cpp)
 
 <a id="topics"></a>
 

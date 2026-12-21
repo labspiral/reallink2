@@ -3,18 +3,13 @@
     <OutputType>WinExe</OutputType>
     <TargetFrameworks>net9.0-windows;net8.0-windows;net481</TargetFrameworks>
     <TargetFrameworks Condition="'$(NETCoreAppMaximumVersion)' >= '10.0'">$(TargetFrameworks);net10.0-windows</TargetFrameworks>
-    <UseWindowsForms>true</UseWindowsForms>
-    <RootNamespace>VbApp</RootNamespace>
-    <StartupObject>VbApp.Program</StartupObject>
-    <OptionStrict>On</OptionStrict>
-    <OutputPath>..\..\bin\$(Configuration)\projects\default\modules\$(MSBuildProjectName)\</OutputPath>
+    <UseWPF>true</UseWPF>
+    <StartupObject>WpfApp.Program</StartupObject>
+    <OutputPath>..\..\..\bin\$(Configuration)\projects\default\modules\$(MSBuildProjectName)\</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <Compile Update="Form1.vb" SubType="Form" />
-    <Compile Update="Form1.Designer.vb" DependentUpon="Form1.vb" />
-    <EmbeddedResource Update="Form1.resx" DependentUpon="Form1.vb" />
   </ItemGroup>
 </Project>

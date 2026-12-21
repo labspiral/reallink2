@@ -4,6 +4,10 @@
 
 [README](README.viVN.md)
 
+## v1.1.1 (2026.12.21)
+
+- Broker hỗ trợ duyệt cây chủ đề và tạm dừng cuộn khi truy vết. Cả Broker và Launcher đều cải thiện cách di chuyển bằng bàn phím.
+
 ## v1.1.0 (2026.12.21)
 
 - Broker hiển thị chủ đề theo từng mũi tên. Launcher nhóm các sự kiện gần nhau và khóa cấu hình mô-đun khi máy chạy.

@@ -55,13 +55,13 @@ bin/<Debug|Release>/projects/default/
 
 </details>
 
-まず [CApp](demos/CApp/main.c) または [CppApp](demos/CppApp/CppApp.cpp) をご覧ください。開始、停止、リセットの関数はランチャーガイドで比較できます。 [モジュールのライフサイクル](LAUNCHER.jaJP.md#native-modules)
+まず [CApp](demos/default/CApp/main.c) または [CppApp](demos/default/CppApp/CppApp.cpp) をご覧ください。開始、停止、リセットの関数はランチャーガイドで比較できます。 [モジュールのライフサイクル](LAUNCHER.jaJP.md#native-modules)
 
 登録したモジュールは一つの一覧で管理します。先頭列をドラッグして起動順を変更できます。
 
 一覧の先頭列をドラッグしてモジュールの順序を決めます。有効な項目を上から順に起動し、逆順に停止します。複数選択でも同じ順序です。リセットとデバッグには `ModuleHost` が必要です。
 
-[Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
+[Delphi](demos/default/DelphiApp/build.ps1) · `./demos/default/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
 <a id="equipment-examples"></a>
 
@@ -144,7 +144,7 @@ Broker で `equipment/wafer_inspection/01/#` を購読します。`control/cmd` 
 1. ブローカーを起動し、**CSharpServiceApp** を実行します。実機は使いません。毎回 0 から移動します。
 
    ```powershell
-   dotnet run -f net9.0-windows --project demos/CSharpServiceApp
+   dotnet run -f net9.0-windows --project demos/default/CSharpServiceApp
    ```
 
 2. **WinFormsApp**、**VbApp**、**WpfApp**、**MFCApp**、**CppBuilderApp** のいずれかを開きます。**Connect** を押し、**Subscribe** で状態、位置、結果を先に購読します。
@@ -207,7 +207,7 @@ Visual Studio では開始ボタンの横で対象を選択します。コマン
 Windows に .NET Framework 4.8.1 ターゲットパックをインストールします。`CSharpWebApp` は ASP.NET Core を使うため .NET 8、9、10 で実行します。
 
 ```powershell
-dotnet build demos/CSharpConsoleApp -c Release -f net481
+dotnet build demos/default/CSharpConsoleApp -c Release -f net481
 .\bin\Release\projects\default\modules\CSharpConsoleApp\net481\CSharpConsoleApp.exe
 ```
 
@@ -260,7 +260,7 @@ bin/Release/projects/default/modules/
 
 ## C と C++ で JSON を送受信する
 
-[CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp) · [.NET / Native C API](API.jaJP.md)
+[CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp) · [.NET / Native C API](API.jaJP.md)
 
 1. `CApp` と `CppApp` を同じ構成でビルドし、`127.0.0.1:1883` でブローカーを起動します。テストクライアントで先に `cApp/ready` と `cppApp/ready` を購読します。
 2. CppApp、CApp の順に引数なしで起動します。ランチャーでは CppApp を CApp の上に置きます。
@@ -286,10 +286,10 @@ Sampled で `cApp/ready` などの JSON トピックは `directPublishTopics` �
 
 `writeTopics` と `write_topics` は数値専用です。
 
-## [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) ↔ [CppApp](demos/CppApp/CppApp.cpp)
+## [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) ↔ [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```powershell
-msbuild demos/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
+msbuild demos/default/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CppApp/x64/CppApp.exe
 ```
 
@@ -300,7 +300,7 @@ C# は起動時に `b/test` を送信します。
 C++ は `cppApp/request` の内容を返し、C# は `consoleApp/request` に応答します。
 
 ```powershell
-dotnet run -f net9.0 --project demos/CSharpConsoleApp
+dotnet run -f net9.0 --project demos/default/CSharpConsoleApp
 ```
 
 ### C、C++、C# で Sampled を試す
@@ -376,11 +376,11 @@ CApp、CppApp、CSharpConsoleApp の実行頻度を比べてみましょう。�
 
 | デモ | コンポーネント |
 | --- | --- |
-| [PythonApp](demos/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/PythonApp/reallink.py) |
-| [DelphiApp](demos/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/DelphiApp/RealLink2.pas) |
+| [PythonApp](demos/default/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/default/PythonApp/reallink.py) |
+| [DelphiApp](demos/default/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/default/DelphiApp/RealLink2.pas) |
 
 ```powershell
-python demos/PythonApp/main.py
+python demos/default/PythonApp/main.py
 ```
 
 - `/p:Platform=Win32` → `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`
@@ -406,7 +406,7 @@ dotnet publish SensorApp -c Release -o bin/publish/vision
 
 `bin/publish/vision/SensorApp.exe` を `vision` として登録し、起動します。`inspection/vision/result` を購読し、`inspection/vision/input` に数値 `42.25` を送ります。5 秒以内に受信した JSON で `fresh` が `true` になることを確認します。
 
-[EXE と .NET DLL のモジュール](LAUNCHER.jaJP.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+[EXE と .NET DLL のモジュール](LAUNCHER.jaJP.md#module-library) · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 ## Launcher · MQTT
 
@@ -468,7 +468,7 @@ F5 でローカルの JSON と CSV を使用してゲートウェイモジュー
 <details>
 <summary>C# · コンソール (.NET 8+)</summary>
 
-`Program.cs` · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · `IMqtt` · `CancellationTokenSource(TimeSpan.FromSeconds(5))`
+`Program.cs` · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · `IMqtt` · `CancellationTokenSource(TimeSpan.FromSeconds(5))`
 
 ```csharp
 using System;
@@ -505,7 +505,7 @@ internal class Program
 <details>
 <summary>VB.NET · WinForms</summary>
 
-[Program.vb](demos/VbApp/Program.vb) · [Form1.vb](demos/VbApp/Form1.vb) · [Form1.Designer.vb](demos/VbApp/Form1.Designer.vb)
+[Program.vb](demos/default/VbApp/Program.vb) · [Form1.vb](demos/default/VbApp/Form1.vb) · [Form1.Designer.vb](demos/default/VbApp/Form1.Designer.vb)
 
 [Connect → Subscribe → Publish](#motion-demo)
 
@@ -533,7 +533,7 @@ If client.TryRead("motion/x/position", value) Then txtPosition.Text = value.Text
 <details>
 <summary>WinForms · C#</summary>
 
-[Program.cs](demos/WinFormsApp/Program.cs) · [Form1.cs](demos/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs)
+[Program.cs](demos/default/WinFormsApp/Program.cs) · [Form1.cs](demos/default/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/default/WinFormsApp/Form1.Designer.cs)
 
 [Connect → Subscribe → Publish](#motion-demo)
 
@@ -562,7 +562,7 @@ if (client.TryRead("motion/x/position", out value))
 <details>
 <summary>WPF · C#</summary>
 
-[Program.cs](demos/WpfApp/Program.cs) · [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs)
+[Program.cs](demos/default/WpfApp/Program.cs) · [MainWindow.xaml](demos/default/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/default/WpfApp/MainWindow.xaml.cs)
 
 [Connect → Subscribe → Publish](#platform-winforms) · 受信後に `TryRead` でローカルの値を読みます。画面のタイマーで表示の更新間隔を決めます。
 
@@ -581,7 +581,7 @@ if (client.TryRead("motion/x/position", out value))
 <details>
 <summary>Windows サービス · .NET Worker</summary>
 
-[Program.cs](demos/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/CSharpServiceApp/ServiceModule.cs)
+[Program.cs](demos/default/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/default/CSharpServiceApp/ServiceModule.cs)
 
 起動時に `motion/x/cmd` と `serviceApp/request` を購読します。移動中は進捗を発行し、短い照会だけに `ReplyAsync` で応答します。
 
@@ -605,7 +605,7 @@ await PublishAsync("motion/x/result", new { id, status = "Completed", position =
 
 C と C++ は `reallink2_c.h` で同じ UTF-8 C API を使います。
 
-MSVC は対応するインポートライブラリをリンクし、C++Builder は `GetProcAddress` で関数を読み込みます。 起動・停止のコールバックには `rl2_module_host_run`、直接接続には `rl2_mqtt_connect` を使います。すべての処理が終わったら `rl2_mqtt_destroy` でハンドルを解放します。 [CppApp](demos/CppApp/CppApp.cpp)
+MSVC は対応するインポートライブラリをリンクし、C++Builder は `GetProcAddress` で関数を読み込みます。 起動・停止のコールバックには `rl2_module_host_run`、直接接続には `rl2_mqtt_connect` を使います。すべての処理が終わったら `rl2_mqtt_destroy` でハンドルを解放します。 [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```cpp
 #include <windows.h>
@@ -653,7 +653,7 @@ int main()
 <details>
 <summary>MFC · C++</summary>
 
-[MFCApp.cpp](demos/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/MFCApp/MFCApp.vcxproj)
+[MFCApp.cpp](demos/default/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/default/MFCApp/MFCApp.vcxproj)
 
 受信コールバックで最新の状態と結果の文字列を保持します。数値の位置は SDK から読みます。発行時の最後の 0 は Retain を無効にします。
 
@@ -677,7 +677,7 @@ bool sent = subscribed && rl2_mqtt_publish_json(client_, "motion/x/cmd", json, 1
 <details>
 <summary>C++Builder · VCL</summary>
 
-[Unit1.cpp](demos/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/CppBuilderApp/CppBuilderApp.cbproj)
+[Unit1.cpp](demos/default/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/default/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/default/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/default/CppBuilderApp/CppBuilderApp.cbproj)
 
 C++Builder XE4 以降で Win32 または Win64 向けにビルドします。対応する DLL は自動でコピーされます。 受信コールバックで最新の状態と結果の文字列を保持します。数値の位置は SDK から読みます。発行時の最後の 0 は Retain を無効にします。
 
@@ -705,7 +705,7 @@ bool sent = subscribed && api.publish_json(client, "motion/x/cmd", json, 1, 0);
 
 `rl2_mqtt_destroy` が戻るまでコールバックを保持します。
 
-デモは 5 秒待ち、失敗時は 0 以外を返します。 [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c)
+デモは 5 秒待ち、失敗時は 0 以外を返します。 [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/default/CApp/main.c)
 
 ```c
 #include <windows.h>
@@ -757,7 +757,7 @@ int main(void)
 <details>
 <summary>Python 3 · ctypes</summary>
 
-[main.py](demos/PythonApp/main.py) · [reallink.py](demos/PythonApp/reallink.py)
+[main.py](demos/default/PythonApp/main.py) · [reallink.py](demos/default/PythonApp/reallink.py)
 
 以下は接続後の抜粋です。サンプル全体では接続と各処理の成功を確認し、受信を最大 5 秒待ち、停止時に切断します。
 
@@ -780,7 +780,7 @@ if api.rl2_mqtt_subscribe(client, topic, 1, 0):
 <details>
 <summary>Delphi · Win32 / Win64</summary>
 
-[DelphiApp.dpr](demos/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/DelphiApp/RealLink2.pas)
+[DelphiApp.dpr](demos/default/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/default/DelphiApp/RealLink2.pas)
 
 以下は接続後の抜粋です。サンプル全体では接続と各処理の成功を確認し、受信を最大 5 秒待ち、停止時に切断します。
 
@@ -803,12 +803,12 @@ Writeln(AnsiString(SpeedTopic), ' = ', Speed:0:1, ' mm/s');
 <details>
 <summary>Web · ASP.NET Core + JavaScript</summary>
 
-[Program.cs](demos/CSharpWebApp/Program.cs) · [app.js](demos/CSharpWebApp/wwwroot/app.js)
+[Program.cs](demos/default/CSharpWebApp/Program.cs) · [app.js](demos/default/CSharpWebApp/wwwroot/app.js)
 
 **CSharpWebApp** の `http://127.0.0.1:5080` でも同じ操作ができます。**Send request** は `serviceApp/request` にサービスの状態を問い合わせ、最大 3 秒待ちます。移動中も照会できます。移動の完了は `motion/x/result` で確認します。
 
 ```powershell
-dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+dotnet run -f net9.0 --project demos/default/CSharpWebApp --no-launch-profile
 ```
 
 ```csharp

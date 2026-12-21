@@ -261,7 +261,7 @@ Llama a estas funciones fuera del bucle de control. El orden de las claves y el 
 }
 ```
 
-[CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp)
+[CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp)
 
 <details>
 <summary>Ejecutar el ejemplo completo · C17 / Windows</summary>
@@ -345,7 +345,7 @@ Con `await`, la interfaz sigue disponible mientras llega la respuesta. `Request`
 
 Para los ejemplos de consola, inicie primero `CppApp`, que se suscribe a `cppApp/check`.
 
-### [CApp](demos/CApp/main.c) → [CppApp](demos/CppApp/CppApp.cpp)
+### [CApp](demos/default/CApp/main.c) → [CppApp](demos/default/CppApp/CppApp.cpp)
 
 C espera hasta 2 segundos. Haga la llamada fuera de la función de recepción y del bucle de control. `NULL` indica que no hay respuesta válida. Lea solo `bytes` bytes y cópielos antes de la siguiente petición en el mismo hilo. No libere el puntero.
 
@@ -363,7 +363,7 @@ Responda dentro de la función que recibe la petición. Use los mismos `response
 rl2_mqtt_reply_json(client, response_topic, "{\"ready\":true}", ticket, 1, 0);
 ```
 
-### .NET → [CppApp](demos/CppApp/CppApp.cpp)
+### .NET → [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```csharp
 var answer = await client.RequestAsync("cppApp/check", new { id = 7 }, TimeSpan.FromSeconds(2));
@@ -410,7 +410,7 @@ En el ejemplo se comprueban las salidas cada 10 ms. Si escribe 1, 2 y 3 entre co
 <details>
 <summary>Más información · .NET / C</summary>
 
-### .NET · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+### .NET · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 ```csharp
 var config = new RealLinkSampledModuleConfig(
@@ -435,7 +435,7 @@ static async Task<bool> RunCycleAsync(IMqtt module)
 }
 ```
 
-### C · [CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp)
+### C · [CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```c
 rl2_config config = { 0 };
@@ -560,11 +560,11 @@ Usa `rl2_module_host_run` para procesar el inicio y la parada o `rl2_mqtt_connec
 
 </details>
 
-[CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
+[CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/default/CSharpServiceApp/ServiceModule.cs)
 
-[reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr)
+[reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/default/CApp/main.c) · [Python](demos/default/PythonApp/main.py) · [Delphi](demos/default/DelphiApp/DelphiApp.dpr)
 
-[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/MFCApp.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
+[CppApp](demos/default/CppApp/CppApp.cpp) · [MFC](demos/default/MFCApp/MFCApp.cpp) · [C++Builder](demos/default/CppBuilderApp/Unit1.cpp)
 
 <a id="topics"></a>
 

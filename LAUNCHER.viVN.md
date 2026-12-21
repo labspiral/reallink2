@@ -2,7 +2,7 @@
 
 [English](LAUNCHER.md) · [한국어](LAUNCHER.koKR.md) · [简体中文](LAUNCHER.zhCN.md) · [日本語](LAUNCHER.jaJP.md) · [Deutsch](LAUNCHER.deDE.md) · [Español](LAUNCHER.esES.md)
 
-[README](README.viVN.md) · [Broker](BROKER.viVN.md) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [Lược đồ chủ đề](#topic-schema) · [Cấu hình gateway](#gateway-settings) · [.NET / Native C API](API.viVN.md)
+[README](README.viVN.md) · [Broker](BROKER.viVN.md) · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [Lược đồ chủ đề](#topic-schema) · [Cấu hình gateway](#gateway-settings) · [.NET / Native C API](API.viVN.md)
 
 RealLink2 Launcher (`SpiralLab.RealLink2.Launcher`) khởi động và dừng các mô-đun của thiết bị, đồng thời hiển thị trạng thái và nhật ký của từng mô-đun.
 
@@ -51,7 +51,7 @@ Trạng thái mô-đun và kết nối MQTT hiển thị riêng. Sau khi **Đặ
 3. Trong **Thêm mô-đun**, nhập ID duy nhất và đường dẫn tính từ thư mục gốc của dự án đã chọn, chẳng hạn `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe`. EXE / .NET DLL trong dự án chạy tại chỗ dù tên thư mục khác ID. Nếu chọn EXE / .NET DLL bên ngoài, toàn bộ thư mục phát hành được sao chép vào `modules/<ID>/`. Hãy dùng thư mục riêng đáng tin cậy. Xóa mục vẫn giữ lại các tệp. Dừng mô-đun trước khi thay tệp.
 4. Kéo hàng ở cột đầu tiên hoặc dùng mũi tên lên và xuống. Khi khởi động thiết bị, các mô-đun đã bật sẽ chạy lần lượt từ trên xuống dưới.
 
-   Giữ Ctrl hoặc Shift để chọn nhiều hàng. Các nút bên dưới chỉ tác động đến những hàng đã chọn. Mô-đun khởi động theo thứ tự danh sách, dừng và đặt lại theo thứ tự ngược lại. Cần `ModuleHost` để đặt lại và gỡ lỗi. Khi chuyển sang dự án trống, Launcher hỏi bạn có muốn quét thư mục mô-đun hay không. Nếu hủy, danh sách vẫn trống. Ngay khi đổi dự án, giữ Shift và nhấp vào dòng cuối để chọn từ dòng đầu.
+   Dùng ↑ và ↓ để chuyển từng dòng, Page Up và Page Down để chuyển từng trang. Giữ Ctrl hoặc Shift để chọn nhiều hàng. Các nút bên dưới chỉ tác động đến những hàng đã chọn. Mô-đun khởi động theo thứ tự danh sách, dừng và đặt lại theo thứ tự ngược lại. Cần `ModuleHost` để đặt lại và gỡ lỗi. Khi chuyển sang dự án trống, Launcher hỏi bạn có muốn quét thư mục mô-đun hay không. Nếu hủy, danh sách vẫn trống. Ngay khi đổi dự án, giữ Shift và nhấp vào dòng cuối để chọn từ dòng đầu.
 
 Dừng mọi tiến trình do Launcher khởi chạy trước khi bật, thêm, dò tìm, đổi thứ tự, xóa, cập nhật mô-đun hoặc sửa cổng kết nối. Bạn vẫn có thể tìm kiếm, xem trạng thái và dừng mô-đun.
 
@@ -293,7 +293,7 @@ Chỉ có thể buộc dừng tiến trình do Launcher mở sau khi xác nhận
 
 Chọn dòng có cảnh báo hoặc lỗi. Khung dưới giữ nguyên các chỗ xuống dòng và tự ngắt dòng dài. Cuộn xuống hoặc kéo thanh phân cách lên để xem thêm. **Sao chép** lấy toàn bộ thông báo đã nhận.
 
-.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 <a id="topic-schema"></a>
 
@@ -475,7 +475,7 @@ Với `Error`, hãy kiểm tra `ErrorMessage` và thông tin ngoại lệ trư�
 
 C++ và C trả về thông báo UTF-8 qua các hàm gọi lại dưới đây.
 
-| [.NET](demos/CSharpConsoleApp/Program.cs) | [C](demos/CApp/main.c) / [C++](demos/CppApp/CppApp.cpp) |
+| [.NET](demos/default/CSharpConsoleApp/Program.cs) | [C](demos/default/CApp/main.c) / [C++](demos/default/CppApp/CppApp.cpp) |
 | --- | --- |
 | `RealLinkModuleConfig` | `rl2_config` |
 | `RealLinkClient` | [`rl2_module`](SpiralLab.RealLink2.CApi/include/reallink2_c.h) |
@@ -508,7 +508,7 @@ Hãy chạy trình quản lý trên luồng riêng ngoài luồng giao diện v�
 
 EXE gọi `ModuleHost.RunAsync` trong `Main`. DLL .NET không cần `Main`. Launcher mở một tiến trình `ModuleHost.exe` riêng cho mỗi phiên bản DLL đang chạy.
 
-[CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
+[CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/default/CSharpServiceApp/ServiceModule.cs)
 
 Biên dịch thư viện lớp .NET 10 cho AnyCPU hoặc x64. Chỉ công khai một lớp cụ thể kế thừa `RealLinkClient` với hàm tạo công khai nhận `RealLinkModuleConfig`. Tiến trình chủ truyền ID đã đăng ký và bật tự động kết nối lại theo mặc định.
 
@@ -584,7 +584,7 @@ Tên mô-đun, kết nối MQTT và nhật ký dùng chung một ID. Đặt `Cli
 
 SDK tự đọc cấu hình từ Launcher. Khi chạy trực tiếp, ứng dụng vẫn dùng cùng hàm Main. Dừng mô-đun trong Launcher.
 
-Khởi động broker rồi chạy [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) bằng F5. Xem số vòng lặp thực tế mỗi giây tại `equipment/console/sequence/cycleHz`.
+Khởi động broker rồi chạy [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) bằng F5. Xem số vòng lặp thực tế mỗi giây tại `equipment/console/sequence/cycleHz`.
 
 Chuẩn bị trong `OnInitializeAsync` và `OnStartingAsync`, chờ lớp cơ sở kết nối.
 
@@ -603,7 +603,7 @@ Người vận hành cần kiểm tra tiến trình không phản hồi.
 ## Phát hành và kiểm tra
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
+dotnet publish demos/default/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 Trong Launcher, thêm `bin/publish/console/CSharpConsoleApp.exe` với ID `CSharpConsoleApp` vào dự án `default`. Thư mục phát hành bên ngoài sẽ được sao chép vào dự án. Mỗi ID chỉ chạy một phiên bản.

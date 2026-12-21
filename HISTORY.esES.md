@@ -4,6 +4,10 @@
 
 [README](README.esES.md)
 
+## v1.1.1 (2026.12.21)
+
+- El broker permite explorar temas en un árbol y pausar el desplazamiento de la traza. Mejoró la navegación con teclado en Broker y Launcher.
+
 ## v1.1.0 (2026.12.21)
 
 - El bróker muestra temas por flecha. El lanzador agrupa eventos cercanos y bloquea los cambios de configuración durante la operación.

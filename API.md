@@ -261,7 +261,7 @@ Keep these calls outside the control loop. The dump below is for display. It may
 }
 ```
 
-[CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp)
+[CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp)
 
 <details>
 <summary>Run the full example · C17 / Windows</summary>
@@ -345,7 +345,7 @@ Console.WriteLine(PayloadHelper.FromString(reply));
 
 For the console examples, start `CppApp` first. It subscribes to `cppApp/check`.
 
-### [CApp](demos/CApp/main.c) → [CppApp](demos/CppApp/CppApp.cpp)
+### [CApp](demos/default/CApp/main.c) → [CppApp](demos/default/CppApp/CppApp.cpp)
 
 C waits up to 2 seconds here. Call it outside message callbacks and the control loop. `NULL` means no usable reply. Read only `bytes` bytes. Copy them before the next request on this thread. Never free the pointer.
 
@@ -363,7 +363,7 @@ Answer inside the request callback. Pass back the same `response_topic` and `tic
 rl2_mqtt_reply_json(client, response_topic, "{\"ready\":true}", ticket, 1, 0);
 ```
 
-### .NET → [CppApp](demos/CppApp/CppApp.cpp)
+### .NET → [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```csharp
 var answer = await client.RequestAsync("cppApp/check", new { id = 7 }, TimeSpan.FromSeconds(2));
@@ -410,7 +410,7 @@ The worker checks every 10 ms in this example. If you publish 1, 2 and 3 between
 <details>
 <summary>More details · .NET / C</summary>
 
-### .NET · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+### .NET · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 ```csharp
 var config = new RealLinkSampledModuleConfig(
@@ -435,7 +435,7 @@ static async Task<bool> RunCycleAsync(IMqtt module)
 }
 ```
 
-### C · [CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp)
+### C · [CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```c
 rl2_config config = { 0 };
@@ -560,11 +560,11 @@ For lifecycle callbacks use `rl2_module_host_run`. For a direct connection use `
 
 </details>
 
-[CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
+[CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/default/CSharpServiceApp/ServiceModule.cs)
 
-[reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr)
+[reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/default/CApp/main.c) · [Python](demos/default/PythonApp/main.py) · [Delphi](demos/default/DelphiApp/DelphiApp.dpr)
 
-[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/MFCApp.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
+[CppApp](demos/default/CppApp/CppApp.cpp) · [MFC](demos/default/MFCApp/MFCApp.cpp) · [C++Builder](demos/default/CppBuilderApp/Unit1.cpp)
 
 <a id="topics"></a>
 

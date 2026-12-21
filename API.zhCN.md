@@ -261,7 +261,7 @@ if (bytes > 0) {
 }
 ```
 
-[CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp)
+[CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp)
 
 <details>
 <summary>运行完整示例 · C17 / Windows</summary>
@@ -345,7 +345,7 @@ Console.WriteLine(PayloadHelper.FromString(reply));
 
 运行控制台示例时，先启动订阅 `cppApp/check` 的 `CppApp`。
 
-### [CApp](demos/CApp/main.c) → [CppApp](demos/CppApp/CppApp.cpp)
+### [CApp](demos/default/CApp/main.c) → [CppApp](demos/default/CppApp/CppApp.cpp)
 
 这里 C 最多等 2 秒。请在回调和控制循环之外调用。`NULL` 表示没有可用的回复。只读 `bytes` 个字节，需要保存时在本线程下次请求前复制。不要释放指针。
 
@@ -363,7 +363,7 @@ else puts("No reply");
 rl2_mqtt_reply_json(client, response_topic, "{\"ready\":true}", ticket, 1, 0);
 ```
 
-### .NET → [CppApp](demos/CppApp/CppApp.cpp)
+### .NET → [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```csharp
 var answer = await client.RequestAsync("cppApp/check", new { id = 7 }, TimeSpan.FromSeconds(2));
@@ -410,7 +410,7 @@ if (rl2_mqtt_try_read(client, "motion/x/position", 250, &position))
 <details>
 <summary>查看细节 · .NET / C</summary>
 
-### .NET · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+### .NET · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 ```csharp
 var config = new RealLinkSampledModuleConfig(
@@ -435,7 +435,7 @@ static async Task<bool> RunCycleAsync(IMqtt module)
 }
 ```
 
-### C · [CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp)
+### C · [CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```c
 rl2_config config = { 0 };
@@ -560,11 +560,11 @@ C 的普通数字缓存最多保存 4,096 个主题。名称总长最多 1,048,5
 
 </details>
 
-[CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
+[CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/default/CSharpServiceApp/ServiceModule.cs)
 
-[reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr)
+[reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/default/CApp/main.c) · [Python](demos/default/PythonApp/main.py) · [Delphi](demos/default/DelphiApp/DelphiApp.dpr)
 
-[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/MFCApp.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
+[CppApp](demos/default/CppApp/CppApp.cpp) · [MFC](demos/default/MFCApp/MFCApp.cpp) · [C++Builder](demos/default/CppBuilderApp/Unit1.cpp)
 
 <a id="topics"></a>
 

@@ -4,6 +4,10 @@
 
 [README](README.deDE.md)
 
+## v1.1.1 (2026.12.21)
+
+- Im Broker lassen sich Topics im Baum durchsuchen und die Trace-Ansicht anhalten. Die Tastaturnavigation in Broker und Launcher wurde verbessert.
+
 ## v1.1.0 (2026.12.21)
 
 - Broker zeigt die Themen je Pfeil. Launcher gruppiert zeitnahe Ereignisse und sperrt die Modulkonfiguration im Betrieb.

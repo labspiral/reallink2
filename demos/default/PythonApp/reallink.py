@@ -33,7 +33,7 @@ def load_client():
     source = Path(__file__).resolve()
     library = source.with_name(f"SpiralLab.RealLink2.CApi{suffix}.dll")
     if not library.is_file():
-        library = source.parents[2] / "SpiralLab.RealLink2.CApi" / "lib" / platform / library.name
+        library = source.parents[3] / "SpiralLab.RealLink2.CApi" / "lib" / platform / library.name
     dll = ct.CDLL(str(library))
     handle, text, number = ct.c_void_p, ct.c_char_p, ct.c_int
     dll.rl2_module_create.argtypes = [ct.POINTER(ModuleConfig)]

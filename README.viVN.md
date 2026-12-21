@@ -99,8 +99,8 @@ sequenceDiagram
 | .NET 8 / 9 / 10 | Windows · Linux (WinForms / WPF → Windows) |
 | MSVC C++ / MFC | Windows x86 / x64 · DLL + LIB |
 | C++Builder XE4+ | Windows Win32 / Win64 · DLL |
-| [C](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr) | Windows x86 / x64 · [C API](SpiralLab.RealLink2.CApi/include/reallink2_c.h) |
-| [VB.NET](demos/VbApp/Form1.vb) | WinForms · `IMqtt` · .NET Framework 4.8.1 / .NET 8, 9, 10 |
+| [C](demos/default/CApp/main.c) · [Python](demos/default/PythonApp/main.py) · [Delphi](demos/default/DelphiApp/DelphiApp.dpr) | Windows x86 / x64 · [C API](SpiralLab.RealLink2.CApi/include/reallink2_c.h) |
+| [VB.NET](demos/default/VbApp/Form1.vb) | WinForms · `IMqtt` · .NET Framework 4.8.1 / .NET 8, 9, 10 |
 | Web | HTTP → ASP.NET Core → MQTT |
 
 [Chọn phiên bản .NET cho ví dụ](DEMOS.viVN.md#demo-framework) · `net8.0` / `net9.0` / `net10.0` / `net481`

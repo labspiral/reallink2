@@ -146,7 +146,7 @@ El proyecto guarda los intervalos, el plazo y las asignaciones en `monitor.json`
 
    `{"axis":{"x":12},"flags":[true,false]}`
 
-2. En **Temas → Explorar**, abra `test` y seleccione `fields`. Active **Comparar** en **Datos → Campos** para tomar como referencia hasta 512 campos.
+2. En **Temas → Explorar**, abra `test` y seleccione `fields`. Active **Comparar** en **Datos → Campos** para tomar como referencia hasta 512 campos. Las demás ramas siguen abiertas. Use ← y → para contraer y expandir. Pulse `#` para ver todos los temas. Use ↑ y ↓ para cambiar de fila y Page Up y Page Down para avanzar o retroceder una página.
 3. Desactive la retención y publique el segundo mensaje en el mismo tema. `/axis/x` pasa de 12 a 55. Desaparecen ambos elementos de `flags`.
 
    `{"axis":{"x":55}}`
@@ -170,6 +170,8 @@ Arrastra una tarjeta para moverla. Gira la rueda para ampliar o reducir la vista
 Cada proyecto guarda las posiciones, el zoom y el centro de la vista en `topology.json`. **Organizar** restablece la distribución y la vista.
 
 Abra la primera pestaña, **Topología**. Seleccione un tema a la derecha para filtrar la **Traza** inferior. Seleccione un mensaje para ver su contenido. **Mismo ID** reúne la solicitud y la respuesta. Desactive **Detalles** para ampliar el mapa o abra un panel aparte con ↗. Cierre la ventana para volver a acoplarla.
+
+Seleccione una fila o desplácese hacia arriba para pausar la vista sin detener la captura. Active **Seguir** para volver al último mensaje que coincida con la búsqueda.
 
 Seleccione un mensaje en la traza. Original muestra el contenido capturado y JSON lo presenta con sangría. El número 860 se ve igual en ambos. Detalles muestra el emisor, los suscriptores coincidentes, QoS y el ID de solicitud. Copiar usa la vista actual. Los datos binarios se muestran en hexadecimal. De los mensajes mayores de 16 KiB solo se guardan los primeros 16 KiB. El contenido incompleto no se formatea como JSON.
 

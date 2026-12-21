@@ -261,7 +261,7 @@ Rufen Sie diese Funktionen außerhalb der Regelschleife auf. Die formatierte Kop
 }
 ```
 
-[CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp)
+[CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp)
 
 <details>
 <summary>Vollständiges Beispiel ausführen · C17 / Windows</summary>
@@ -345,7 +345,7 @@ Mit `await` bleibt die Oberfläche während der Wartezeit bedienbar. `Request` i
 
 Starten Sie für die Konsolenbeispiele zuerst `CppApp`. Diese Anwendung abonniert `cppApp/check`.
 
-### [CApp](demos/CApp/main.c) → [CppApp](demos/CppApp/CppApp.cpp)
+### [CApp](demos/default/CApp/main.c) → [CppApp](demos/default/CppApp/CppApp.cpp)
 
 C wartet hier höchstens 2 Sekunden. Rufen Sie die Funktion außerhalb von Rückrufen und Regelschleifen auf. `NULL` bedeutet, dass keine Antwort vorliegt. Lesen Sie nur `bytes` Bytes. Kopieren Sie sie vor der nächsten Anfrage im selben Thread. Geben Sie den Zeiger nie frei.
 
@@ -363,7 +363,7 @@ Antworten Sie im Rückruf der Anfrage. Geben Sie `response_topic` und `ticket` u
 rl2_mqtt_reply_json(client, response_topic, "{\"ready\":true}", ticket, 1, 0);
 ```
 
-### .NET → [CppApp](demos/CppApp/CppApp.cpp)
+### .NET → [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```csharp
 var answer = await client.RequestAsync("cppApp/check", new { id = 7 }, TimeSpan.FromSeconds(2));
@@ -410,7 +410,7 @@ Im Beispiel prüft der Worker alle 10 ms. Von 1, 2 und 3 zwischen zwei Prüfunge
 <details>
 <summary>Weitere Einzelheiten · .NET / C</summary>
 
-### .NET · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+### .NET · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 ```csharp
 var config = new RealLinkSampledModuleConfig(
@@ -435,7 +435,7 @@ static async Task<bool> RunCycleAsync(IMqtt module)
 }
 ```
 
-### C · [CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp)
+### C · [CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```c
 rl2_config config = { 0 };
@@ -560,11 +560,11 @@ Verwenden Sie für Start- und Stopp-Rückrufe `rl2_module_host_run`, für direkt
 
 </details>
 
-[CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
+[CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/default/CSharpServiceApp/ServiceModule.cs)
 
-[reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c) · [Python](demos/PythonApp/main.py) · [Delphi](demos/DelphiApp/DelphiApp.dpr)
+[reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/default/CApp/main.c) · [Python](demos/default/PythonApp/main.py) · [Delphi](demos/default/DelphiApp/DelphiApp.dpr)
 
-[CppApp](demos/CppApp/CppApp.cpp) · [MFC](demos/MFCApp/MFCApp.cpp) · [C++Builder](demos/CppBuilderApp/Unit1.cpp)
+[CppApp](demos/default/CppApp/CppApp.cpp) · [MFC](demos/default/MFCApp/MFCApp.cpp) · [C++Builder](demos/default/CppBuilderApp/Unit1.cpp)
 
 <a id="topics"></a>
 

@@ -53,13 +53,13 @@ bin/<Debug|Release>/projects/default/
 
 </details>
 
-Hãy bắt đầu với [CApp](demos/CApp/main.c) hoặc [CppApp](demos/CppApp/CppApp.cpp). Xem hướng dẫn Launcher để so sánh các hàm khởi động, dừng và đặt lại. [Vòng đời mô-đun](LAUNCHER.viVN.md#native-modules)
+Hãy bắt đầu với [CApp](demos/default/CApp/main.c) hoặc [CppApp](demos/default/CppApp/CppApp.cpp). Xem hướng dẫn Launcher để so sánh các hàm khởi động, dừng và đặt lại. [Vòng đời mô-đun](LAUNCHER.viVN.md#native-modules)
 
 Launcher quản lý các mô-đun đã đăng ký trong một danh sách. Kéo số thứ tự ở cột đầu tiên để thay đổi thứ tự khởi động.
 
 Kéo cột đầu tiên để sắp xếp mô-đun trong một danh sách. Launcher khởi động các mục đã bật từ trên xuống và dừng theo thứ tự ngược lại, kể cả khi chọn nhiều mục. Đặt lại và gỡ lỗi cần `ModuleHost`.
 
-[Delphi](demos/DelphiApp/build.ps1) · `./demos/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
+[Delphi](demos/default/DelphiApp/build.ps1) · `./demos/default/DelphiApp/build.ps1 -Platform x64` (RAD Studio, Release)
 
 <a id="equipment-examples"></a>
 
@@ -142,7 +142,7 @@ Trong ứng dụng máy tính, chọn Connect → Subscribe → Request để h�
 1. Khởi động broker rồi chạy **CSharpServiceApp**. Mỗi lần mô phỏng đều bắt đầu từ 0 và không cần thiết bị thật.
 
    ```powershell
-   dotnet run -f net9.0-windows --project demos/CSharpServiceApp
+   dotnet run -f net9.0-windows --project demos/default/CSharpServiceApp
    ```
 
 2. Mở **WinFormsApp**, **VbApp**, **WpfApp**, **MFCApp** hoặc **CppBuilderApp**. Nhấn **Connect** rồi **Subscribe** để đăng ký nhận trạng thái, vị trí và kết quả trước khi gửi lệnh.
@@ -205,7 +205,7 @@ Trong Visual Studio, chọn phiên bản bên cạnh nút khởi chạy. Trên d
 Cài gói nhắm mục tiêu .NET Framework 4.8.1 trên Windows. `CSharpWebApp` dùng ASP.NET Core nên cần .NET 8, 9 hoặc 10.
 
 ```powershell
-dotnet build demos/CSharpConsoleApp -c Release -f net481
+dotnet build demos/default/CSharpConsoleApp -c Release -f net481
 .\bin\Release\projects\default\modules\CSharpConsoleApp\net481\CSharpConsoleApp.exe
 ```
 
@@ -254,7 +254,7 @@ Chạy từ thư mục gốc kho mã trong Developer PowerShell. Khi broker dừ
 
 ## Thử gửi nhận JSON với C và C++
 
-[CApp](demos/CApp/main.c) · [CppApp](demos/CppApp/CppApp.cpp) · [.NET / Native C API](API.viVN.md)
+[CApp](demos/default/CApp/main.c) · [CppApp](demos/default/CppApp/CppApp.cpp) · [.NET / Native C API](API.viVN.md)
 
 1. Biên dịch `CApp` và `CppApp` với cùng cấu hình. Khởi động broker tại `127.0.0.1:1883`. Đăng ký `cApp/ready` và `cppApp/ready` trong máy khách thử nghiệm.
 2. Chạy CppApp trước rồi chạy CApp, không cần tham số. Trong Launcher, đặt CppApp phía trên CApp.
@@ -278,17 +278,17 @@ Thông báo khởi động dùng rl2_mqtt_json_encode và rl2_mqtt_json_decode. 
 
 Với Sampled, đăng ký topic JSON như `cApp/ready` trong `directPublishTopics` hoặc `direct_publish_topics` và gửi ngoài vòng lặp. `writeTopics` và `write_topics` chỉ dùng cho số.
 
-## [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) ↔ [CppApp](demos/CppApp/CppApp.cpp)
+## [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) ↔ [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```powershell
-msbuild demos/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
+msbuild demos/default/CppApp/CppApp.vcxproj /p:Configuration=Release /p:Platform=x64
 ./bin/Release/projects/default/modules/CppApp/x64/CppApp.exe
 ```
 
 Chạy CppApp trước rồi chạy CSharpConsoleApp. C# gửi `b/test` khi bắt đầu. C++ trả nguyên yêu cầu trên `cppApp/request`, C# trả lời trên `consoleApp/request`.
 
 ```powershell
-dotnet run -f net9.0 --project demos/CSharpConsoleApp
+dotnet run -f net9.0 --project demos/default/CSharpConsoleApp
 ```
 
 ### Thử Sampled với C, C++ và C#
@@ -350,11 +350,11 @@ Dùng tiền tố của từng ứng dụng. `run_cycle` (C/C++) và `RunCycleAs
 
 | Ví dụ | Thành phần |
 | --- | --- |
-| [PythonApp](demos/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/PythonApp/reallink.py) |
-| [DelphiApp](demos/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/DelphiApp/RealLink2.pas) |
+| [PythonApp](demos/default/PythonApp/main.py) | Windows · Python 3 · [ctypes](demos/default/PythonApp/reallink.py) |
+| [DelphiApp](demos/default/DelphiApp/DelphiApp.dpr) | RAD Studio · Win32 / Win64 · [RealLink2.pas](demos/default/DelphiApp/RealLink2.pas) |
 
 ```powershell
-python demos/PythonApp/main.py
+python demos/default/PythonApp/main.py
 ```
 
 - `/p:Platform=Win32` → `SpiralLab.RealLink2.CApi/lib/Win32/SpiralLab.RealLink2.CApi32.dll`
@@ -380,7 +380,7 @@ dotnet publish SensorApp -c Release -o bin/publish/vision
 
 Đăng ký `bin/publish/vision/SensorApp.exe` với ID `vision` và khởi động. Đăng ký nhận `inspection/vision/result` rồi gửi số `42.25` đến `inspection/vision/input`. Trong vòng năm giây, kiểm tra xem `fresh` trong kết quả JSON có bằng `true` không.
 
-[Mô-đun EXE và DLL .NET](LAUNCHER.viVN.md#module-library) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+[Mô-đun EXE và DLL .NET](LAUNCHER.viVN.md#module-library) · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 ## Launcher · MQTT
 
@@ -436,7 +436,7 @@ F5 khởi chạy mô-đun với JSON và CSV cục bộ. Kiểm tra địa chỉ
 <details>
 <summary>C# · Ứng dụng dòng lệnh (.NET 8+)</summary>
 
-`Program.cs` · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · `IMqtt` · `CancellationTokenSource(TimeSpan.FromSeconds(5))`
+`Program.cs` · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · `IMqtt` · `CancellationTokenSource(TimeSpan.FromSeconds(5))`
 
 ```csharp
 using System;
@@ -473,7 +473,7 @@ internal class Program
 <details>
 <summary>VB.NET · WinForms</summary>
 
-[Program.vb](demos/VbApp/Program.vb) · [Form1.vb](demos/VbApp/Form1.vb) · [Form1.Designer.vb](demos/VbApp/Form1.Designer.vb)
+[Program.vb](demos/default/VbApp/Program.vb) · [Form1.vb](demos/default/VbApp/Form1.vb) · [Form1.Designer.vb](demos/default/VbApp/Form1.Designer.vb)
 
 [Connect → Subscribe → Publish](#motion-demo)
 
@@ -501,7 +501,7 @@ If client.TryRead("motion/x/position", value) Then txtPosition.Text = value.Text
 <details>
 <summary>WinForms · C#</summary>
 
-[Program.cs](demos/WinFormsApp/Program.cs) · [Form1.cs](demos/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/WinFormsApp/Form1.Designer.cs)
+[Program.cs](demos/default/WinFormsApp/Program.cs) · [Form1.cs](demos/default/WinFormsApp/Form1.cs) · [Form1.Designer.cs](demos/default/WinFormsApp/Form1.Designer.cs)
 
 [Connect → Subscribe → Publish](#motion-demo)
 
@@ -530,7 +530,7 @@ if (client.TryRead("motion/x/position", out value))
 <details>
 <summary>WPF · C#</summary>
 
-[Program.cs](demos/WpfApp/Program.cs) · [MainWindow.xaml](demos/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/WpfApp/MainWindow.xaml.cs)
+[Program.cs](demos/default/WpfApp/Program.cs) · [MainWindow.xaml](demos/default/WpfApp/MainWindow.xaml) · [MainWindow.xaml.cs](demos/default/WpfApp/MainWindow.xaml.cs)
 
 [Connect → Subscribe → Publish](#platform-winforms) · Sau khi nhận bản tin, dùng `TryRead` để đọc giá trị cục bộ. Bộ hẹn giờ chỉ điều chỉnh tần suất cập nhật màn hình.
 
@@ -549,7 +549,7 @@ Khi bật **Auto read**, màn hình đọc giá trị mới nhất mỗi 100 ms.
 <details>
 <summary>Dịch vụ Windows · .NET Worker</summary>
 
-[Program.cs](demos/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/CSharpServiceApp/ServiceModule.cs)
+[Program.cs](demos/default/CSharpServiceApp/Program.cs) · [ServiceModule.cs](demos/default/CSharpServiceApp/ServiceModule.cs)
 
 Đăng ký `motion/x/cmd` và `serviceApp/request` khi khởi động. Phát tiến độ trong khi di chuyển và chỉ dùng `ReplyAsync` cho truy vấn ngắn riêng biệt.
 
@@ -571,7 +571,7 @@ await PublishAsync("motion/x/result", new { id, status = "Completed", position =
 <details>
 <summary>MSVC C++ · Ứng dụng dòng lệnh</summary>
 
-C và C++ cùng dùng API C UTF-8 trong `reallink2_c.h`. MSVC liên kết thư viện nhập tương ứng. C++Builder tải hàm bằng `GetProcAddress`. Dùng `rl2_module_host_run` để nhận lệnh khởi động và dừng, hoặc `rl2_mqtt_connect` để kết nối trực tiếp. Khi mọi thao tác kết thúc, giải phóng handle bằng `rl2_mqtt_destroy`. [CppApp](demos/CppApp/CppApp.cpp)
+C và C++ cùng dùng API C UTF-8 trong `reallink2_c.h`. MSVC liên kết thư viện nhập tương ứng. C++Builder tải hàm bằng `GetProcAddress`. Dùng `rl2_module_host_run` để nhận lệnh khởi động và dừng, hoặc `rl2_mqtt_connect` để kết nối trực tiếp. Khi mọi thao tác kết thúc, giải phóng handle bằng `rl2_mqtt_destroy`. [CppApp](demos/default/CppApp/CppApp.cpp)
 
 ```cpp
 #include <windows.h>
@@ -619,7 +619,7 @@ int main()
 <details>
 <summary>MFC · C++</summary>
 
-[MFCApp.cpp](demos/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/MFCApp/MFCApp.vcxproj)
+[MFCApp.cpp](demos/default/MFCApp/MFCApp.cpp) · [MFCApp.vcxproj](demos/default/MFCApp/MFCApp.vcxproj)
 
 Hàm nhận lưu văn bản mới nhất của trạng thái và kết quả. Đọc vị trí dạng số qua SDK. Số 0 cuối cùng khi phát bản tin sẽ tắt Retain.
 
@@ -643,7 +643,7 @@ Giữ vị trí đích là 100 và nhấn **Publish** một lần. Dùng ID mớ
 <details>
 <summary>C++Builder · VCL</summary>
 
-[Unit1.cpp](demos/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/CppBuilderApp/CppBuilderApp.cbproj)
+[Unit1.cpp](demos/default/CppBuilderApp/Unit1.cpp) · [Unit1.dfm](demos/default/CppBuilderApp/Unit1.dfm) · [RealLinkApi.h](demos/default/CppBuilderApp/RealLinkApi.h) · [CppBuilderApp.cbproj](demos/default/CppBuilderApp/CppBuilderApp.cbproj)
 
 Biên dịch cho Win32 hoặc Win64 bằng C++Builder XE4 trở lên. Dự án sao chép đúng DLL. Hàm nhận lưu văn bản mới nhất của trạng thái và kết quả. Đọc vị trí dạng số qua SDK. Số 0 cuối cùng khi phát bản tin sẽ tắt Retain.
 
@@ -667,7 +667,7 @@ Giữ vị trí đích là 100 và nhấn **Publish** một lần. Dùng ID mớ
 <details>
 <summary>C17 · Windows</summary>
 
-Đợi hàm gọi lại báo kết nối rồi đăng ký. Sao chép dữ liệu trong hàm nhận và giữ các hàm gọi lại đến khi `rl2_mqtt_destroy` trả về. Ví dụ chờ 5 giây và trả mã khác 0 nếu thất bại. [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/CApp/main.c)
+Đợi hàm gọi lại báo kết nối rồi đăng ký. Sao chép dữ liệu trong hàm nhận và giữ các hàm gọi lại đến khi `rl2_mqtt_destroy` trả về. Ví dụ chờ 5 giây và trả mã khác 0 nếu thất bại. [reallink2_c.h](SpiralLab.RealLink2.CApi/include/reallink2_c.h) · [CApp](demos/default/CApp/main.c)
 
 ```c
 #include <windows.h>
@@ -719,7 +719,7 @@ int main(void)
 <details>
 <summary>Python 3 · ctypes</summary>
 
-[main.py](demos/PythonApp/main.py) · [reallink.py](demos/PythonApp/reallink.py)
+[main.py](demos/default/PythonApp/main.py) · [reallink.py](demos/default/PythonApp/reallink.py)
 
 Đoạn mã sau chạy khi đã kết nối. Ví dụ đầy đủ kiểm tra từng lệnh, chờ nhận tối đa năm giây và ngắt kết nối khi dừng.
 
@@ -742,7 +742,7 @@ if api.rl2_mqtt_subscribe(client, topic, 1, 0):
 <details>
 <summary>Delphi · Win32 / Win64</summary>
 
-[DelphiApp.dpr](demos/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/DelphiApp/RealLink2.pas)
+[DelphiApp.dpr](demos/default/DelphiApp/DelphiApp.dpr) · [RealLink2.pas](demos/default/DelphiApp/RealLink2.pas)
 
 Đoạn mã sau chạy khi đã kết nối. Ví dụ đầy đủ kiểm tra từng lệnh, chờ nhận tối đa năm giây và ngắt kết nối khi dừng.
 
@@ -765,12 +765,12 @@ Writeln(AnsiString(SpeedTopic), ' = ', Speed:0:1, ' mm/s');
 <details>
 <summary>Web · ASP.NET Core + JavaScript</summary>
 
-[Program.cs](demos/CSharpWebApp/Program.cs) · [app.js](demos/CSharpWebApp/wwwroot/app.js)
+[Program.cs](demos/default/CSharpWebApp/Program.cs) · [app.js](demos/default/CSharpWebApp/wwwroot/app.js)
 
 Bạn cũng có thể thử **CSharpWebApp** tại `http://127.0.0.1:5080`. **Send request** hỏi trạng thái dịch vụ qua `serviceApp/request` và đợi tối đa ba giây. Bạn có thể hỏi ngay cả khi trục đang di chuyển. Xem kết quả chuyển động tại `motion/x/result`.
 
 ```powershell
-dotnet run -f net9.0 --project demos/CSharpWebApp --no-launch-profile
+dotnet run -f net9.0 --project demos/default/CSharpWebApp --no-launch-profile
 ```
 
 ```csharp

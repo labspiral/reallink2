@@ -2,7 +2,7 @@
 
 [한국어](LAUNCHER.koKR.md) · [简体中文](LAUNCHER.zhCN.md) · [日本語](LAUNCHER.jaJP.md) · [Deutsch](LAUNCHER.deDE.md) · [Tiếng Việt](LAUNCHER.viVN.md) · [Español](LAUNCHER.esES.md)
 
-[README](README.md) · [Broker](BROKER.md) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [Topic schema](#topic-schema) · [Gateway settings](#gateway-settings) · [.NET / Native C API](API.md)
+[README](README.md) · [Broker](BROKER.md) · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [Topic schema](#topic-schema) · [Gateway settings](#gateway-settings) · [.NET / Native C API](API.md)
 
 RealLink2 Launcher (`SpiralLab.RealLink2.Launcher`) starts and stops programs called modules. It also shows their status and logs.
 
@@ -51,7 +51,7 @@ Each row shows the worker state and MQTT connection separately. After **Reset**,
 3. For custom logic use **Add module**. Enter a unique ID and a path such as `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe` relative to the selected project root. A module in the project stays in its original folder, even if its folder name differs from the ID. Selecting an external module copies its entire publish folder into `modules/<ID>/`. Use a dedicated folder and trusted files. Removing an entry keeps the files. Stop the module before replacing them.
 4. Drag a row by its first column or use the up and down arrows. Equipment Start runs enabled modules from top to bottom.
 
-   Use Ctrl or Shift to select several rows. The lower buttons act only on those rows, in list order. Stop and reset run in reverse order. Reset and debugging require `ModuleHost`. When you switch to an empty project, choose **Detect modules** to scan its modules folder or cancel to leave the list empty. After switching projects, Shift-click the last row to select from the first row.
+   Use ↑ and ↓ to move one row or Page Up and Page Down to move one page. Use Ctrl or Shift to select several rows. The lower buttons act only on those rows, in list order. Stop and reset run in reverse order. Reset and debugging require `ModuleHost`. When you switch to an empty project, choose **Detect modules** to scan its modules folder or cancel to leave the list empty. After switching projects, Shift-click the last row to select from the first row.
 
 Stop all processes started by Launcher before changing which modules are enabled, adding, detecting, moving, deleting or updating modules, or editing gateways. You can still search, inspect and stop modules.
 
@@ -297,7 +297,7 @@ The graphs exclude equipment-side traffic.
 
 Select a warning or error to read all its lines in the lower panel. Long lines wrap. Scroll down or drag the divider up to see more. **Copy** includes the entire received message.
 
-.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 <a id="topic-schema"></a>
 
@@ -485,7 +485,7 @@ Check `ErrorMessage` and the exception details before resetting, then start agai
 
 C++ and C report UTF-8 diagnostics through the callbacks below.
 
-| [.NET](demos/CSharpConsoleApp/Program.cs) | [C](demos/CApp/main.c) / [C++](demos/CppApp/CppApp.cpp) |
+| [.NET](demos/default/CSharpConsoleApp/Program.cs) | [C](demos/default/CApp/main.c) / [C++](demos/default/CppApp/CppApp.cpp) |
 | --- | --- |
 | `RealLinkModuleConfig` | `rl2_config` |
 | `RealLinkClient` | [`rl2_module`](SpiralLab.RealLink2.CApi/include/reallink2_c.h) |
@@ -520,7 +520,7 @@ Keep the host off the UI thread and keep the module alive until the host returns
 
 An EXE starts in `Main` and calls `ModuleHost.RunAsync`. A .NET DLL needs no `Main`. Launcher starts a separate `ModuleHost.exe` for each instance.
 
-[CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
+[CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/default/CSharpServiceApp/ServiceModule.cs)
 
 Build a .NET 10 class library for AnyCPU or x64. Expose one public, concrete `RealLinkClient` subclass with a public constructor that takes `RealLinkModuleConfig`. The host supplies the ID and enables auto reconnect by default.
 
@@ -596,7 +596,7 @@ Use one ID for the module name, MQTT connection and logs. Set `ClientId` in .NET
 
 The SDK reads Launcher settings automatically. The demos use the same Main when started directly. Stop the modules from Launcher.
 
-Start [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) with F5. With the broker running, check `equipment/console/sequence/cycleHz` for the measured loop rate.
+Start [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) with F5. With the broker running, check `equipment/console/sequence/cycleHz` for the measured loop rate.
 
 Implement startup prerequisites in `OnInitializeAsync` and `OnStartingAsync` (await the base connection), and long-running work in `ExecuteAsync`.
 
@@ -615,7 +615,7 @@ A nonresponsive application requires operator intervention.
 ## Publish and verify
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
+dotnet publish demos/default/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 In Launcher, add `bin/publish/console/CSharpConsoleApp.exe` to project `default` using ID `CSharpConsoleApp`. An external publish folder is copied into the project. Start one instance per ID.

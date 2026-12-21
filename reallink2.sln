@@ -144,40 +144,40 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		NuGet.Config = NuGet.Config
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CSharpConsoleApp", "demos\CSharpConsoleApp\CSharpConsoleApp.csproj", "{A5D4D91E-23D2-6428-2965-AC333652BC84}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CSharpConsoleApp", "demos\default\CSharpConsoleApp\CSharpConsoleApp.csproj", "{A5D4D91E-23D2-6428-2965-AC333652BC84}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WpfApp", "demos\WpfApp\WpfApp.csproj", "{94729FE1-276E-0B5E-B403-23B4825C0A60}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WpfApp", "demos\default\WpfApp\WpfApp.csproj", "{94729FE1-276E-0B5E-B403-23B4825C0A60}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CppApp", "demos\CppApp\CppApp.vcxproj", "{2FA6A649-F770-4CCA-A9D8-BF0F2D9EE37F}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CppApp", "demos\default\CppApp\CppApp.vcxproj", "{2FA6A649-F770-4CCA-A9D8-BF0F2D9EE37F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CSharpServiceApp", "demos\CSharpServiceApp\CSharpServiceApp.csproj", "{B7E218BE-2637-E0F3-4974-75151BCDB384}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CSharpServiceApp", "demos\default\CSharpServiceApp\CSharpServiceApp.csproj", "{B7E218BE-2637-E0F3-4974-75151BCDB384}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinFormsApp", "demos\WinFormsApp\WinFormsApp.csproj", "{B277165A-7265-48D5-8A40-F6C0E612C6A2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinFormsApp", "demos\default\WinFormsApp\WinFormsApp.csproj", "{B277165A-7265-48D5-8A40-F6C0E612C6A2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CSharpWebApp", "demos\CSharpWebApp\CSharpWebApp.csproj", "{8660F122-327C-41C1-8D1E-23E87AF2F1FA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CSharpWebApp", "demos\default\CSharpWebApp\CSharpWebApp.csproj", "{8660F122-327C-41C1-8D1E-23E87AF2F1FA}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MFCApp", "demos\MFCApp\MFCApp.vcxproj", "{3AA1A50D-5F84-4D30-9A96-DBA14ED8F019}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MFCApp", "demos\default\MFCApp\MFCApp.vcxproj", "{3AA1A50D-5F84-4D30-9A96-DBA14ED8F019}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CApp", "demos\CApp\CApp.vcxproj", "{57CC9602-E15C-4C6F-AD29-0DC18CD82C7B}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CApp", "demos\default\CApp\CApp.vcxproj", "{57CC9602-E15C-4C6F-AD29-0DC18CD82C7B}"
 EndProject
-Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "VbApp", "demos\VbApp\VbApp.vbproj", "{418DFC0E-4595-4F9C-ABF2-A55CC2A5CBB4}"
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "VbApp", "demos\default\VbApp\VbApp.vbproj", "{418DFC0E-4595-4F9C-ABF2-A55CC2A5CBB4}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "PythonApp", "PythonApp", "{15E43736-B887-4413-A984-6235EA1DAEED}"
 	ProjectSection(SolutionItems) = preProject
-		demos\PythonApp\main.py = demos\PythonApp\main.py
-		demos\PythonApp\reallink.py = demos\PythonApp\reallink.py
+		demos\default\PythonApp\main.py = demos\default\PythonApp\main.py
+		demos\default\PythonApp\reallink.py = demos\default\PythonApp\reallink.py
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DelphiApp", "DelphiApp", "{42BE03F8-EF91-4A96-B786-EE6DA8D7A510}"
 	ProjectSection(SolutionItems) = preProject
-		demos\DelphiApp\DelphiApp.dpr = demos\DelphiApp\DelphiApp.dpr
-		demos\DelphiApp\RealLink2.pas = demos\DelphiApp\RealLink2.pas
+		demos\default\DelphiApp\DelphiApp.dpr = demos\default\DelphiApp\DelphiApp.dpr
+		demos\default\DelphiApp\RealLink2.pas = demos\default\DelphiApp\RealLink2.pas
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "CppBuilderApp", "CppBuilderApp", "{34E5E166-A597-4B61-A3E0-976B27B60213}"
 	ProjectSection(SolutionItems) = preProject
-		demos\CppBuilderApp\CppBuilderApp.cbproj = demos\CppBuilderApp\CppBuilderApp.cbproj
-		demos\CppBuilderApp\Unit1.cpp = demos\CppBuilderApp\Unit1.cpp
+		demos\default\CppBuilderApp\CppBuilderApp.cbproj = demos\default\CppBuilderApp\CppBuilderApp.cbproj
+		demos\default\CppBuilderApp\Unit1.cpp = demos\default\CppBuilderApp\Unit1.cpp
 	EndProjectSection
 EndProject
 Global

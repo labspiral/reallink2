@@ -2,7 +2,7 @@
 
 [English](LAUNCHER.md) · [简体中文](LAUNCHER.zhCN.md) · [日本語](LAUNCHER.jaJP.md) · [Deutsch](LAUNCHER.deDE.md) · [Tiếng Việt](LAUNCHER.viVN.md) · [Español](LAUNCHER.esES.md)
 
-[README](README.koKR.md) · [브로커](BROKER.koKR.md) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [토픽 스키마](#topic-schema) · [게이트웨이 설정](#gateway-settings) · [.NET / Native C API](API.koKR.md)
+[README](README.koKR.md) · [브로커](BROKER.koKR.md) · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [토픽 스키마](#topic-schema) · [게이트웨이 설정](#gateway-settings) · [.NET / Native C API](API.koKR.md)
 
 RealLink2 런처(`SpiralLab.RealLink2.Launcher`)는 장비의 각 기능을 맡은 프로그램인 모듈을 시작하고 중지합니다. 모듈별 상태와 로그도 한곳에서 볼 수 있습니다.
 
@@ -53,7 +53,7 @@ RealLink2 런처(`SpiralLab.RealLink2.Launcher`)는 장비의 각 기능을 맡�
 3. **모듈 추가**에서 고유 ID와 EXE 또는 .NET DLL을 지정하세요. `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe`처럼 선택한 프로젝트 루트 기준으로 경로를 입력할 수 있습니다. 프로젝트 안의 파일은 폴더명과 ID가 달라도 그 위치에서 실행합니다. 외부 파일을 선택하면 게시 폴더 전체를 `modules/<ID>/`로 복사하므로 신뢰할 수 있는 전용 폴더를 사용하세요. 목록에서 삭제해도 파일은 남습니다. 파일 교체 전에 모듈을 중지하세요.
 4. 첫 열을 끌거나 위·아래 화살표로 순서를 바꾸세요. 장비 시작을 누르면 활성 모듈이 목록 위에서 아래로 시작됩니다.
 
-   Ctrl 또는 Shift로 여러 행을 선택하세요. 하단 버튼은 선택한 행에만 적용됩니다. 클릭한 순서와 관계없이 목록 순서대로 시작하고 역순으로 중지·리셋합니다. 리셋과 디버깅에는 `ModuleHost` 연동이 필요합니다. 빈 프로젝트로 전환하면 모듈 탐색 여부를 묻습니다. **모듈 탐색**을 누르면 프로젝트의 모듈 폴더를 검색합니다. 취소하면 빈 목록을 유지합니다. 프로젝트를 바꾼 직후 마지막 행을 Shift+클릭하면 첫 행부터 선택됩니다.
+   목록에서 ↑와 ↓로 한 행씩, Page Up과 Page Down으로 한 화면씩 이동합니다. Ctrl 또는 Shift로 여러 행을 선택하세요. 하단 버튼은 선택한 행에만 적용됩니다. 클릭한 순서와 관계없이 목록 순서대로 시작하고 역순으로 중지·리셋합니다. 리셋과 디버깅에는 `ModuleHost` 연동이 필요합니다. 빈 프로젝트로 전환하면 모듈 탐색 여부를 묻습니다. **모듈 탐색**을 누르면 프로젝트의 모듈 폴더를 검색합니다. 취소하면 빈 목록을 유지합니다. 프로젝트를 바꾼 직후 마지막 행을 Shift+클릭하면 첫 행부터 선택됩니다.
 
 런처에서 시작한 프로세스를 모두 중지한 뒤 모듈 활성화, 추가·탐색, 순서 변경, 삭제, 업데이트 및 게이트웨이 설정을 변경하세요. 가동 중에도 검색과 상태 조회, 정지는 가능합니다.
 
@@ -287,7 +287,7 @@ TCP와 로컬 공유메모리(SHM)는 구분하며 장치 쪽 통신량은 제�
 
 경고나 오류가 뜬 행을 선택하세요. 아래 상세 창에 줄바꿈이 그대로 보이고 긴 줄은 화면 폭에 맞춰 접힙니다. 스크롤하거나 구분선을 위로 끌어 더 넓게 보세요. **복사**를 누르면 받은 메시지 전체가 복사됩니다.
 
-.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 <a id="topic-schema"></a>
 
@@ -461,7 +461,7 @@ MSVC는 대상에 맞는 가져오기 라이브러리를 연결하고 C++Builder
 
 C++과 C는 아래 콜백으로 UTF-8 메시지를 전달합니다.
 
-| [.NET](demos/CSharpConsoleApp/Program.cs) | [C](demos/CApp/main.c) / [C++](demos/CppApp/CppApp.cpp) |
+| [.NET](demos/default/CSharpConsoleApp/Program.cs) | [C](demos/default/CApp/main.c) / [C++](demos/default/CppApp/CppApp.cpp) |
 | --- | --- |
 | `RealLinkModuleConfig` | `rl2_config` |
 | `RealLinkClient` | [`rl2_module`](SpiralLab.RealLink2.CApi/include/reallink2_c.h) |
@@ -494,7 +494,7 @@ C++과 C는 아래 콜백으로 UTF-8 메시지를 전달합니다.
 
 EXE는 `Main`에서 `ModuleHost.RunAsync`를 호출합니다. .NET DLL에는 `Main`이 필요 없습니다. 런처가 DLL 인스턴스마다 `ModuleHost.exe`를 하나씩 실행합니다.
 
-[CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
+[CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/default/CSharpServiceApp/ServiceModule.cs)
 
 .NET 10 클래스 라이브러리를 AnyCPU 또는 x64로 빌드하세요.
 
@@ -576,7 +576,7 @@ TCP와 공유메모리는 자동 재연결 여부도 지정할 수 있습니다.
 
 SDK가 런처 설정을 자동으로 읽습니다. 직접 실행할 때도 같은 Main을 씁니다. 런처에서 시작한 모듈은 중지 버튼으로 종료하세요.
 
-브로커를 켜고 [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)을 F5로 시작하세요. `equipment/console/sequence/cycleHz`에서 실측한 초당 반복 횟수를 확인할 수 있습니다.
+브로커를 켜고 [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)을 F5로 시작하세요. `equipment/console/sequence/cycleHz`에서 실측한 초당 반복 횟수를 확인할 수 있습니다.
 
 `OnInitializeAsync`와 `OnStartingAsync`에서 시작 전 준비를 마치고 기본 연결 함수를 기다리세요.
 
@@ -595,7 +595,7 @@ SDK가 런처 설정을 자동으로 읽습니다. 직접 실행할 때도 같�
 ## 게시와 검증
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
+dotnet publish demos/default/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 런처의 `default` 프로젝트에서 `bin/publish/console/CSharpConsoleApp.exe`를 ID `CSharpConsoleApp`으로 추가하세요. 외부 게시 폴더는 프로젝트 안으로 복사됩니다. ID마다 한 개의 인스턴스만 실행하세요.

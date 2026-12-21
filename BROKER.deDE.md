@@ -150,7 +150,7 @@ Intervall, Frist und Zuordnungen stehen je Projekt in `monitor.json`. Eine neue 
 
    `{"axis":{"x":12},"flags":[true,false]}`
 
-2. Öffnen Sie unter **Themen → Erkunden** den Zweig `test` und wählen Sie `fields`. Aktivieren Sie in **Nutzdaten → Felder** den Vergleich mit **Vergleichen**. Bis zu 512 Felder erhalten einen Referenzwert.
+2. Öffnen Sie unter **Themen → Erkunden** den Zweig `test` und wählen Sie `fields`. Aktivieren Sie in **Nutzdaten → Felder** den Vergleich mit **Vergleichen**. Bis zu 512 Felder erhalten einen Referenzwert. Andere Zweige bleiben geöffnet. Mit ← und → klappen Sie Zweige zu und auf. `#` zeigt alle Topics. Mit ↑ und ↓ wechseln Sie die Zeile, mit Page Up und Page Down die Seite.
 3. Senden Sie die zweite Nachricht ohne Retain an dasselbe Topic. `/axis/x` wechselt von 12 auf 55. Beide Einträge unter `flags` entfallen.
 
    `{"axis":{"x":55}}`
@@ -174,6 +174,8 @@ Verschieben Sie eine Karte durch Ziehen. Zoomen Sie mit dem Mausrad am Zeiger un
 Jedes Projekt speichert Positionen, Zoom und Bildmitte in `topology.json`. **Anordnen** setzt Anordnung und Ansicht zurück.
 
 Öffnen Sie den ersten Tab **Topologie**. Wählen Sie rechts ein Thema, um unten im **Trace** nur dessen Nachrichten zu sehen. Wählen Sie eine Nachricht, um ihren Inhalt zu lesen. **Gleiche ID** verbindet Anfrage und Antwort. Blenden Sie **Details** aus oder öffnen Sie einen Bereich mit ↗ separat. Schließen Sie das Fenster zum Andocken.
+
+Wählen Sie eine Zeile oder scrollen Sie nach oben. Die Ansicht bleibt stehen, die Erfassung läuft weiter. **Folgen** zeigt wieder die neueste passende Nachricht.
 
 Wählen Sie eine Nachricht in Trace. Rohdaten zeigt die erfassten Daten, JSON rückt sie ein. Die Zahl 860 sieht in beiden Ansichten gleich aus. Details zeigt Sender, passende Abonnenten, QoS und Anfrage-ID. Kopieren übernimmt die aktuelle Ansicht. Binärdaten erscheinen als Hexadezimalwerte. Bei mehr als 16 KiB bleibt nur der Anfang erhalten. Unvollständige Daten werden nicht als JSON formatiert.
 

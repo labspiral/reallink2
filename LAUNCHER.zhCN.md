@@ -2,7 +2,7 @@
 
 [English](LAUNCHER.md) · [한국어](LAUNCHER.koKR.md) · [日本語](LAUNCHER.jaJP.md) · [Deutsch](LAUNCHER.deDE.md) · [Tiếng Việt](LAUNCHER.viVN.md) · [Español](LAUNCHER.esES.md)
 
-[README](README.zhCN.md) · [代理服务器](BROKER.zhCN.md) · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [主题架构](#topic-schema) · [网关设置](#gateway-settings) · [.NET / Native C API](API.zhCN.md)
+[README](README.zhCN.md) · [代理服务器](BROKER.zhCN.md) · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [主题架构](#topic-schema) · [网关设置](#gateway-settings) · [.NET / Native C API](API.zhCN.md)
 
 RealLink2 启动器（`SpiralLab.RealLink2.Launcher`）负责启动和停止各个设备模块，并显示模块的状态和日志。
 
@@ -63,7 +63,7 @@ RealLink2 启动器（`SpiralLab.RealLink2.Launcher`）负责启动和停止各�
    - 移除条目会保留文件，替换文件前请停止模块。
 4. 拖动行的第一列或使用上下箭头调整顺序。启动设备时，启动器从上到下依次启动已启用的模块。
 
-   按 Ctrl 或 Shift 选择多行。下方按钮只对所选行生效。模块按列表顺序启动，按相反顺序停止和复位。复位和调试需要 `ModuleHost`。 切换到空项目时，选择检测模块即可扫描项目的模块文件夹。取消后列表保持为空。切换项目后，按住 Shift 单击最后一行即可从第一行开始选择。
+   按 ↑ 和 ↓ 逐行移动，按 Page Up 和 Page Down 翻页。 按 Ctrl 或 Shift 选择多行。下方按钮只对所选行生效。模块按列表顺序启动，按相反顺序停止和复位。复位和调试需要 `ModuleHost`。 切换到空项目时，选择检测模块即可扫描项目的模块文件夹。取消后列表保持为空。切换项目后，按住 Shift 单击最后一行即可从第一行开始选择。
 
 请先停止启动器启动的所有进程，再更改模块的启用状态、添加、检测、排序、删除或更新模块，或修改网关设置。运行时仍可搜索、查看状态和停止模块。
 
@@ -289,7 +289,7 @@ TCP 和本地 SHM 分开统计，不包含设备侧流量。
 
 选择带有警告或错误的行，在下方面板逐行查看消息。长行会自动换行。可向下滚动或向上拖动分隔条。点击**复制**可复制收到的整条消息。
 
-.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)
+.NET · `IRealLinkModule.Name` = `IRealLinkModule.Config.ClientId` · `IRealLinkModule.Description` · [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)
 
 <a id="topic-schema"></a>
 
@@ -473,7 +473,7 @@ MSVC 链接对应的导入库，C++Builder 通过 `GetProcAddress` 加载函数�
 
 C++ 和 C 通过下表中的回调返回 UTF-8 消息。
 
-| [.NET](demos/CSharpConsoleApp/Program.cs) | [C](demos/CApp/main.c) / [C++](demos/CppApp/CppApp.cpp) |
+| [.NET](demos/default/CSharpConsoleApp/Program.cs) | [C](demos/default/CApp/main.c) / [C++](demos/default/CppApp/CppApp.cpp) |
 | --- | --- |
 | `RealLinkModuleConfig` | `rl2_config` |
 | `RealLinkClient` | [`rl2_module`](SpiralLab.RealLink2.CApi/include/reallink2_c.h) |
@@ -506,7 +506,7 @@ C++ 和 C 通过下表中的回调返回 UTF-8 消息。
 
 EXE 在 `Main` 中调用 `ModuleHost.RunAsync`。.NET DLL 无需 `Main`。启动器为每个 DLL 实例启动一个独立的 `ModuleHost.exe` 进程。
 
-[CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/CSharpServiceApp/ServiceModule.cs)
+[CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs) · [CSharpServiceApp](demos/default/CSharpServiceApp/ServiceModule.cs)
 
 将 .NET 10 类库编译为 AnyCPU 或 x64。
 
@@ -584,7 +584,7 @@ TCP 和共享内存均可指定是否自动重连。
 
 SDK 自动读取启动器设置。直接运行时使用同一个 Main。在启动器中停止模块。
 
-启动代理，按 F5 运行 [CSharpConsoleApp](demos/CSharpConsoleApp/Program.cs)。在 `equipment/console/sequence/cycleHz` 查看每秒实际循环次数。
+启动代理，按 F5 运行 [CSharpConsoleApp](demos/default/CSharpConsoleApp/Program.cs)。在 `equipment/console/sequence/cycleHz` 查看每秒实际循环次数。
 
 在 `OnInitializeAsync` 和 `OnStartingAsync` 中完成准备并等待基类连接。
 
@@ -603,7 +603,7 @@ SDK 自动读取启动器设置。直接运行时使用同一个 Main。在启�
 ## 发布与验证
 
 ```powershell
-dotnet publish demos/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
+dotnet publish demos/default/CSharpConsoleApp -c Release -f net9.0 -o bin/publish/console
 ```
 
 在 Launcher 的 `default` 项目中添加 `bin/publish/console/CSharpConsoleApp.exe`，ID 为 `CSharpConsoleApp`。外部发布目录会复制到项目中。每个 ID 只运行一个实例。

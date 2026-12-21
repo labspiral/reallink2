@@ -146,7 +146,7 @@ Tệp `monitor.json` của dự án lưu chu kỳ, thời hạn và quy tắc gh
 
    `{"axis":{"x":12},"flags":[true,false]}`
 
-2. Trong **Chủ đề → Duyệt**, mở `test` và chọn `fields`. Bật **So sánh** trong **Dữ liệu → Trường** để lấy giá trị hiện tại của tối đa 512 trường làm mốc.
+2. Trong **Chủ đề → Duyệt**, mở `test` và chọn `fields`. Bật **So sánh** trong **Dữ liệu → Trường** để lấy giá trị hiện tại của tối đa 512 trường làm mốc. Các nhánh khác vẫn mở. Dùng ← để thu gọn và → để mở rộng. Chọn `#` để xem mọi chủ đề. Dùng ↑ và ↓ để chuyển từng dòng, Page Up và Page Down để chuyển từng trang.
 3. Tắt lưu giữ và gửi bản tin thứ hai đến cùng chủ đề. `/axis/x` đổi từ 12 thành 55. Cả hai phần tử của `flags` đều biến mất.
 
    `{"axis":{"x":55}}`
@@ -170,6 +170,8 @@ Kéo thẻ để di chuyển mô-đun. Cuộn chuột để thu phóng tại con
 Mỗi dự án lưu vị trí thẻ, mức thu phóng và tâm khung nhìn trong `topology.json`. **Tự sắp xếp** đặt lại bố cục và khung nhìn.
 
 Mở thẻ đầu tiên **Tô pô**. Chọn chủ đề bên phải để lọc phần **Truy vết** bên dưới. Chọn bản tin để đọc nội dung. Dùng **Cùng ID** để ghép yêu cầu và phản hồi. Tắt **Chi tiết** để mở rộng sơ đồ hoặc tách một bảng bằng ↗. Đóng cửa sổ để gắn lại.
+
+Chọn một dòng hoặc cuộn lên để giữ nguyên màn hình trong khi hệ thống vẫn ghi tin. Bật lại **Theo dõi** để xem tin mới nhất khớp với bộ lọc.
 
 Chọn một bản tin trong phần truy vết. Gốc hiển thị nội dung lúc nhận, còn JSON thêm thụt lề. Số 860 giống nhau ở cả hai chế độ. Chi tiết cho biết bên gửi, bên đăng ký phù hợp, QoS và ID yêu cầu. Nút sao chép lấy nội dung đang hiển thị. Dữ liệu nhị phân hiển thị ở dạng thập lục phân. Với nội dung lớn hơn 16 KiB, chỉ 16 KiB đầu được lưu. Nội dung bị cắt sẽ không được định dạng JSON.
 

@@ -99,8 +99,8 @@ sequenceDiagram
 | .NET 8·9·10 | Windows·Linux, WinForms·WPF는 Windows 전용 |
 | MSVC C++ / MFC | Windows x86·x64, 대상에 맞는 DLL과 임포트 라이브러리 |
 | C++Builder XE4+ | Windows Win32·Win64, 대상에 맞는 DLL |
-| [순수 C](demos/CApp/main.c)·[Python](demos/PythonApp/main.py)·[Delphi](demos/DelphiApp/DelphiApp.dpr) | Windows x86·x64, 대상에 맞는 네이티브 DLL의 [C API](SpiralLab.RealLink2.CApi/include/reallink2_c.h) 사용 |
-| [VB.NET](demos/VbApp/Form1.vb) | WinForms · `IMqtt` · .NET Framework 4.8.1 / .NET 8, 9, 10 |
+| [순수 C](demos/default/CApp/main.c)·[Python](demos/default/PythonApp/main.py)·[Delphi](demos/default/DelphiApp/DelphiApp.dpr) | Windows x86·x64, 대상에 맞는 네이티브 DLL의 [C API](SpiralLab.RealLink2.CApi/include/reallink2_c.h) 사용 |
+| [VB.NET](demos/default/VbApp/Form1.vb) | WinForms · `IMqtt` · .NET Framework 4.8.1 / .NET 8, 9, 10 |
 | 웹 | 브라우저 → HTTP → ASP.NET Core 게이트웨이 → MQTT 브로커 |
 
 [데모의 .NET 버전 선택](DEMOS.koKR.md#demo-framework) · `net8.0` / `net9.0` / `net10.0` / `net481`
