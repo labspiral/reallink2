@@ -68,6 +68,8 @@ Biên dịch giải pháp trong thư mục mẫu và chọn dự án tương ứ
 | <a href="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f"><img src="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f" width="228" alt="So sánh ảnh từ hai camera để tìm lỗi trên tấm nền."></a> | [`example_display_inspection`](demos/example_display_inspection/example_display_inspection.sln)<br>So sánh ảnh từ hai camera để tìm lỗi trên tấm nền. |
 | <a href="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6"><img src="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6" width="228" alt="Đối chiếu thanh ghi Modbus TCP với áp suất mô phỏng."></a> | [`example_plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln)<br>Đối chiếu thanh ghi Modbus TCP với áp suất mô phỏng. |
 
+- [`example_gem300_equipment`](demos/example_gem300_equipment/example_gem300_equipment.sln) · Theo dõi ba tấm wafer từ FOUP01 vào buồng kiểm tra rồi trở về đúng khe ban đầu. [GEM300](GATEWAY_GEM300.viVN.md)
+
 ## Luồng bản tin MQTT
 
 Đăng ký chủ đề phản hồi trước. Dùng `PublishAsync` và `TryRead` khi một lệnh có nhiều lần cập nhật. Dùng `RequestAsync` và `ReplyAsync` cho truy vấn ngắn chỉ cần một câu trả lời.
@@ -114,7 +116,7 @@ sequenceDiagram
 
 ## Sử dụng gateway
 
-Trong Launcher, mở mục gateway, chọn giao thức như SECS/GEM, OPC UA hoặc Modbus TCP rồi ghép địa chỉ thiết bị với chủ đề. [GATEWAY](GATEWAY.viVN.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
+Trong Launcher, mở mục gateway, chọn giao thức như SECS/GEM · [GEM300](GATEWAY_GEM300.viVN.md), OPC UA hoặc Modbus TCP rồi ghép địa chỉ thiết bị với chủ đề. [GATEWAY](GATEWAY.viVN.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
 
 ## Giấy phép
 

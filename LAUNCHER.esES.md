@@ -421,6 +421,8 @@ Busque `CameraId` o `Frame`. Los detalles y el JSON incluyen el tipo `ExceptionT
 
 ### Configuración de pasarelas
 
+[GEM300](GATEWAY_GEM300.esES.md) · Añada GEM300 en Pasarelas. Configure HSMS pasivo, las recetas y el tiempo de espera. Seleccione el módulo en ejecución y abra HSMS → Tareas.
+
 **Pasarelas → Mapeo**
 
 En **Pasarelas → Añadir pasarela**, seleccione el tipo, un ID de módulo único e **Integrada** o **EXE propio**.

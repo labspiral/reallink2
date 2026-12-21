@@ -55,6 +55,8 @@ Suchen Sie zuerst das Thema und dann die Protokolle zur Empfangszeit. Eine Clien
 
 „Warum kam F01 zu spät?“ Prüfen Sie `launcher_modules`, `launcher_metrics` und `launcher_logs`. Für Text und Aufrufliste Protokolldetails freigeben. `launcher_topics` und `launcher_gateway_check` vergleichen Regeln und Zuordnungen offline. Nur freigegebene IDs steuern. Reihenfolge in `launcher_plan` prüfen und Einmalticket innerhalb von 60 Sekunden mit `launcher_execute` verwenden. Lokal bestätigen.
 
+Fragen Sie „Welches GEM300-Modul benötigt eine Wiederherstellung?“ `launcher_gem300` zeigt mit `ids` und `limit` Status und Anzahl der Aufträge für zugelassene Module. Träger-IDs, Rezepte und einzelne Aufträge erfordern Leserechte für Inhalte. Befehle sind ausgeschlossen. [GEM300](GATEWAY_GEM300.deDE.md)
+
 `launcher_modules` zeigt die erlaubten Module in Listenreihenfolge. `Order` ist die Zeilennummer, `scheduled` gibt die Teilnahme am Anlagenstart an und `Health` beschreibt den Regelkreis. `launcher_plan` startet nur die angegebenen IDs in Listenreihenfolge. Stopp und Reset erfolgen in umgekehrter Reihenfolge.
 
 Diagnose-ZIP und Symbole sind nur lokal im Launcher verfügbar. MCP bietet keinen Download.

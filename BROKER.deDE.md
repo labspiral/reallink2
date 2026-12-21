@@ -187,7 +187,15 @@ Aktivieren Sie **Auslöser**. Geben Sie in **Trace** `test/axis/x`, `>` und `80`
 
 <a href="https://github.com/user-attachments/assets/30bfb291-fb7e-4275-b426-24b3dd49f0f1"><img src="https://github.com/user-attachments/assets/30bfb291-fb7e-4275-b426-24b3dd49f0f1" width="830" alt="Aufzeichnung mit Auslöser und Offline-Wiedergabe · test/axis/x &gt; 80"></a>
 
-Speichern Sie alle Daten samt Inhalt geschützt als `.rltrace`. Nach dem Laden spielen Sie sie einzeln oder mit ¼- bis 4-facher Geschwindigkeit ohne MQTT-Versand ab. Maximal 2.048 Nachrichten, 8 MiB Daten und 16.384 Bytes pro Inhalt. Prüfen Sie Auslassungen und speichern Sie vor einem Projektwechsel oder einer neuen Aufnahme.
+#### Ausgewählte Themen abspielen
+
+1. Stoppen Sie die Aufnahme oder öffnen Sie über **Importieren** eine `.rltrace`-Datei. Auch bei gestopptem Broker können Sie eine ganze Aufnahme oder einen Auszug öffnen. Der Import ersetzt die aktuelle Aufnahme. Sichern Sie sie bei Bedarf vorher mit **Alle speichern**.
+2. Wählen Sie **Themen → Auswahl aufheben** und markieren Sie `motion/x/state` und `motion/x/position`. Mit `motion/x` wählen Sie auch alle Unterthemen. Die Zeile `= motion/x` steht nur für das gleichnamige Thema.
+3. Wählen Sie **Anwenden → Abspielen**. Die Nachrichten beider Themen behalten ihre Reihenfolge und Zeitabstände. Sie können sie einzeln oder mit ¼- bis 4-facher Geschwindigkeit ansehen. Dabei werden keine MQTT-Nachrichten gesendet.
+
+**Auswahl exportieren** speichert die nach Auswahl und Suche verbleibenden Nachrichten in einer eigenen Datei. **Alle speichern** sichert die gesamte Aufnahme. Für die vollständige Liste leeren Sie das Suchfeld und wählen **Themen → Alle auswählen → Anwenden**.
+
+Bewahren Sie die Dateien geschützt auf, da sie Nutzdaten enthalten. Die Grenzen liegen bei 2.048 Nachrichten, insgesamt 8 MiB und 16.384 Bytes Nutzdaten je Nachricht. Prüfen Sie die Auslassungen und speichern Sie vor einer neuen Aufnahme oder einem Projektwechsel.
 
 ## Neuer Client
 

@@ -55,6 +55,8 @@
 
 询问“F01 为什么延迟？”查看 `launcher_modules`、`launcher_metrics` 和 `launcher_logs`。允许正文后可查看消息和调用堆栈。`launcher_topics` 和 `launcher_gateway_check` 可离线比较规则与映射。授权指定 ID 后，通过 `launcher_plan` 检查顺序，在 60 秒内用一次性编号调用 `launcher_execute`，并在本机确认。
 
+询问“哪些 GEM300 模块需要恢复？”使用 `launcher_gem300` 的 `ids` 和 `limit` 查询授权模块的状态及作业数量。载具 ID、配方及作业详情需要正文读取权限。该工具不能下发命令。 [GEM300](GATEWAY_GEM300.zhCN.md)
+
 `launcher_modules` 按列表顺序返回获准查看的模块。`Order` 表示行号，`scheduled` 表示是否随设备启动，`Health` 表示控制循环状态。`launcher_plan` 仅按列表顺序启动指定的 ID，并按相反顺序停止和复位。
 
 诊断 ZIP 和符号只能在启动器中导出。MCP 无法下载这些文件。

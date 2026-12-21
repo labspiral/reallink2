@@ -80,6 +80,7 @@ bin/<Debug|Release>/projects/default/
 | [`laser_marking`](demos/example_laser_marking/example_laser_marking.sln) | [C# `motion`](demos/example_laser_marking/motion/Program.cs) · [C++](demos/example_laser_marking/motion_cpp/motion.cpp) | 가상 시리얼을 정렬하고 마킹한 뒤 판독합니다. 4번은 대비가 낮습니다. |
 | [`conveyor`](demos/example_conveyor/example_conveyor.sln) | [C# `belt`](demos/example_conveyor/belt/Program.cs) · [C++](demos/example_conveyor/belt_cpp/belt.cpp) | 투입부터 배출까지 다섯 공정을 거칩니다. 폭이 큰 제품 3개를 분리합니다. |
 | [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | 모의 호스트가 로컬 게이트웨이와 HSMS로 통신합니다. SVID 101과 CEID 1001을 확인하세요. |
+| [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) | [C#](demos/example_gem300_equipment/motion/Program.cs) · [C++](demos/example_gem300_equipment/motion_cpp/motion.cpp) | 웨이퍼 세 장이 검사실에 들어가 원래 슬롯으로 돌아오는 과정을 확인합니다. [GEM300](GATEWAY_GEM300.koKR.md) |
 | [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | 좌우 카메라가 보낸 영상에서 3번 패널의 암선과 6번의 밝은 점을 확인하세요. |
 | [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | Modbus TCP 게이트웨이가 가상 PLC의 HR0~HR2를 읽습니다. 4번은 압력 미달입니다. |
 

@@ -183,7 +183,15 @@ Bật **Điều kiện chụp**. Trong **Truy vết**, nhập `test/axis/x`, `>`
 
 <a href="https://github.com/user-attachments/assets/68811d9c-8cda-4743-a918-bfac3d6a39e0"><img src="https://github.com/user-attachments/assets/68811d9c-8cda-4743-a918-bfac3d6a39e0" width="830" alt="Ghi theo điều kiện và phát lại ngoại tuyến · test/axis/x &gt; 80"></a>
 
-Bảo vệ tệp `.rltrace` chứa toàn bộ bản ghi và nội dung. Khi tải tệp, bạn có thể phát từng bước hoặc ở tốc độ ¼–4 lần mà không gửi MQTT. Giới hạn 2.048 bản tin, 8 MiB dữ liệu và 16.384 byte mỗi nội dung. Kiểm tra số bản tin bị bỏ qua và lưu trước khi ghi lại hoặc đổi dự án.
+#### Chỉ phát lại các chủ đề đã chọn
+
+1. Dừng ghi hoặc chọn **Nhập tệp** để mở tệp `.rltrace`. Bạn có thể mở cả bản ghi đầy đủ và bản ghi đã lọc khi Broker đang dừng. Thao tác nhập sẽ thay thế bản ghi hiện tại. Nếu cần giữ lại, hãy chọn **Lưu tất cả** trước.
+2. Chọn **Chủ đề → Bỏ chọn tất cả** rồi đánh dấu `motion/x/state` và `motion/x/position`. Chọn `motion/x` sẽ bao gồm mọi chủ đề con. Dòng `= motion/x` chỉ chọn chủ đề có đúng tên đó.
+3. Chọn **Áp dụng → Phát**. Bản tin của hai chủ đề giữ nguyên thứ tự và khoảng thời gian ban đầu. Bạn có thể xem từng bản tin hoặc phát ở tốc độ từ ¼ đến 4 lần. Khi phát lại, Broker không gửi bản tin MQTT.
+
+**Xuất phần đã chọn** lưu các bản tin còn trong danh sách sau khi chọn chủ đề và tìm kiếm vào một tệp riêng. **Lưu tất cả** lưu toàn bộ bản ghi. Để xem lại tất cả, xóa nội dung tìm kiếm rồi chọn **Chủ đề → Chọn tất cả → Áp dụng**.
+
+Hãy bảo vệ tệp vì tệp có chứa nội dung bản tin. Giới hạn là 2.048 bản tin, tổng cộng 8 MiB và tối đa 16.384 byte nội dung mỗi bản tin. Kiểm tra số bản tin bị bỏ qua và lưu trước khi ghi lại hoặc đổi dự án.
 
 ## Máy khách mới
 

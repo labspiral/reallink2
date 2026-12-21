@@ -4,6 +4,14 @@
 
 [README](README.esES.md)
 
+## v1.1.3 (2026.12.22)
+
+- La pasarela GEM300 registra portadores, obleas y tareas. Launcher y MCP muestran el avance y la recuperación.
+
+## v1.1.2 (2026.12.21)
+
+- En la traza del bróker puede reproducir varios temas, exportar los mensajes seleccionados y volver a importarlos.
+
 ## v1.1.1 (2026.12.21)
 
 - El broker permite explorar temas en un árbol y pausar el desplazamiento de la traza. Mejoró la navegación con teclado en Broker y Launcher.

@@ -68,6 +68,8 @@ Erstellen Sie die Lösung im Beispielordner und wählen Sie das zugehörige Proj
 | <a href="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f"><img src="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f" width="228" alt="Vergleichen Sie zwei Kamerabilder auf Paneldefekte."></a> | [`example_display_inspection`](demos/example_display_inspection/example_display_inspection.sln)<br>Vergleichen Sie zwei Kamerabilder auf Paneldefekte. |
 | <a href="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6"><img src="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6" width="228" alt="Vergleichen Sie Modbus-TCP-Register und simulierten Druck."></a> | [`example_plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln)<br>Vergleichen Sie Modbus-TCP-Register und simulierten Druck. |
 
+- [`example_gem300_equipment`](demos/example_gem300_equipment/example_gem300_equipment.sln) · Verfolgen Sie drei Wafer aus FOUP01 in die Prüfkammer und zurück auf ihre ursprünglichen Plätze. [GEM300](GATEWAY_GEM300.deDE.md)
+
 ## MQTT-Nachrichtenfluss
 
 Abonnieren Sie zuerst die Rückmeldungen. Verwenden Sie `PublishAsync` und `TryRead` für mehrere Aktualisierungen je Befehl, `RequestAsync` und `ReplyAsync` für eine kurze Abfrage mit einer Antwort.
@@ -114,7 +116,7 @@ sequenceDiagram
 
 ## Gateway einrichten
 
-Wählen Sie im Launcher unter **Gateways** ein Protokoll wie SECS/GEM, OPC UA oder Modbus TCP und ordnen Sie Geräteadressen den Topics zu. [GATEWAY](GATEWAY.deDE.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
+Wählen Sie im Launcher unter **Gateways** ein Protokoll wie SECS/GEM · [GEM300](GATEWAY_GEM300.deDE.md), OPC UA oder Modbus TCP und ordnen Sie Geräteadressen den Topics zu. [GATEWAY](GATEWAY.deDE.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
 
 ## Lizenz
 

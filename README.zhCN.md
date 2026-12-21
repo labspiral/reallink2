@@ -68,6 +68,8 @@ bin/Debug/projects/
 | <a href="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f"><img src="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f" width="228" alt="比较两台相机的图像，找出面板缺陷。"></a> | [`example_display_inspection`](demos/example_display_inspection/example_display_inspection.sln)<br>比较两台相机的图像，找出面板缺陷。 |
 | <a href="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6"><img src="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6" width="228" alt="对照 Modbus TCP 寄存器值与模拟压力变化。"></a> | [`example_plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln)<br>对照 Modbus TCP 寄存器值与模拟压力变化。 |
 
+- [`example_gem300_equipment`](demos/example_gem300_equipment/example_gem300_equipment.sln) · 跟踪三片晶圆从载具 FOUP01 进入检测室再返回原槽位的过程。 [GEM300](GATEWAY_GEM300.zhCN.md)
+
 ## MQTT 通信流程
 
 先订阅反馈主题。一个命令有多次更新时，使用 `PublishAsync` 和 `TryRead`。只需一次回答的简短查询使用 `RequestAsync` 和 `ReplyAsync`。
@@ -114,7 +116,7 @@ sequenceDiagram
 
 ## 使用网关
 
-在启动器的网关页面选择 SECS/GEM、OPC UA 或 Modbus TCP 等协议，并将设备地址映射到主题。 [GATEWAY](GATEWAY.zhCN.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
+在启动器的网关页面选择 SECS/GEM · [GEM300](GATEWAY_GEM300.zhCN.md)、OPC UA 或 Modbus TCP 等协议，并将设备地址映射到主题。 [GATEWAY](GATEWAY.zhCN.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
 
 ## 许可证
 

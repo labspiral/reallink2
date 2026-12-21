@@ -6,6 +6,12 @@
 
 기본 게이트웨이를 사용하거나 직접 확장해 PLC와 공장 호스트를 연결합니다.
 
+## 공장 호스트에 무엇을 보고하나요?
+
+장비 상태값과 이벤트, 알람을 보고할 때는 [SECS/GEM](GATEWAY_SECSGEM.koKR.md)을 선택하세요. 호스트에서 캐리어 슬롯을 확인하고 작업 순서를 정한 뒤 웨이퍼별 복귀까지 추적하려면 [GEM300](GATEWAY_GEM300.koKR.md)을 사용하세요.
+
+내장 게이트웨이 · [`GATEWAY_GEM300.koKR.md`](GATEWAY_GEM300.koKR.md) · [gem300.json](gateway/GatewayApp/gem300.json) · [gem300.csv](gateway/GatewayApp/gem300.csv)
+
 ## PLC에서 온도 한 건 읽기
 
 1. 브로커를 시작하세요. 런처에서 **게이트웨이 → 게이트웨이 추가**를 열고 MELSEC과 **기본 제공**을 선택합니다. ID에 `PLC01`을 입력하고 시험용 PLC 주소를 지정하세요.
@@ -35,6 +41,7 @@ Melsec,D100,Int16,equipment/eq01/state/temperature,0.1,0,°C
 | [OPC UA Client](GATEWAY_OPCUA.koKR.md) | OPC UA → MQTT | [OpcUaGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaGatewayApp/Program.cs) |
 | [OPC UA Server](GATEWAY_OPCUASERVER.koKR.md) | MQTT → OPC UA · OPC UA → MQTT | [OpcUaServerGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaServerGatewayApp/Program.cs) |
 | [SECS/GEM](GATEWAY_SECSGEM.koKR.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
+| [GEM300](GATEWAY_GEM300.koKR.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
 ## 내 장비에 맞게 확장하기
 

@@ -68,6 +68,8 @@ bin/Debug/projects/
 | <a href="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f"><img src="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f" width="228" alt="左右のカメラ画像からパネルの欠陥を探します。"></a> | [`example_display_inspection`](demos/example_display_inspection/example_display_inspection.sln)<br>左右のカメラ画像からパネルの欠陥を探します。 |
 | <a href="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6"><img src="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6" width="228" alt="Modbus TCP レジスターと仮想圧力の変化を見比べます。"></a> | [`example_plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln)<br>Modbus TCP レジスターと仮想圧力の変化を見比べます。 |
 
+- [`example_gem300_equipment`](demos/example_gem300_equipment/example_gem300_equipment.sln) · 3 枚のウェーハが FOUP01 から検査室に移動し、元のスロットに戻る様子を確認できます。 [GEM300](GATEWAY_GEM300.jaJP.md)
+
 ## MQTT 通信の流れ
 
 最初に結果を購読します。一つの指令で複数の更新を受けるときは `PublishAsync` と `TryRead`、一度だけ回答を受ける短い照会には `RequestAsync` と `ReplyAsync` を使います。
@@ -114,7 +116,7 @@ sequenceDiagram
 
 ## ゲートウェイの使い方
 
-ランチャーのゲートウェイ画面で SECS/GEM、OPC UA、Modbus TCP などを選び、装置のアドレスとトピックを対応付けます。 [GATEWAY](GATEWAY.jaJP.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
+ランチャーのゲートウェイ画面で SECS/GEM · [GEM300](GATEWAY_GEM300.jaJP.md)、OPC UA、Modbus TCP などを選び、装置のアドレスとトピックを対応付けます。 [GATEWAY](GATEWAY.jaJP.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
 
 ## ライセンス
 

@@ -68,6 +68,8 @@ Build the solution in each example folder and select its project in Launcher. Fo
 | <a href="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f"><img src="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f" width="228" alt="Compare two camera views to locate panel defects."></a> | [`example_display_inspection`](demos/example_display_inspection/example_display_inspection.sln)<br>Compare two camera views to locate panel defects. |
 | <a href="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6"><img src="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6" width="228" alt="Compare Modbus TCP register values with simulated pressure."></a> | [`example_plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln)<br>Compare Modbus TCP register values with simulated pressure. |
 
+- [`example_gem300_equipment`](demos/example_gem300_equipment/example_gem300_equipment.sln) · Follow three wafers from carrier FOUP01 through the inspection chamber and back to their original slots. [GEM300](GATEWAY_GEM300.md)
+
 ## MQTT message flow
 
 Subscribe to feedback first. Use `PublishAsync` and `TryRead` for a command followed by multiple updates. Use `RequestAsync` and `ReplyAsync` for a short query with one answer.
@@ -114,7 +116,7 @@ sequenceDiagram
 
 ## Using a gateway
 
-In Launcher, open **Gateways**, choose a protocol such as SECS/GEM, OPC UA or Modbus TCP and map device addresses to topics. [GATEWAY](GATEWAY.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
+In Launcher, open **Gateways**, choose a protocol such as SECS/GEM · [GEM300](GATEWAY_GEM300.md), OPC UA or Modbus TCP and map device addresses to topics. [GATEWAY](GATEWAY.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
 
 ## License
 

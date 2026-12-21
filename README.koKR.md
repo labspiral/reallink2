@@ -68,6 +68,8 @@ bin/Debug/projects/
 | <a href="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f"><img src="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f" width="228" alt="좌우 카메라 영상을 비교하며 패널 결함을 찾습니다."></a> | [`example_display_inspection`](demos/example_display_inspection/example_display_inspection.sln)<br>좌우 카메라 영상을 비교하며 패널 결함을 찾습니다. |
 | <a href="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6"><img src="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6" width="228" alt="Modbus TCP 레지스터와 장비의 압력 변화를 비교합니다."></a> | [`example_plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln)<br>Modbus TCP 레지스터와 장비의 압력 변화를 비교합니다. |
 
+- [`example_gem300_equipment`](demos/example_gem300_equipment/example_gem300_equipment.sln) · 웨이퍼 세 장이 캐리어 FOUP01에서 검사실로 이동한 뒤 원래 슬롯으로 돌아오는 과정을 확인합니다. [GEM300](GATEWAY_GEM300.koKR.md)
+
 ## MQTT 통신 흐름
 
 먼저 결과 토픽을 구독합니다. 한 번의 명령에 여러 상태가 오면 `PublishAsync`와 `TryRead`를 사용하세요. 짧은 질문에 답 하나만 필요하면 `RequestAsync`와 `ReplyAsync`를 사용합니다.
@@ -114,7 +116,7 @@ sequenceDiagram
 
 ## 게이트웨이 사용법
 
-런처의 **게이트웨이**에서 SECS/GEM, OPC UA, Modbus TCP 같은 통신 방식을 고르고 장치 주소와 토픽을 연결하세요. [GATEWAY](GATEWAY.koKR.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
+런처의 **게이트웨이**에서 SECS/GEM · [GEM300](GATEWAY_GEM300.koKR.md), OPC UA, Modbus TCP 같은 통신 방식을 고르고 장치 주소와 토픽을 연결하세요. [GATEWAY](GATEWAY.koKR.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
 
 ## 라이선스
 

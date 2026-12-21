@@ -4,6 +4,8 @@
 
 [Gateway-Übersicht](LAUNCHER.deDE.md#gateway-settings) · [CSV](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.csv) · [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs)
 
+[GEM300](GATEWAY_GEM300.deDE.md) · Verfolgen Sie drei Wafer in die Prüfkammer und zurück zum ursprünglichen Platz.
+
 MQTT → SecsGemGatewayApp → HSMS-SS (passiv) → Host
 
 [![equipment/eq01/state/temperature → SVID 101 → S1F3 / S1F4](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)
@@ -173,7 +175,7 @@ Fordern Sie die erneute Übertragung vor dem Prozessende mit S6F23 an.
 
 Die Attribute sind projektspezifische Beispiele.
 
-Das Gateway unterstützt weder GEM300-Zustandsübergänge noch das Erstellen von Aufträgen oder das Ausführen von Rezepten.
+Für die Trägerprüfung, das Anlegen von Aufträgen und die Waferverfolgung wählen Sie [GEM300](GATEWAY_GEM300.deDE.md). Die Anlagensteuerung entscheidet über die Ausführung des Rezepts.
 
 Die angepasste Demo akzeptiert nur den Diagnosebefehl `DEMO_LOG` als Fernbefehl. Testen Sie `START` im [GEM-Anlagenbeispiel](DEMOS.deDE.md#gem-start).
 

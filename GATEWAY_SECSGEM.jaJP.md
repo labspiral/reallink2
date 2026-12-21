@@ -4,6 +4,8 @@
 
 [ゲートウェイ概要](LAUNCHER.jaJP.md#gateway-settings) · [CSV](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.csv) · [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs)
 
+[GEM300](GATEWAY_GEM300.jaJP.md) · ウェーハ3枚が検査室に入り、元のスロットに戻る動きを確認します。
+
 MQTT → SecsGemGatewayApp → HSMS-SS （パッシブ）→ ホスト
 
 [![equipment/eq01/state/temperature → SVID 101 → S1F3 / S1F4](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)
@@ -176,7 +178,7 @@ S2F43 で送信保留を有効にすると、オフライン中の S5F1 と S6F1
 
 属性はプロジェクト固有の例です。
 
-GEM300 の状態遷移、ジョブ作成、レシピ実行には対応していません。
+キャリアの照合、ジョブ作成、ウェーハ追跡には [GEM300](GATEWAY_GEM300.jaJP.md) を選択します。レシピの実行可否は装置コントローラーが判断します。
 
 カスタムデモで受け付けるリモートコマンドは診断用の `DEMO_LOG` のみです。 `START` は [GEM 装置の例](DEMOS.jaJP.md#gem-start)で試せます。
 

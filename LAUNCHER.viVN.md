@@ -415,6 +415,8 @@ Tìm `CameraId` hoặc `Frame`. Phần chi tiết và JSON hiển thị loại n
 
 ### Cấu hình gateway
 
+[GEM300](GATEWAY_GEM300.viVN.md) · Thêm GEM300 trong mục cổng kết nối. Đặt HSMS thụ động, danh sách công thức và thời gian chờ. Chọn mô-đun đang chạy rồi mở HSMS → Tác vụ.
+
 **Gateway → Ánh xạ**
 
 Trong **Gateway → Thêm gateway**, chọn loại, nhập ID mô-đun duy nhất và chọn **Tích hợp** hoặc **EXE tùy chỉnh**.

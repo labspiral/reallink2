@@ -4,6 +4,8 @@
 
 [Tổng quan về gateway](LAUNCHER.viVN.md#gateway-settings) · [CSV](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.csv) · [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs)
 
+[GEM300](GATEWAY_GEM300.viVN.md) · Theo dõi ba wafer vào buồng kiểm tra và trở lại đúng khe ban đầu.
+
 MQTT → SecsGemGatewayApp → HSMS-SS (thụ động) → máy chủ
 
 [![equipment/eq01/state/temperature → SVID 101 → S1F3 / S1F4](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)
@@ -163,7 +165,7 @@ Dùng S6F23 để yêu cầu gửi lại trước khi tiến trình kết thúc.
 
 Các thuộc tính là ví dụ riêng cho từng dự án.
 
-Cổng kết nối chưa hỗ trợ chuyển trạng thái GEM300, tạo công việc hay thực thi công thức.
+Chọn [GEM300](GATEWAY_GEM300.viVN.md) để xác minh hộp wafer, tạo lệnh và theo dõi wafer. Bộ điều khiển thiết bị quyết định có chạy công thức hay không.
 
 Ví dụ tùy chỉnh chỉ chấp nhận lệnh chẩn đoán từ xa `DEMO_LOG`. Thử `START` trong [ví dụ thiết bị GEM](DEMOS.viVN.md#gem-start).
 

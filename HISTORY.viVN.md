@@ -4,6 +4,14 @@
 
 [README](README.viVN.md)
 
+## v1.1.3 (2026.12.22)
+
+- Cổng GEM300 theo dõi hộp wafer, từng wafer và tác vụ. Launcher và MCP hiển thị tiến độ và trạng thái khôi phục.
+
+## v1.1.2 (2026.12.21)
+
+- Trong phần truy vết của Broker, bạn có thể phát lại nhiều chủ đề, xuất các bản tin đã chọn rồi nhập lại.
+
 ## v1.1.1 (2026.12.21)
 
 - Broker hỗ trợ duyệt cây chủ đề và tạm dừng cuộn khi truy vết. Cả Broker và Launcher đều cải thiện cách di chuyển bằng bàn phím.

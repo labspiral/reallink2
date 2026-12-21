@@ -6,6 +6,12 @@
 
 使用内置网关或自行扩展，连接 PLC 和工厂主机。
 
+## 工厂主机需要管理哪些信息？
+
+要上报设备状态值、事件和报警，请选择 [SECS/GEM](GATEWAY_SECSGEM.zhCN.md)。如果主机还要核对载具槽位、安排作业顺序并跟踪每片晶圆直至回到原槽位，请使用 [GEM300](GATEWAY_GEM300.zhCN.md)。
+
+内置网关 · [`GATEWAY_GEM300.zhCN.md`](GATEWAY_GEM300.zhCN.md) · [gem300.json](gateway/GatewayApp/gem300.json) · [gem300.csv](gateway/GatewayApp/gem300.csv)
+
 ## 从 PLC 读取温度
 
 1. 启动 Broker，在 Launcher 中打开 **网关 → 添加网关**，选择 MELSEC 和 **内置**，输入 ID `PLC01` 及测试 PLC 地址。
@@ -35,6 +41,7 @@ Melsec,D100,Int16,equipment/eq01/state/temperature,0.1,0,°C
 | [OPC UA Client](GATEWAY_OPCUA.zhCN.md) | OPC UA → MQTT | [OpcUaGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaGatewayApp/Program.cs) |
 | [OPC UA Server](GATEWAY_OPCUASERVER.zhCN.md) | MQTT → OPC UA · OPC UA → MQTT | [OpcUaServerGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaServerGatewayApp/Program.cs) |
 | [SECS/GEM](GATEWAY_SECSGEM.zhCN.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
+| [GEM300](GATEWAY_GEM300.zhCN.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
 ## 自定义扩展
 

@@ -1,0 +1,10 @@
+Adapter,Address,Type,Topic,Scale,Offset,Unit
+GemInput,Equipment,Json,gem300/equipment,,,
+GemInput,Port,Json,gem300/port,,,
+GemInput,Material,Json,gem300/material,,,
+GemInput,Result,Json,gem300/result,,,
+GemOutput,Command,Json,gem300/command,,,
+GemOutput,State,Json,gem300/state,,,
+Event,3001,Ascii,gem300/event,,,
+Alarm,3002,Boolean,gem300/alarm,,,
+Svid,3003,Ascii,gem300/processing,,,

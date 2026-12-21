@@ -417,6 +417,8 @@ Search for `CameraId` or `Frame`. Details and JSON include `ExceptionType`, `Sta
 
 ### Gateway settings
 
+[GEM300](GATEWAY_GEM300.md) · Add GEM300 under Gateways. Set Passive HSMS, the recipe list and the reply timeout. Select the running module and open HSMS → Jobs.
+
 **Gateways → Mapping**
 
 In **Gateways → New gateway**, choose an adapter, assign a unique module ID and select **Built-in** or **Custom EXE**.

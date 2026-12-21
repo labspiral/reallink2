@@ -55,6 +55,8 @@ Model Context Protocol (MCP) を使うと、この PC の AI ツールからブ�
 
 「F01 が遅れた原因は？」と聞いてください。`launcher_modules`、`launcher_metrics`、`launcher_logs` で調べます。本文を許可するとスタックも確認できます。`launcher_topics` と `launcher_gateway_check` は機器に接続せず設定を比較します。対象 ID を許可し、`launcher_plan` で順序を確認します。60 秒以内に使い切り番号で `launcher_execute` を要求し、現場で承認します。
 
+「復旧が必要な GEM300 はどれですか」と聞いてみましょう。`launcher_gem300` の `ids` と `limit` で許可されたモジュールの状態と件数を取得します。キャリア ID、レシピ、ジョブ詳細には本文の閲覧権限が必要です。指令は送信できません。 [GEM300](GATEWAY_GEM300.jaJP.md)
+
 `launcher_modules` は許可されたモジュールを一覧の順に返します。`Order` は行番号、`scheduled` は装置起動の対象かどうか、`Health` は制御ループの状態です。`launcher_plan` は指定した ID だけを一覧の順に起動し、停止とリセットは逆順で行います。
 
 診断 ZIP とシンボルはランチャーで出力します。MCP からは取得できません。

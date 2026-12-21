@@ -84,6 +84,7 @@ bin/<Debug|Release>/projects/default/
 | [`laser_marking`](demos/example_laser_marking/example_laser_marking.sln) | [C# `motion`](demos/example_laser_marking/motion/Program.cs) · [C++](demos/example_laser_marking/motion_cpp/motion.cpp) | 位置合わせ、仮想印字、シリアル照合を行います。4 番は低コントラストです。 |
 | [`conveyor`](demos/example_conveyor/example_conveyor.sln) | [C# `belt`](demos/example_conveyor/belt/Program.cs) · [C++](demos/example_conveyor/belt_cpp/belt.cpp) | 投入から排出までの 5 工程を通し、幅が広すぎる 3 個を振り分けます。 |
 | [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | 模擬ホストとローカルゲートウェイが HSMS で通信します。SVID 101 と CEID 1001 を確認します。 |
+| [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) | [C#](demos/example_gem300_equipment/motion/Program.cs) · [C++](demos/example_gem300_equipment/motion_cpp/motion.cpp) | ウェーハ3枚が検査室に入り、元のスロットに戻る動きを確認します。 [GEM300](GATEWAY_GEM300.jaJP.md) |
 | [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | 左右のカメラ画像でパネル 3 の暗線とパネル 6 の輝点を確認します。 |
 | [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | Modbus TCP ゲートウェイが仮想 PLC の HR0～HR2 を読みます。4 番は圧力不足です。 |
 

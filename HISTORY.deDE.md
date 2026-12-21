@@ -4,6 +4,14 @@
 
 [README](README.deDE.md)
 
+## v1.1.3 (2026.12.22)
+
+- Das GEM300-Gateway erfasst Träger, Wafer und Aufträge. Launcher und MCP zeigen Fortschritt und Wiederherstellungsbedarf.
+
+## v1.1.2 (2026.12.21)
+
+- In der Broker-Ansicht Trace können Sie mehrere Themen abspielen, die Auswahl exportieren und wieder importieren.
+
 ## v1.1.1 (2026.12.21)
 
 - Im Broker lassen sich Topics im Baum durchsuchen und die Trace-Ansicht anhalten. Die Tastaturnavigation in Broker und Launcher wurde verbessert.

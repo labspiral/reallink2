@@ -4,6 +4,8 @@
 
 [Gateway overview](LAUNCHER.md#gateway-settings) · [CSV](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.csv) · [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs)
 
+[GEM300](GATEWAY_GEM300.md) · Watch three wafers enter the chamber and return to their original slots.
+
 MQTT → SecsGemGatewayApp → HSMS-SS (passive) → Host
 
 [![equipment/eq01/state/temperature → SVID 101 → S1F3 / S1F4](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)
@@ -165,7 +167,7 @@ Request replay with S6F23 before the process exits.
 
 Object attributes are project-specific examples.
 
-The gateway does not implement GEM300 state transitions, job creation or recipe execution.
+For carrier checks, job creation and wafer tracking select [GEM300](GATEWAY_GEM300.md). The equipment controller decides when to run a recipe.
 
 The custom demo accepts only the diagnostic remote command `DEMO_LOG`. To try `START`, open the [GEM equipment example](DEMOS.md#gem-start).
 

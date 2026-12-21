@@ -4,6 +4,8 @@
 
 [게이트웨이 개요](LAUNCHER.koKR.md#gateway-settings) · [CSV](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.csv) · [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs)
 
+[GEM300](GATEWAY_GEM300.koKR.md) · 웨이퍼 세 장이 검사실에 들어가 원래 슬롯으로 돌아오는 과정을 확인합니다.
+
 MQTT → SecsGemGatewayApp → HSMS-SS (수동 대기) → 호스트
 
 [![equipment/eq01/state/temperature → SVID 101 → S1F3 / S1F4](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)
@@ -167,7 +169,7 @@ S2F43으로 전송 보류를 설정하면 오프라인 중 발생한 S5F1과 S6F
 
 객체 속성은 프로젝트별 예시입니다.
 
-GEM300 상태 전이, 작업 생성, 레시피 실행은 지원하지 않습니다.
+캐리어 검증, 작업 생성, 웨이퍼 추적이 필요하면 [GEM300](GATEWAY_GEM300.koKR.md)을 선택하세요. 레시피 실행 여부는 장비 제어기가 결정합니다.
 
 사용자 정의 데모에서 처리하는 원격 명령은 진단용 `DEMO_LOG`뿐입니다. `START`는 [GEM 장비 예제](DEMOS.koKR.md#gem-start)에서 시험하세요.
 

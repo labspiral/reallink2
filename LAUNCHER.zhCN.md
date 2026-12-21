@@ -409,6 +409,8 @@ catch (TimeoutException error)
 
 ### 网关设置
 
+[GEM300](GATEWAY_GEM300.zhCN.md) · 在网关中添加 GEM300，设置被动 HSMS 地址、配方列表及响应超时。选择运行中的模块，打开 HSMS → 作业。
+
 **网关 → 映射**
 
 在**网关 → 添加网关**中选择类型，填写唯一模块 ID，选择**内置**或**自定义 EXE**。

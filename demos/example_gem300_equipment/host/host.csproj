@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net9.0;net8.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(NETCoreAppMaximumVersion)' &gt;= '10.0'">$(TargetFrameworks);net10.0</TargetFrameworks>
+    <StationPath>..\..\..\bin\$(Configuration)\projects\gem300_equipment\</StationPath>
+    <OutputPath>$(StationPath)modules\gem300_equipment_host\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\mqtt.default.json" Link="mqtt.default.json" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
+    <Compile Include="..\Station.cs" Link="Station.cs" />
+    <PackageReference Include="Secs4Net" Version="3.1.0" />
+  </ItemGroup>
+</Project>

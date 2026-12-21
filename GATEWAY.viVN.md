@@ -6,6 +6,12 @@
 
 Dùng gateway tích hợp hoặc tự mở rộng để kết nối PLC và máy chủ nhà máy.
 
+## Máy chủ nhà máy cần quản lý những gì?
+
+Dùng [SECS/GEM](GATEWAY_SECSGEM.viVN.md) để báo cáo trạng thái thiết bị, sự kiện và cảnh báo. Chọn [GEM300](GATEWAY_GEM300.viVN.md) nếu máy chủ còn cần kiểm tra các khe của hộp chứa, sắp xếp công việc và theo dõi từng tấm wafer cho đến khi về đúng khe.
+
+Gateway tích hợp · [`GATEWAY_GEM300.viVN.md`](GATEWAY_GEM300.viVN.md) · [gem300.json](gateway/GatewayApp/gem300.json) · [gem300.csv](gateway/GatewayApp/gem300.csv)
+
 ## Đọc nhiệt độ từ PLC
 
 1. Khởi động Broker. Trong Launcher, mở **Gateway → Thêm gateway**, chọn MELSEC và **Tích hợp**. Nhập `PLC01` và địa chỉ PLC thử nghiệm.
@@ -35,6 +41,7 @@ Mỗi ID có cấu hình và ánh xạ riêng. Sau khi lưu, khởi động lạ
 | [OPC UA Client](GATEWAY_OPCUA.viVN.md) | OPC UA → MQTT | [OpcUaGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaGatewayApp/Program.cs) |
 | [OPC UA Server](GATEWAY_OPCUASERVER.viVN.md) | MQTT → OPC UA · OPC UA → MQTT | [OpcUaServerGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaServerGatewayApp/Program.cs) |
 | [SECS/GEM](GATEWAY_SECSGEM.viVN.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
+| [GEM300](GATEWAY_GEM300.viVN.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
 ## Tùy chỉnh gateway
 

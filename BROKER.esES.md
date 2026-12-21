@@ -183,7 +183,15 @@ Active **Condiciones**. En **Traza** escriba `test/axis/x`, `>` y `80`. Elija 2 
 
 <a href="https://github.com/user-attachments/assets/5535080d-7cf4-4a07-96e6-c95da0af1a03"><img src="https://github.com/user-attachments/assets/5535080d-7cf4-4a07-96e6-c95da0af1a03" width="830" alt="Captura por condición y reproducción sin conexión · test/axis/x &gt; 80"></a>
 
-Guarde el búfer completo con su contenido en un archivo privado `.rltrace`. Cárguelo para reproducir paso a paso o de ¼× a 4× sin emitir mensajes MQTT. Límites de 2048 mensajes, 8 MiB de datos y 16 384 bytes por mensaje. Revise las omisiones y guarde antes de grabar de nuevo o cambiar de proyecto.
+#### Reproducir solo los temas seleccionados
+
+1. Detenga la grabación o abra un archivo `.rltrace` con **Importar**. Puede abrir grabaciones completas o parciales con el bróker detenido. La importación sustituye la grabación actual. Si desea conservarla, pulse antes **Guardar todo**.
+2. Elija **Temas → Deseleccionar todo** y marque `motion/x/state` y `motion/x/position`. Al marcar `motion/x` se incluyen todos los subtemas. La fila `= motion/x` selecciona solo el tema con ese nombre exacto.
+3. Pulse **Aplicar → Reproducir**. Los mensajes de ambos temas conservan el orden y los intervalos originales. Puede avanzar paso a paso o reproducir de ¼× a 4×. La reproducción no envía mensajes MQTT.
+
+**Exportar selección** guarda en otro archivo los mensajes que quedan en la lista tras aplicar la selección y la búsqueda. **Guardar todo** guarda la grabación completa. Para recuperar la lista completa, borre la búsqueda y elija **Temas → Seleccionar todo → Aplicar**.
+
+Proteja los archivos porque contienen el cuerpo de los mensajes. Los límites son 2048 mensajes, 8 MiB en total y 16 384 bytes por cuerpo. Revise las omisiones y guarde antes de grabar de nuevo o cambiar de proyecto.
 
 ## Nuevo cliente
 

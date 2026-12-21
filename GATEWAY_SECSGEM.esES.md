@@ -4,6 +4,8 @@
 
 [Guía de pasarelas](LAUNCHER.esES.md#gateway-settings) · [CSV](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.csv) · [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs)
 
+[GEM300](GATEWAY_GEM300.esES.md) · Siga tres obleas hasta la cámara de inspección y de vuelta a sus ranuras.
+
 MQTT → SecsGemGatewayApp → HSMS-SS (pasivo) → equipo anfitrión
 
 [![equipment/eq01/state/temperature → SVID 101 → S1F3 / S1F4](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)
@@ -167,7 +169,7 @@ Solicite el reenvío con S6F23 antes de que termine el proceso.
 
 Los atributos son ejemplos propios del proyecto.
 
-La pasarela no admite transiciones de estado GEM300, creación de trabajos ni ejecución de recetas.
+Elija [GEM300](GATEWAY_GEM300.esES.md) para verificar portadores, crear trabajos y seguir las obleas. El controlador del equipo decide si se ejecuta la receta.
 
 El ejemplo personalizado solo acepta el comando remoto de diagnóstico `DEMO_LOG`. Pruebe `START` en el [ejemplo de equipo GEM](DEMOS.esES.md#gem-start).
 

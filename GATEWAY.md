@@ -6,6 +6,12 @@
 
 Extend RealLink2 with built-in or custom gateways for PLCs and factory hosts.
 
+## Which factory interface do I need?
+
+Use [SECS/GEM](GATEWAY_SECSGEM.md) to report equipment values, events and alarms. Choose [GEM300](GATEWAY_GEM300.md) when the host also needs to verify carrier slots, schedule jobs and track each wafer back to its slot.
+
+Built-in gateway · [`GATEWAY_GEM300.md`](GATEWAY_GEM300.md) · [gem300.json](gateway/GatewayApp/gem300.json) · [gem300.csv](gateway/GatewayApp/gem300.csv)
+
 ## Read a PLC value
 
 1. Start Broker. In Launcher open **Gateways → New gateway**, choose MELSEC and **Built-in**, and enter `PLC01` and the test PLC address.
@@ -35,6 +41,7 @@ Each instance has its own settings and mapping. Restart the changed module after
 | [OPC UA Client](GATEWAY_OPCUA.md) | OPC UA → MQTT | [OpcUaGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaGatewayApp/Program.cs) |
 | [OPC UA Server](GATEWAY_OPCUASERVER.md) | MQTT → OPC UA · OPC UA → MQTT | [OpcUaServerGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaServerGatewayApp/Program.cs) |
 | [SECS/GEM](GATEWAY_SECSGEM.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
+| [GEM300](GATEWAY_GEM300.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
 ## Custom behavior
 

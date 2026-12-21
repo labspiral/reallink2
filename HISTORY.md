@@ -4,6 +4,14 @@
 
 [README](README.md)
 
+## v1.1.3 (2026.12.22)
+
+- The new GEM300 gateway tracks a carrier, wafers and jobs. Launcher and MCP show progress and recovery.
+
+## v1.1.2 (2026.12.21)
+
+- In Broker Trace, select multiple topics for playback, export the selected messages and import them again.
+
 ## v1.1.1 (2026.12.21)
 
 - Browse topics as a tree in Broker, pause scrolling in Trace and move through Broker and Launcher lists with the keyboard.

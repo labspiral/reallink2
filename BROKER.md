@@ -197,7 +197,15 @@ Turn on **Trigger settings**. In **Trace**, enter `test/axis/x`, choose `>`, ent
 
 <a href="https://github.com/user-attachments/assets/273d4a37-2019-4b1c-a8bd-a2bb1d8db69c"><img src="https://github.com/user-attachments/assets/273d4a37-2019-4b1c-a8bd-a2bb1d8db69c" width="830" alt="Trigger capture and offline playback · test/axis/x &gt; 80"></a>
 
-Save the entire buffer to a private `.rltrace` file, including payloads. Load it to step through events or play at ¼× to 4× without sending MQTT messages. Limits are 2,048 messages, 8 MiB of data and 16,384 bytes per payload. Check the skipped count and save before starting another capture or switching projects.
+#### Replay selected topics
+
+1. Stop recording or use **Import** to open a `.rltrace` file. Full and partial recordings both open with the broker stopped. Import replaces the current recording, so use **Save all** first if you need to keep it.
+2. Choose **Topics → Deselect all**, then check `motion/x/state` and `motion/x/position`. Checking `motion/x` includes all its children. The row `= motion/x` selects only the topic with that exact name.
+3. Choose **Apply → Play**. The two topics keep their original order and time gaps. Step through the messages or play at ¼× to 4×. Playback sends no MQTT messages.
+
+**Export selection** saves just the messages left in the list, including any search filter, to a separate file. **Save all** keeps the entire recording regardless of filters. To see everything again, clear the search and choose **Topics → Select all → Apply**.
+
+Keep files private because they contain payloads. Limits are 2,048 messages, 8 MiB total and 16,384 bytes per payload. Check the skipped count and save before recording again or switching projects.
 
 ## Test client
 

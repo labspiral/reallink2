@@ -84,6 +84,7 @@ bin/<Debug|Release>/projects/default/
 | [`laser_marking`](demos/example_laser_marking/example_laser_marking.sln) | [C# `motion`](demos/example_laser_marking/motion/Program.cs) · [C++](demos/example_laser_marking/motion_cpp/motion.cpp) | 模拟定位、打标和读取序列号。第 4 件对比度低。 |
 | [`conveyor`](demos/example_conveyor/example_conveyor.sln) | [C# `belt`](demos/example_conveyor/belt/Program.cs) · [C++](demos/example_conveyor/belt_cpp/belt.cpp) | 从上料到出料共五站，分出三件宽度超差的产品。 |
 | [`gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln) | [C# `motion`](demos/example_gem_equipment/motion/Program.cs) · [C++](demos/example_gem_equipment/motion_cpp/motion.cpp) | 模拟主机通过 HSMS 与本地网关通信。查看 SVID 101 和 CEID 1001。 |
+| [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) | [C#](demos/example_gem300_equipment/motion/Program.cs) · [C++](demos/example_gem300_equipment/motion_cpp/motion.cpp) | 观察三片晶圆进入检测腔并返回原槽位。 [GEM300](GATEWAY_GEM300.zhCN.md) |
 | [`display_inspection`](demos/example_display_inspection/example_display_inspection.sln) | [C# `stage`](demos/example_display_inspection/stage/Program.cs) · [C++](demos/example_display_inspection/stage_cpp/stage.cpp) | 两台相机发送图像。查看 3 号面板的暗线和 6 号的亮点。 |
 | [`plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln) | [C# `motion`](demos/example_plc_equipment/motion/Program.cs) · [C++](demos/example_plc_equipment/motion_cpp/motion.cpp) | Modbus TCP 网关读取虚拟 PLC 的 HR0–HR2。第 4 件压力不足。 |
 

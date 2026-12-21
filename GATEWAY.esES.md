@@ -6,6 +6,12 @@
 
 Conecte PLC y sistemas de fábrica mediante pasarelas integradas o personalizadas.
 
+## ¿Qué necesita el host de fábrica?
+
+Usa [SECS/GEM](GATEWAY_SECSGEM.esES.md) para enviar valores de estado, eventos y alarmas. Elige [GEM300](GATEWAY_GEM300.esES.md) si el host también debe verificar las ranuras del portador, ordenar trabajos y seguir cada oblea hasta su regreso.
+
+Pasarela integrada · [`GATEWAY_GEM300.esES.md`](GATEWAY_GEM300.esES.md) · [gem300.json](gateway/GatewayApp/gem300.json) · [gem300.csv](gateway/GatewayApp/gem300.csv)
+
 ## Leer la temperatura de un PLC
 
 1. Inicie Broker. En Launcher abra **Pasarelas → Añadir pasarela** y elija MELSEC y **Integrada**. Escriba `PLC01` y la dirección del PLC de prueba.
@@ -35,6 +41,7 @@ Cada ID tiene su propia configuración y asignación. Guarde y reinicie el módu
 | [OPC UA Client](GATEWAY_OPCUA.esES.md) | OPC UA → MQTT | [OpcUaGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaGatewayApp/Program.cs) |
 | [OPC UA Server](GATEWAY_OPCUASERVER.esES.md) | MQTT → OPC UA · OPC UA → MQTT | [OpcUaServerGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaServerGatewayApp/Program.cs) |
 | [SECS/GEM](GATEWAY_SECSGEM.esES.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
+| [GEM300](GATEWAY_GEM300.esES.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
 ## Personalizar la pasarela
 

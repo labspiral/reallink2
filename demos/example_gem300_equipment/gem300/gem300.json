@@ -1,0 +1,22 @@
+{
+  "ClientId": "gem300_equipment_gem300",
+  "Broker": "127.0.0.1",
+  "BrokerPort": 1883,
+  "IsUseSharedMemory": false,
+  "SharedMemoryName": "reallink2",
+  "Interval": "00:00:00.500",
+  "GemBind": "127.0.0.1",
+  "GemPort": 5502,
+  "DeviceId": 0,
+  "T3": "00:00:45",
+  "T6": "00:00:05",
+  "T7": "00:00:10",
+  "T8": "00:00:05",
+  "LinkTestEnabled": false,
+  "LinkTestInterval": "00:01:00",
+  "TraceMessages": false,
+  "MaxAge": "00:00:03",
+  "AllowRemote": true,
+  "Recipes": "INSPECT",
+  "CommandTimeout": "00:00:04"
+}

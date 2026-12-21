@@ -68,6 +68,8 @@ Compila la solución de cada carpeta y selecciona el proyecto correspondiente en
 | <a href="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f"><img src="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f" width="228" alt="Compara las dos cámaras para localizar defectos del panel."></a> | [`example_display_inspection`](demos/example_display_inspection/example_display_inspection.sln)<br>Compara las dos cámaras para localizar defectos del panel. |
 | <a href="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6"><img src="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6" width="228" alt="Compara los registros Modbus TCP con la presión simulada."></a> | [`example_plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln)<br>Compara los registros Modbus TCP con la presión simulada. |
 
+- [`example_gem300_equipment`](demos/example_gem300_equipment/example_gem300_equipment.sln) · Sigue tres obleas desde el portador FOUP01 hasta la cámara y de vuelta a sus ranuras. [GEM300](GATEWAY_GEM300.esES.md)
+
 ## Flujo de mensajes MQTT
 
 Suscríbete primero a los resultados. Usa `PublishAsync` y `TryRead` si una orden produce varias actualizaciones. Usa `RequestAsync` y `ReplyAsync` para una consulta breve con una sola respuesta.
@@ -114,7 +116,7 @@ sequenceDiagram
 
 ## Uso de una pasarela
 
-En Launcher, abre la sección de pasarelas, elige SECS/GEM, OPC UA o Modbus TCP y asigna las direcciones del dispositivo a los temas. [GATEWAY](GATEWAY.esES.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
+En Launcher, abre la sección de pasarelas, elige SECS/GEM · [GEM300](GATEWAY_GEM300.esES.md), OPC UA o Modbus TCP y asigna las direcciones del dispositivo a los temas. [GATEWAY](GATEWAY.esES.md) · [NuGet](https://www.nuget.org/packages/SpiralLab.RealLink2.Gateway)
 
 ## Licencia
 

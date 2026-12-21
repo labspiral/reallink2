@@ -1,0 +1,19 @@
+Topic,Publisher,Subscribers,Format,PayloadSpec,Example,Unit,QoS,Retain,Description
+gem300/operator,gem300_equipment_hmi,gem300_equipment_equipment,Text,Home / Load / Remote / Local / Alarm / Clear / Unload,Home,,1,false,Operator request · 운전자 요청
+gem300/host,gem300_equipment_hmi,gem300_equipment_host,Text,Prepare / Start / Pause / Resume / Cancel / Stop / Abort / Release,Prepare,,1,false,Host request · 호스트 요청
+gem300/reply,gem300_equipment_host,gem300_equipment_hmi,Text,Action and reply,Start · Accepted,,0,false,Acceptance only · 접수 결과
+gem300/notice,gem300_equipment_host,gem300_equipment_hmi,Text,Stream and ID,S6F11 · 3001,,0,false,Event or alarm · 이벤트 또는 알람
+gem300/port,gem300_equipment_equipment,gem300_equipment_gem300,JSON,"port,carrierId,slotMap,handoff","{""port"":1,""carrierId"":""FOUP01"",""slotMap"":[1,1,1,0,0],""handoff"":""Complete""}",,0,false,Physical carrier · 캐리어 실측
+gem300/equipment,gem300_equipment_equipment,gem300_equipment_gem300,JSON,"remote,ready,alarm","{""remote"":true,""ready"":true,""alarm"":false}",,0,false,Authority · 운전 권한
+gem300/material,gem300_equipment_equipment,gem300_equipment_gem300,JSON,"commandId,processJobId,slot,location","{""commandId"":""id"",""processJobId"":""PJ01"",""slot"":1,""location"":""Chamber""}",,1,false,Wafer location · 웨이퍼 위치
+gem300/result,gem300_equipment_equipment,gem300_equipment_gem300,JSON,"commandId,processJobId,state,allReturned","{""commandId"":""id"",""processJobId"":""PJ01"",""state"":""Processing""}",,1,false,Equipment report · 장비 결과
+gem300/command,gem300_equipment_gem300,gem300_equipment_equipment,JSON,"commandId,processJobId,command,slots,recipeId,carrierId","{""commandId"":""id"",""processJobId"":""PJ01"",""command"":""START"",""slots"":[1,2,3],""carrierId"":""FOUP01"",""recipeId"":""INSPECT""}",,1,false,Admitted command · 승인 지령
+gem300/state,gem300_equipment_gem300,gem300_equipment_equipment|gem300_equipment_hmi|gem300_equipment_host,JSON,Gateway snapshot (excerpt),"{""online"":true,""verified"":true,""jobs"":[]}",,0,false,Carrier and jobs · 작업 현황
+gem300/alarm,gem300_equipment_equipment,gem300_equipment_gem300,Boolean,ALID 3002,false,,0,false,Alarm · 알람
+gem300/event,gem300_equipment_equipment,gem300_equipment_gem300,Text,CEID 3001,Completed,,1,false,Processing event · 공정 이벤트
+gem300/processing,gem300_equipment_equipment,gem300_equipment_gem300|gem300_equipment_hmi,Text,SVID 3003,Ready,,0,false,Processing state · 공정 상태
+gem300/motion/order,gem300_equipment_equipment,gem300_equipment_motion,Number,order,0,,0,false,Transfer axis · 이송축
+gem300/motion/position,gem300_equipment_motion,gem300_equipment_equipment|gem300_equipment_hmi,Number,position,0,,0,false,Transfer axis · 이송축
+gem300/motion/done,gem300_equipment_motion,gem300_equipment_equipment,Number,done,0,,0,false,Transfer axis · 이송축
+gem300/motion/homed,gem300_equipment_motion,gem300_equipment_equipment,Number,homed,0,,0,false,Transfer axis · 이송축
+gem300/motion/ready,gem300_equipment_motion,gem300_equipment_equipment,Number,ready,0,,0,false,Transfer axis · 이송축

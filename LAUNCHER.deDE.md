@@ -427,6 +427,8 @@ Suchen Sie nach `CameraId` oder `Frame`. Die Detailansicht und JSON enthalten de
 
 ### Gateway-Einstellungen
 
+[GEM300](GATEWAY_GEM300.deDE.md) · Fügen Sie GEM300 unter Gateways hinzu. Stellen Sie passives HSMS, Rezepte und Antwortzeit ein. Öffnen Sie am laufenden Modul HSMS → Aufträge.
+
 **Gateways → Zuordnung**
 
 Unter **Gateways → Gateway hinzufügen** wählen Sie Typ, eindeutige Modul-ID und **Integriert** oder **Eigene EXE**.

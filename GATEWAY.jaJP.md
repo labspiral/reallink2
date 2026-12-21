@@ -6,6 +6,12 @@
 
 標準または独自のゲートウェイで PLC や工場ホストと接続できます。
 
+## 工場ホストで何を管理しますか？
+
+装置の状態値、イベント、アラームを報告するときは [SECS/GEM](GATEWAY_SECSGEM.jaJP.md) を選びます。ホストでキャリアのスロットを照合し、ジョブの順序を決め、各ウェーハが元のスロットに戻るまで追跡する場合は [GEM300](GATEWAY_GEM300.jaJP.md) を使います。
+
+内蔵ゲートウェイ · [`GATEWAY_GEM300.jaJP.md`](GATEWAY_GEM300.jaJP.md) · [gem300.json](gateway/GatewayApp/gem300.json) · [gem300.csv](gateway/GatewayApp/gem300.csv)
+
 ## PLC から温度を読む
 
 1. Broker を起動し、Launcher の **ゲートウェイ → ゲートウェイを追加** で MELSEC と **組み込み** を選びます。ID を `PLC01` とし、テスト用 PLC のアドレスを入力します。
@@ -35,6 +41,7 @@ Melsec,D100,Int16,equipment/eq01/state/temperature,0.1,0,°C
 | [OPC UA Client](GATEWAY_OPCUA.jaJP.md) | OPC UA → MQTT | [OpcUaGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaGatewayApp/Program.cs) |
 | [OPC UA Server](GATEWAY_OPCUASERVER.jaJP.md) | MQTT → OPC UA · OPC UA → MQTT | [OpcUaServerGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaServerGatewayApp/Program.cs) |
 | [SECS/GEM](GATEWAY_SECSGEM.jaJP.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
+| [GEM300](GATEWAY_GEM300.jaJP.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
 ## 機能を拡張する
 

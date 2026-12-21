@@ -4,6 +4,8 @@
 
 [网关概览](LAUNCHER.zhCN.md#gateway-settings) · [CSV](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.csv) · [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs)
 
+[GEM300](GATEWAY_GEM300.zhCN.md) · 观察三片晶圆进入检测腔并返回原槽位。
+
 MQTT → SecsGemGatewayApp → HSMS-SS （被动模式）→ 主机
 
 [![equipment/eq01/state/temperature → SVID 101 → S1F3 / S1F4](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)](https://github.com/user-attachments/assets/76cdfc39-3dac-46c6-87b9-50147f099d77)
@@ -167,7 +169,7 @@ ID 为 0 至 4294967295 的整数。
 
 对象属性为项目示例。
 
-网关不支持 GEM300 状态转换、作业创建和配方执行。
+需要验证载具、创建作业和跟踪晶圆时，请选择 [GEM300](GATEWAY_GEM300.zhCN.md)。是否执行配方由设备控制器决定。
 
 自定义示例只接受远程诊断命令 `DEMO_LOG`。 请在 [GEM 设备示例](DEMOS.zhCN.md#gem-start)中测试 `START`。
 

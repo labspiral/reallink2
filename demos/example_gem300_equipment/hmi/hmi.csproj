@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworks>net9.0-windows;net8.0-windows</TargetFrameworks>
+    <TargetFrameworks Condition="'$(NETCoreAppMaximumVersion)' &gt;= '10.0'">$(TargetFrameworks);net10.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <StartupObject>Equipment.Program</StartupObject>
+    <StationPath>..\..\..\bin\$(Configuration)\projects\gem300_equipment\</StationPath>
+    <OutputPath>$(StationPath)modules\gem300_equipment_hmi\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SpiralLab.RealLink2" Version="1.*" />
+    <Compile Include="..\Station.cs" Link="Station.cs" />
+  </ItemGroup>
+</Project>
