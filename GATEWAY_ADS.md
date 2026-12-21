@@ -26,7 +26,7 @@ Read one number from a device and show it on a screen. A gateway translates betw
 
 ## Project setup
 
-1. Select the project in RealLink2 Launcher and open **Gateways → Beckhoff TwinCAT ADS → Topic mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `ads.csv` in the instance folder.
+1. Select the project in RealLink2 Launcher and open **Gateways → Beckhoff TwinCAT ADS → Mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `ads.csv` in the instance folder.
 2. Configure the MQTT broker and `Interval`, `Host`, `Port`, `TargetNetId`, `TargetPort`, `SourceNetId`, `SourcePort` in [ads.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/ads.json).
 3. Use the source Net ID registered in the PLC route. Choose a unique source port per instance. Use a published symbol with its exact PLC type. For an array, append the element count to the array name. This adapter uses classic AMS/TCP, not Secure ADS. [Beckhoff AMS](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/115847307.html) · [ADS](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html)
 

@@ -6,7 +6,7 @@
 
 RealLink2 Broker (`SpiralLab.RealLink2.Broker`) routes MQTT messages and stores retained values. Manage modules and gateway mappings in [Launcher](LAUNCHER.md).
 
-The **Topic monitor** tab is visible even before you create a test client.
+The **Topics** tab is visible even before you create a test client.
 
 ## Install and start the broker
 
@@ -27,7 +27,7 @@ Open **RealLink2 Broker** from the desktop or the Windows Start menu. For the de
 ```
 
 1. Select a **Project** and click **Start broker**. The default address is `127.0.0.1:1883`.
-2. Run the quick start. Select `equipment/axis/0/speed` in **Topic monitor** to see `12.5` in **Payload**.
+2. Run the quick start. Select `equipment/axis/0/speed` in **Topics** to see `12.5` in **Payload**.
 3. Closing the window keeps the broker running in the tray. Hover for status and client count or click to reopen. To stop the server, right-click the tray icon, choose **Exit** and confirm **Exit server**. **Cancel** keeps clients connected.
 
 <a href="https://github.com/user-attachments/assets/6dd1e302-1ea3-4aae-89a9-fee0dfa146ef"><img src="https://github.com/user-attachments/assets/6dd1e302-1ea3-4aae-89a9-fee0dfa146ef" width="760" alt="Trend chart and topic diagnostics"></a>
@@ -69,7 +69,7 @@ Hover over an icon to see its action. The gear opens **Settings**. In the payloa
 | Control | What it does |
 | --- | --- |
 | **Search** | Combine name fragments and MQTT filters, such as `motor OR line/+/state OR vision/#`. Use `+` for one level, `#` for all remaining levels and `OR` or `\|` for alternatives. |
-| **Topic monitor** | Changed values are highlighted. Click a header to sort or drag its edge to resize. |
+| **Topics** | Changed values are highlighted. Click a header to sort or drag its edge to resize. |
 | **Clear history** | Clear the monitor history. Keep the watch list and retained values. |
 | **Payload** · **Traffic** | Compare raw data with formatted JSON or search recent publishes. **Pause** freezes only the display. |
 | **Status bar** | Toggle the client list or light/dark theme. Selection and recent changes have distinct colors. Check the server version here or in the tray menu. Drag the splitters to resize panels. |
@@ -88,13 +88,15 @@ The monitor holds 8,192 topics with a 1,024 Bytes preview.
 
 Adding a topic to the watch list increases its preview to 4,096 Bytes starting with the next message.
 
+**Traffic**, the test client’s received messages and MCP activity show new entries at the bottom. Scroll up to read an earlier entry. Return to the bottom to follow new entries.
+
 <a id="watch-list"></a>
 
 ## Watch a few values together
 
 The **Watch** tab shows the latest value for each topic you choose. You can use it without creating a test client or subscribing.
 
-1. Drag `equipment/axis/0/speed` from **Topic monitor** to **Watch**. You can also right-click the row and choose **Add to watch list** or select it and press `Insert`.
+1. Drag `equipment/axis/0/speed` from **Topics** to **Watch**. You can also right-click the row and choose **Add to watch list** or select it and press `Insert`.
 2. Publish `12.5` to this topic, then `13`. With highlighting enabled, **Latest value** highlights `13` for about two seconds. Send `13` again and **Last received** lights up for half a second. A selected row in Topic monitor or Watch keeps its selection color. A rounded badge marks the updated cell. On a selected row, only the outline flashes so the selection stays visible.
 
 - Before the first message, enter the full topic name and press `Enter` if the search returns no rows. If it finds only partial matches, pressing `Enter` adds nothing.
@@ -108,6 +110,8 @@ Each project saves its list and order. After a restart, unexpired retained value
 <a id="trend"></a>
 
 ## Chart and diagnose a topic
+
+**Watch** and **Trend** share a tab. If you have not added any signals, select one numeric or boolean row to preview it. Use ↗ to open either panel separately.
 
 Select a topic or drag a row from Watch to **Trend**. For a JSON message such as `{"axis":{"x":25},"ready":true}`, add `axis.x` and `ready` separately. Leave the field blank for a single number or boolean. New messages draw two traces with independent scales.
 
@@ -125,25 +129,69 @@ Click to freeze the display. Move the pointer to measure elapsed time from that 
 
 In **Diagnostics**, open the Launcher project's `topics.csv`. A missing publish, no matching connected subscriber, multiple publishers in 30 seconds, a format mismatch or a different Retain flag requires review. Matching includes `+` and `#`. It does not confirm application processing. Payload checks use the next complete message up to 64 KiB and check the JSON root type only.
 
-Select a row, enter `100` ms and apply. A gap over 300 ms flags a late update. A burst above twice the target rate (at least three messages) leaves a warning for 3 seconds. Use `0` for events. Rules and signals apply to the current project session only.
+The expected period is saved per project. It does not change how often the publisher sends messages. Select a row, enter `100` ms and apply. A gap over 300 ms flags a late update. A burst above twice the target rate (at least three messages) leaves a warning for 3 seconds. Use `0` for events.
 
 <a href="https://github.com/user-attachments/assets/3fb314f4-4c3e-4a99-a2de-938f3576145e"><img src="https://github.com/user-attachments/assets/3fb314f4-4c3e-4a99-a2de-938f3576145e" width="830" alt="Trend chart and topic diagnostics · test/axis/x"></a>
 
+<a id="sessions"></a>
+
+## Find a missing reply
+
+Open **Topology** and select a module. **Diagnostics** shows the average and longest gap between arrivals. Jitter is the standard deviation of these gaps. Three reconnects in a minute can flag an unstable connection. Idle means no recent traffic was observed.
+
+Under **Clients**, select a row. The strip shows online and offline periods, subscription changes and the selected event. Read Δt as the length of a session on disconnect or the time offline on reconnect. The last 4,096 events are kept.
+
+**Transactions** pairs MQTT 5 replies by response topic and correlation data. For JSON, send `{"id":"m7","command":"Move","position":100}` to `motion/x/cmd` and the same `id` to `motion/x/result`. A ≈ by a position means its ID was inferred. A timeout means the broker saw no matching reply in time. Check the machine before sending another command.
+
+For custom topics, load this CSV from **Diagnostics → Topic schema**. Repeat the command’s `CaptureId` in the result. Separate progress topics with `|`.
+
+```csv
+Topic,Publisher,Subscribers,Format,PayloadSpec,Example,Unit,QoS,Retain,Description,ResultTopic,IdField,TimeoutMs,ProgressTopics
+vision/trigger,motion,vision,JSON,CaptureId,"{""CaptureId"":42}",,1,false,Camera,vision/result,CaptureId,2000,vision/state
+```
+
+Each project saves interval targets, the timeout and transaction mappings in `monitor.json`. A new session starts with an empty history. The monitor keeps 1,024 transactions with up to 24 steps each. It ignores retained commands and checks complete JSON up to 64 KiB.
+
+<a id="retained-example"></a>
+
+## Why a new subscriber sees an older value
+
+1. In a separate test project, turn on **Retain** and publish the first message to `test/fields`.
+
+   `{"axis":{"x":12},"flags":[true,false]}`
+
+2. Under **Topics → Explore**, open `test` and select `fields`. In **Payload → Fields**, turn on **Compare** to save the current values as a baseline for up to 512 fields.
+3. Turn Retain off and publish the second message to the same topic. The value at `/axis/x` changes from 12 to 55. Both entries under `flags` disappear.
+
+   `{"axis":{"x":55}}`
+
+4. Refresh **Retain** and subscribe from a new client. The most recent message contains 55, but the new subscriber receives the stored value of 12.
+
+To clean up, stop the broker, select only `test/fields` in **Retain** and confirm deletion. The topic name and Watch entry remain.
+
 <a id="topology"></a>
 
-## Equipment topology · Message trace
+## Topology · Message trace
 
 Connect two test clients named Motion and HMI. Subscribe HMI to `test/axis/+` and publish the number `40` from Motion to `test/axis/x`.
 
-Select `Motion` in **Equipment topology** to see related topics on the right. The **Motion → HMI** arrow shows a matching subscription. Thicker lines indicate more publications per second. ↑ counts publications and ↓ counts matches. Confirm actual receipt on HMI. For red paths, check connections and topic diagnostics.
+Select `Motion` in **Topology** to isolate its routes. Hover over **Motion → HMI** to preview topics and rates. Click the arrow to list just those topics. Click it again to restore the map.
 
-Drag cards to save positions in the broker project's `topology.json`. **Auto arrange** clears saved positions. Click the waveform beside a topic and use **Match ID** to pair requests and replies. Both tabs open in separate windows with ↗ and dock again with ×. MCP stays last.
+↑ counts publications per second and ↓ counts subscription matches. A thicker arrow means more traffic. Gray means idle, red signals an issue and a dashed line marks an offline publisher. Confirm receipt in the subscribing application.
+
+Drag a card to move a module. Turn the wheel to zoom at the pointer. Hold the middle mouse button and drag to pan. **Fit all modules** shows every visible card without moving it.
+
+Each project saves the card positions, zoom and center in `topology.json`. **Auto arrange** resets the layout and view.
+
+Open the first tab, **Topology**. Select a topic on the right to filter **Trace** below. Pick a message to read its payload. Use **Match ID** for a request and its reply. Turn off **Details** for a larger map, or use ↗ to open a panel separately. Close the window to dock it.
+
+Select one message in Trace. Raw shows the captured payload. JSON indents the same value. A number such as 860 looks the same in both. Open Details for the publisher, matching subscribers, QoS and request ID. Use the copy button to copy the current view. Raw shows binary data in hexadecimal. Trace keeps the first 16 KiB of a larger payload and skips JSON formatting for incomplete captures.
 
 <a id="trace"></a>
 
 ### Trigger capture and offline playback
 
-In **Message trace**, enter `test/axis/x`, choose `>`, enter `80`, set both counts to 2 and click **Arm trigger**. Publish 25, 60, 82, 76, 77. The diamond marks 82. The two messages on each side can come from any topic. Alternatively use **Record** and **Stop**.
+Turn on **Trigger settings**. In **Trace**, enter `test/axis/x`, choose `>`, enter `80`, set both counts to 2 and click **Arm trigger**. Publish 25, 60, 82, 76, 77. The diamond marks 82. The two messages on each side can come from any topic. Alternatively use **Record** and **Stop**.
 
 <a href="https://github.com/user-attachments/assets/273d4a37-2019-4b1c-a8bd-a2bb1d8db69c"><img src="https://github.com/user-attachments/assets/273d4a37-2019-4b1c-a8bd-a2bb1d8db69c" width="830" alt="Trigger capture and offline playback · test/axis/x &gt; 80"></a>
 
@@ -157,7 +205,7 @@ Use **Open in a separate window** (↗) beside a client or the traffic history t
 
 The × on a client tab disconnects it.
 
-**Payload** (↗) · Detaching all five lower tabs gives the topic list the full height. The payload window follows the selected topic and keeps the search text and view mode when docked.
+**Payload** (↗) · Detaching all five lower panels gives the topic list the full height. The payload window follows the selected topic and keeps the search text and view mode when docked.
 
 1. Start the broker and click **New client** twice to open two tabs. Use a unique ID in each tab and click **Connect**. A green dot indicates a connected client.
 2. In the first tab, enter `test/#` and click **Subscribe**. To add multiple filters, enter `test/# OR line/+/state`. Subscriptions without wildcards match exact names.

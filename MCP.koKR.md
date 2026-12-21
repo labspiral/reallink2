@@ -35,6 +35,14 @@ MCP(Model Context Protocol)를 사용하면 같은 PC의 AI 도구에서 브로�
 {"search":"equipment/eq01/vision/#","limit":10}
 ```
 
+“응답이 늦기 전에 재접속한 모듈이 있나요?”라고 물어보세요. `broker_health`로 통신 상태를, `broker_client_timeline`으로 접속 이력을, `broker_transactions`로 응답을, `broker_topology`로 수신 간격을 확인합니다. `broker_explorer`에 `{"path":"motion"}`을 전달하면 바로 아래 토픽 경로와 개수를 볼 수 있습니다.
+
+접두어를 지정하면 전체 통신 상태와 클라이언트 이력 도구를 숨깁니다. 요청과 응답 토픽이 모두 허용 범위 안에 있어야 트랜잭션이 표시됩니다. `broker_topics`와 `broker_retained`는 본문 조회 권한이 있을 때만 허용된 필드를 반환합니다. 이 조회 도구로는 보존값을 지우거나 메시지를 재생할 수 없습니다.
+
+[`broker_transactions`](BROKER.koKR.md#sessions) · `{"search":"motion/x/#","limit":10}`
+
+새 클라이언트에 예전 값이 도착한다면 [보존값 실습](BROKER.koKR.md#retained-example)을 따라 하세요. 삭제하기 전에 `broker_topics`와 `broker_retained`에 각각 `{"topics":["test/fields"]}`를 전달합니다. 첫 번째는 최근 이력에서 관측한 값, 두 번째는 새 구독자에게 전달할 값입니다. 이력이 비어 있어도 보존값이 삭제됐다고 판단할 수 없습니다.
+
 ## 2. Launcher
 
 토픽을 먼저 찾고 해당 시각의 로그를 대조하세요. 모듈 ID만으로 수신을 확정할 수 없습니다. 로그 본문 검색은 해당 권한을 켜야 합니다.
@@ -47,11 +55,13 @@ MCP(Model Context Protocol)를 사용하면 같은 PC의 AI 도구에서 브로�
 
 “F01이 왜 늦어졌어?”라고 물어보세요. `launcher_modules`로 실행 상태를, `launcher_metrics`로 자원 사용량을, `launcher_logs`로 관련 로그를 확인합니다. 본문 권한을 켜면 메시지와 호출 스택도 보입니다. `launcher_topics`와 `launcher_gateway_check`는 장치에 연결하지 않고 규약과 매핑을 비교합니다. 제어하려면 허용할 ID를 나열하고 권한을 켭니다. `launcher_plan`의 순서를 확인하고 60초 안에 일회용 번호로 `launcher_execute`를 요청하세요. 런처에서 작업자가 승인해야 실행됩니다.
 
-`launcher_modules`는 의존 순서대로 모듈을 보여 줍니다. `Health`, `scheduled`, `requires`에서 제어 루프 상태, 시작 대상 여부, 허용된 선행 모듈을 확인하세요. `launcher_plan`은 다른 ID를 자동으로 추가하지 않습니다.
+`launcher_modules`는 허용된 모듈을 목록 순서대로 보여 줍니다. `Order`는 행 번호, `scheduled`는 장비 시작 대상 여부, `Health`는 제어 루프 상태입니다. `launcher_plan`은 지정한 ID만 목록 순서로 시작하고 역순으로 중지·리셋합니다.
 
 진단 ZIP과 심벌은 런처에서만 내보냅니다. MCP로 내려받을 수 없습니다.
 
-[선행 조건과 진단 ZIP](LAUNCHER.koKR.md#dependencies) · [제어 루프 상태](LAUNCHER.koKR.md#health) · [여러 모듈의 로그 강조](LAUNCHER.koKR.md#log-filter)
+[모듈 순서 · 진단 ZIP](LAUNCHER.koKR.md#module-order) · [제어 루프 상태](LAUNCHER.koKR.md#health) · [여러 모듈의 로그 강조](LAUNCHER.koKR.md#log-filter)
+
+“Vision의 현재 경고와 그 직전 상태를 보여 주세요.” `launcher_alarms`는 현재 알람과 확인 시각을, `launcher_timeline`은 최근 전환을 최신순으로 보여 줍니다. 두 도구 모두 허용한 모듈만 조회하며 메시지는 본문 권한이 있어야 보입니다. 타임라인은 `since`에 ISO 8601 시각을 지정할 수 있습니다. 알람 확인과 업데이트·복원은 런처에서만 합니다.
 
 ## 접속 문제 해결
 

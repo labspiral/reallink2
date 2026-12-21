@@ -26,7 +26,7 @@ Lea un valor del equipo y muéstrelo en pantalla. La pasarela traduce los datos 
 
 ## Configuración del proyecto
 
-1. Seleccione el proyecto en RealLink2 Launcher y abra **Pasarelas → Modbus TCP → Asignación de temas**. Si la tabla está vacía, elija **Insertar ejemplos**. Revise las direcciones y los temas y guarde `modbus.csv` en la carpeta de la instancia.
+1. Seleccione el proyecto en RealLink2 Launcher y abra **Pasarelas → Modbus TCP → Mapeo**. Si la tabla está vacía, elija **Insertar ejemplos**. Revise las direcciones y los temas y guarde `modbus.csv` en la carpeta de la instancia.
 2. Configure el bróker MQTT y los campos `Modbus`, `ModbusPort`, `UnitId`, `Interval` en [modbus.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/modbus.json).
 3. Las direcciones empiezan en 0. El puerto predeterminado es 502 y UnitId es 1. C y DI usan FC01 y FC02 para leer hasta 2.000 bits. HR e IR usan FC03 y FC04 para leer hasta 125 palabras. HR16 y HR16.0 comparten una lectura. El bit 0 es el menos significativo. Suscríbase también a `equipment/eq01/alarm/vacuum` para recibir HR16.15.
 

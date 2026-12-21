@@ -26,7 +26,7 @@ Modbus TCP → ModbusGatewayApp → MQTT
 
 ## 项目设置
 
-1. 在 RealLink2 Launcher 中选择项目，打开 **网关 → Modbus TCP → 主题映射**。
+1. 在 RealLink2 Launcher 中选择项目，打开 **网关 → Modbus TCP → 映射**。
    - 如果映射为空，点击 **插入示例**。
    - 核对地址和主题后，将 `modbus.csv` 保存到实例目录。
 2. 在 [modbus.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/modbus.json) 中配置 MQTT 代理和 `Modbus`, `ModbusPort`, `UnitId`, `Interval`。

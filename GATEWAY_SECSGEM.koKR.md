@@ -20,7 +20,7 @@ SVID는 상태값 번호, CEID는 사건 번호입니다. RPTID는 사건과 함
 
 ## 프로젝트 설정
 
-1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → SECS/GEM → 토픽 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `secsgem.csv` 파일을 저장하세요.
+1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → SECS/GEM → 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `secsgem.csv` 파일을 저장하세요.
 2. [secsgem.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.json)에서 MQTT 브로커 설정과 `GemBind`, `GemPort`, `DeviceId`, `MaxAge` 항목을 확인하세요.
 3. HSMS-SS 장비는 수동 모드로 `GemBind:GemPort`(예제 `127.0.0.1:5001`)에서 접속을 기다립니다. 양쪽 DeviceId를 맞추세요. MQTT 시험 전에 호스트가 먼저 접속해 S1F13과 S1F17을 순서대로 보냅니다.
 

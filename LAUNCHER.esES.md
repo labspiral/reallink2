@@ -47,11 +47,13 @@ El estado del módulo y la conexión MQTT aparecen por separado. Tras **Restable
 ## Ejecutar un proyecto de equipo
 
 1. Inicia el bróker de RealLink2. Elige un proyecto en Launcher o crea uno con **Nuevo**. Al volver a abrir la aplicación se selecciona el último proyecto. Los módulos se inician manualmente. Los proyectos de ambas aplicaciones pueden tener nombres distintos.
-2. En **Pasarelas**, elige el protocolo y guarda las conexiones MQTT y del dispositivo. Revisa las filas de ejemplo en **Asignación de temas** antes de iniciar. Cada pasarela usa su propia conexión MQTT y un par de archivos JSON y CSV. Reinicia solo el módulo afectado por los cambios. Comprueba también la calidad y las marcas de tiempo de los datos para verificar la comunicación con el dispositivo.
+2. En **Pasarelas**, elige el protocolo y guarda las conexiones MQTT y del dispositivo. Revisa las filas de ejemplo en **Mapeo** antes de iniciar. Cada pasarela usa su propia conexión MQTT y un par de archivos JSON y CSV. Reinicia solo el módulo afectado por los cambios. Comprueba también la calidad y las marcas de tiempo de los datos para verificar la comunicación con el dispositivo.
 3. En **Añadir módulo**, indica un ID único y una ruta relativa a la raíz del proyecto seleccionado, por ejemplo `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe`. El archivo del proyecto se ejecuta en su ubicación aunque la carpeta tenga otro nombre. Si eliges un archivo externo, se copia toda la carpeta de publicación en `modules/<ID>/`. Usa una carpeta exclusiva de confianza. Al quitar la entrada se conservan los archivos. Detén el módulo antes de sustituirlos.
-4. Arrastre la primera columna para ajustar la prioridad. Los requisitos se inician primero. La parada y el restablecimiento siguen el orden inverso. Para restablecer y depurar se necesita `ModuleHost`.
+4. Arrastre una fila desde la primera columna o use las flechas arriba y abajo. Al iniciar el equipo, los módulos habilitados arrancan de arriba abajo.
 
-   Seleccione varias filas con Ctrl o Mayús. Los botones inferiores solo afectan a la selección. Inicie antes los módulos necesarios.
+   Seleccione varias filas con Ctrl o Mayús. Los botones inferiores actúan solo sobre esas filas. El inicio sigue el orden de la lista. La parada y el restablecimiento siguen el orden inverso. El restablecimiento y la depuración requieren `ModuleHost`. Al cambiar a un proyecto vacío, el lanzador pregunta si desea buscar módulos en su carpeta. Si cancela, la lista queda vacía. Justo después del cambio, pulse Mayús y haga clic en la última fila para seleccionar desde la primera.
+
+Detenga todos los procesos iniciados por el lanzador antes de habilitar, añadir, detectar, reordenar, eliminar o actualizar módulos o configurar pasarelas. Puede seguir buscando, consultando estados y deteniendo módulos.
 
 La flecha junto a **Detener** permite reiniciar. Revisa el proyecto, la cantidad y los ID antes de confirmar la parada o el reinicio. Cancelar mantiene el estado.
 
@@ -76,7 +78,6 @@ projects/
   RealLink1/
     modules.json
     mqtt.json
-    startup.json
     logging.json
     logs/
     topics.csv
@@ -95,6 +96,25 @@ projects/
 
 Limita la escritura a operadores de confianza. RealLink2 Broker guarda SQLite y los registros por separado en `db/<proyecto>/`.
 
+## Averiguar qué ocurrió primero
+
+1. Abra **Alarmas** para consultar errores y avisos activos. Por ejemplo, si Vision pierde la conexión, aparece un aviso. Esperar la primera conexión manual no genera avisos.
+2. **Confirmar** registra la hora y mantiene el estado del módulo. La alarma desaparece al resolverse. Si se repite, aumenta el contador y se pide una nueva confirmación.
+3. En **Cronología**, compare las barras de estado y los cambios de cada módulo. Use la rueda para ampliar y arrastre en horizontal para desplazarse. **En vivo** muestra el último minuto. Seleccione un punto y pulse **Registros** para ver la entrada en memoria más cercana de ese módulo o **Módulos** para ir a su fila. El número bajo la barra agrupa eventos cercanos. Púlselo para pausar la vista y avanzar por los eventos en orden cronológico. Vuelva al modo en directo para continuar.
+
+Si aparece un aviso de cámara, busque una reconexión del módulo en el [historial de clientes del broker](BROKER.esES.md#sessions). Si la conexión se mantuvo, compare el `CaptureId` de la solicitud y del resultado.
+
+Puede separar ambas pestañas. La cronología conserva los últimos 5000 eventos observados desde que abrió el proyecto. Guarde un ZIP de diagnóstico antes de cambiar de proyecto o cerrar el lanzador si desea conservarlos.
+
+## Actualizar o restaurar un módulo
+
+Antes de actualizar, detenga todos los módulos iniciados por el lanzador.
+
+1. Detenga un módulo, por ejemplo `modules/Vision/Vision.exe`. Seleccione solo su fila y pulse el icono **Actualizar módulo** debajo de la lista. El módulo necesita una carpeta propia. Se excluyen las pasarelas integradas.
+2. Elija un ZIP de confianza con `Vision.exe` y sus dependencias en la raíz. Use ZIP para los hosts de aplicaciones .NET. También puede sustituir un EXE autónomo o una DLL de módulo con un único archivo del mismo nombre.
+3. Revise las versiones y la plataforma en **Vista previa**. Al confirmar, se guarda la carpeta anterior en `backups/Vision/` dentro del proyecto. El ZIP también reemplaza la configuración local de la carpeta. El módulo queda detenido.
+4. Para volver atrás, elija una copia en **Restaurar copia**, revise la vista previa y confirme. También se guarda la carpeta que se sustituye al restaurar.
+
 ## Conexión y supervisión
 
 La barra de título muestra la ruta completa del proyecto. La barra de estado del broker indica TCP y el nombre de la memoria compartida. QoS muestra el nivel y el modo de entrega.
@@ -112,6 +132,8 @@ El engranaje de la derecha abre los ajustes.
 Cambia el tema allí o en la barra inferior, entre la versión y el estado.
 
 Cada aplicación guarda su propio tema.
+
+Seleccione un módulo para ver su último aviso y su último error. Pase el puntero sobre las gráficas de CPU, memoria o red para ver la hora local y el valor medido. Los intervalos sin datos quedan en blanco. Consulte el historial completo en la pestaña de registros.
 
 Pasa el puntero sobre la versión para ver el modelo de CPU, los núcleos físicos, los procesadores lógicos, la frecuencia nominal y las capacidades totales y disponibles de RAM y de la unidad del proyecto.
 
@@ -151,11 +173,11 @@ El detalle muestra la hora de inicio y fin.
 
 Confirme el inicio y la parada del equipo. Durante el inicio puede ver el progreso y el tiempo transcurrido, seleccionar filas y consultar registros.
 
-<a id="dependencies"></a>
+<a id="module-order"></a>
 
-### Dependencias · ZIP de diagnóstico
+### Orden de los módulos · ZIP de diagnóstico
 
-Detenga los módulos y abra **Dependencias**. Seleccione `Vision` a la izquierda y marque `Motion` en el centro. Verifique **Motion → Vision** y guarde. El proyecto conserva los requisitos en `startup.json`. Los demás módulos siguen el orden de la lista. Si falta un requisito, está deshabilitado o hay un ciclo, se bloquea el inicio. La parada del equipo incluye los módulos iniciados por separado desde el lanzador.
+Coloque `Motion` encima de `Vision` y habilite ambos. Motion arranca primero y Vision se detiene primero. Al reiniciar, el lanzador detiene los módulos seleccionados de abajo arriba y los inicia de arriba abajo. El proyecto guarda el orden en `modules.json`. El módulo que ejecuta la orden debe comprobar que el equipo esté listo.
 
 Guarde el **ZIP de diagnóstico**. Consulte los estados y códigos de salida en `report.json` y los mensajes, excepciones y pilas de llamadas del mismo momento en `events.jsonl`. En `logs/<ID>/` encontrará los registros conservados y los minivolcados. Extraiga el archivo `*.symbols.zip` que acompaña al volcado para obtener los símbolos del momento del fallo.
 
@@ -296,7 +318,7 @@ La importación y exportación de CSV se abre en la carpeta del proyecto actual.
 1. Busque por tema, módulo, descripción o dirección con `Ctrl+F`. Añada o duplique una fila. Escriba el tema exacto respetando mayúsculas y separe los suscriptores con `;`.
 2. Describa la función y anote campos, tipos y límites en `PayloadSpec`. Use ejemplos en `JSON`, `Text`, `Number`, `Integer`, `Boolean` o `Hex`. Para Boolean use `true` o `false` y para Hex pares como `0A FF`. Defina la unidad, QoS y Retain.
 3. Guarde con `Ctrl+S`. Exporte la lista completa en CSV UTF-8. **Añadir CSV** incorpora filas nuevas al borrador. Conserve la cabecera y los nombres únicos. Si el archivo cambia externamente, exporte el borrador por separado y vuelva a abrir el editor.
-4. Busque `D100` en `default`. MELSEC publica `equipment/eq01/state/temperature` y SECS/GEM lo utiliza como SVID 101. **Abrir o añadir** reutiliza el tema. **Asignación de temas** permite elegir temas guardados. Cambiar un nombre no modifica la asignación del dispositivo.
+4. Busque `D100` en `default`. MELSEC publica `equipment/eq01/state/temperature` y SECS/GEM lo utiliza como SVID 101. **Abrir o añadir** reutiliza el tema. **Mapeo** permite elegir temas guardados. Cambiar un nombre no modifica la asignación del dispositivo.
 
 Al guardar se comprueban duplicados y la sintaxis de los ejemplos incluso en filas ocultas. `PayloadSpec` documenta el acuerdo. Guardar no envía mensajes ni impone reglas en el bróker.
 
@@ -332,6 +354,8 @@ Pase el puntero sobre TCP para ver el tráfico de memoria compartida.
 <a id="module-logs"></a>
 
 ### Registros
+
+Registros es la última pestaña. Los niveles usan los colores de estado del módulo. Información aparece en verde, advertencia en naranja y error y crítico en rojo.
 
 `IMqtt.Logger` · `IMqtt.LogAsync` · `rl2_log`
 
@@ -397,7 +421,7 @@ Busque `CameraId` o `Frame`. Los detalles y el JSON incluyen el tipo `ExceptionT
 
 ### Configuración de pasarelas
 
-**Pasarelas → Asignación de temas**
+**Pasarelas → Mapeo**
 
 En **Pasarelas → Añadir pasarela**, seleccione el tipo, un ID de módulo único e **Integrada** o **EXE propio**.
 

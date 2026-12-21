@@ -26,7 +26,7 @@ Lesen Sie einen Wert vom Gerät und zeigen Sie ihn an. Das Gateway übersetzt zw
 
 ## Projekt einrichten
 
-1. Wählen Sie in RealLink2 Launcher das Projekt und öffnen Sie **Gateways → Omron FINS/TCP → Themenzuordnung**. Bei leerer Zuordnung wählen Sie **Beispiele einfügen**. Prüfen Sie Adressen und Themen und speichern Sie `fins.csv` im Instanzordner.
+1. Wählen Sie in RealLink2 Launcher das Projekt und öffnen Sie **Gateways → Omron FINS/TCP → Zuordnung**. Bei leerer Zuordnung wählen Sie **Beispiele einfügen**. Prüfen Sie Adressen und Themen und speichern Sie `fins.csv` im Instanzordner.
 2. Konfigurieren Sie in [fins.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/fins.json) den MQTT-Broker und die Felder `Interval`, `Host`, `Port`, `SourceNode`, `DestinationUnit`.
 3. Knoten 0 wählt die automatische Vergabe, Einheit 0 die CPU. Nur lokaler Lesezugriff per FINS/TCP. D, CIO, W, H und A verwenden Wort-Offsets und Bits 0–15. FloatSwap liest das niederwertige Wort zuerst. Pro Zugriff sind bis zu 500 Wörter möglich. UDP wird nicht unterstützt. [Omron W421](https://www.omron-ap.com/data_pdf/mnu/w421-e1-04_cs1w_cj1w-etn21.pdf?id=1992#page=199) · [W342](https://assets.omron.eu/downloads/manual/en/v6/w342_cs_cj_cp_nsj_communications_commands_reference_manual_en.pdf#page=198)
 

@@ -26,7 +26,7 @@ RealLink2 ブローカーを起動します。ブローカーがアプリ間で�
 
 ## プロジェクト設定
 
-1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → Modbus TCP → トピックマッピング** を開きます。
+1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → Modbus TCP → マッピング** を開きます。
    - マッピングが空の場合は **例を挿入** を選び、アドレスとトピックを確認してインスタンスのフォルダーに `modbus.csv` を保存します。
 2. [modbus.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/modbus.json) で MQTT ブローカーと `Modbus`, `ModbusPort`, `UnitId`, `Interval` を設定します。
 3. アドレスは 0 始まりです。

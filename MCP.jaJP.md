@@ -35,6 +35,14 @@ Model Context Protocol (MCP) を使うと、この PC の AI ツールからブ�
 {"search":"equipment/eq01/vision/#","limit":10}
 ```
 
+時間切れの直前に再接続した端末を調べます。`broker_health` で状態、`broker_client_timeline` で接続履歴、`broker_transactions` で応答、`broker_topology` で受信間隔を確認します。`broker_explorer` に `{"path":"motion"}` を渡すと直下の階層を表示します。
+
+接頭辞の指定時は全体の通信状態と接続履歴を非表示にします。要求と応答の両方が範囲内の場合だけ表示します。`broker_topics` と `broker_retained` は本文の権限がある場合のみ許可項目を返します。削除と再生はできません。
+
+[`broker_transactions`](BROKER.jaJP.md#sessions) · `{"search":"motion/x/#","limit":10}`
+
+新しい購読者に古い値が届く場合は[保持値の実習](BROKER.jaJP.md#retained-example)を試します。`broker_topics` と `broker_retained` にそれぞれ `{"topics":["test/fields"]}` を渡します。前者は最近の通信履歴にある最新値、後者は新しい購読者に渡す保持値を確認します。履歴が空でも保持値が削除されたとは限りません。
+
 ## 2. Launcher
 
 まずトピックを探し、受信時刻に近いログを確認します。ID だけでは配信を確認できません。メッセージの検索にはログ本文の許可が必要です。
@@ -47,11 +55,13 @@ Model Context Protocol (MCP) を使うと、この PC の AI ツールからブ�
 
 「F01 が遅れた原因は？」と聞いてください。`launcher_modules`、`launcher_metrics`、`launcher_logs` で調べます。本文を許可するとスタックも確認できます。`launcher_topics` と `launcher_gateway_check` は機器に接続せず設定を比較します。対象 ID を許可し、`launcher_plan` で順序を確認します。60 秒以内に使い切り番号で `launcher_execute` を要求し、現場で承認します。
 
-`launcher_modules` は依存順に表示します。`Health`、`scheduled`、`requires` で状態、対象、許可された依存先を確認します。`launcher_plan` は他の ID を追加しません。
+`launcher_modules` は許可されたモジュールを一覧の順に返します。`Order` は行番号、`scheduled` は装置起動の対象かどうか、`Health` は制御ループの状態です。`launcher_plan` は指定した ID だけを一覧の順に起動し、停止とリセットは逆順で行います。
 
 診断 ZIP とシンボルはランチャーで出力します。MCP からは取得できません。
 
-[依存関係と診断 ZIP](LAUNCHER.jaJP.md#dependencies) · [制御ループの状態](LAUNCHER.jaJP.md#health) · [複数モジュールのログを強調表示](LAUNCHER.jaJP.md#log-filter)
+[モジュールの順序 · 診断 ZIP](LAUNCHER.jaJP.md#module-order) · [制御ループの状態](LAUNCHER.jaJP.md#health) · [複数モジュールのログを強調表示](LAUNCHER.jaJP.md#log-filter)
+
+「Vision の現在のアラームと直前の状態を教えて」と尋ねます。`launcher_alarms` で現在のアラームと確認時刻を、`launcher_timeline` で新しい順に状態変化を読み取ります。許可されたモジュールだけが対象です。本文にはログ詳細の権限が必要です。時間の絞り込みには ISO 8601 の `since` を指定します。アラームの確認、更新、復元はランチャーで操作します。
 
 ## 接続できない場合
 

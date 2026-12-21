@@ -20,7 +20,7 @@ SVID identifies a value. CEID identifies an event. RPTID chooses which values tr
 
 ## Project setup
 
-1. Select the project in RealLink2 Launcher and open **Gateways → SECS/GEM → Topic mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `secsgem.csv` in the instance folder.
+1. Select the project in RealLink2 Launcher and open **Gateways → SECS/GEM → Mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `secsgem.csv` in the instance folder.
 2. Configure the MQTT broker and `GemBind`, `GemPort`, `DeviceId`, `MaxAge` in [secsgem.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.json).
 3. The passive HSMS-SS equipment listens on `GemBind:GemPort` (example `127.0.0.1:5001`). Match DeviceId on both sides. The active host connects and sends S1F13 then S1F17 before the MQTT test.
 

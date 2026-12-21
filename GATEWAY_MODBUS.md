@@ -26,7 +26,7 @@ Read one number from a device and show it on a screen. A gateway translates betw
 
 ## Project setup
 
-1. Select the project in RealLink2 Launcher and open **Gateways → Modbus TCP → Topic mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `modbus.csv` in the instance folder.
+1. Select the project in RealLink2 Launcher and open **Gateways → Modbus TCP → Mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `modbus.csv` in the instance folder.
 2. Configure the MQTT broker and `Modbus`, `ModbusPort`, `UnitId`, `Interval` in [modbus.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/modbus.json).
 3. Addresses start at zero. Default port 502, UnitId 1. C and DI use FC01 and FC02 (up to 2,000 bits). HR and IR use FC03 and FC04 (up to 125 words). HR16 and HR16.0 share one read. Bit 0 is the least significant bit. Subscribe separately to `equipment/eq01/alarm/vacuum` for HR16.15.
 

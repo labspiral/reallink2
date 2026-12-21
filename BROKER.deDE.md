@@ -6,7 +6,7 @@
 
 RealLink2 Broker (`SpiralLab.RealLink2.Broker`) verteilt MQTT-Nachrichten und speichert Retain-Werte. Module und Gateway-Zuordnungen verwalten Sie im [Launcher](LAUNCHER.deDE.md).
 
-Der Tab **Themenmonitor** ist schon vor dem Anlegen eines Testclients sichtbar.
+Der Tab **Themen** ist schon vor dem Anlegen eines Testclients sichtbar.
 
 ## Broker installieren und starten
 
@@ -78,13 +78,15 @@ Im Nutzdateneditor speichert die Diskette die Eingabe und die Uhr lädt die zule
   - Pause hält nur die Anzeige an.
 - **Vergrößern** · Momentaufnahme in einem skalierbaren Fenster öffnen · `Ctrl+F` → In Nutzdaten suchen · `F3` → Weiter · **Umbruch**
 
+Neue Einträge erscheinen unter **Verkehr**, im Empfangsverlauf des Testclients und im MCP-Protokoll unten. Beim Hochscrollen bleibt die Leseposition erhalten. Am unteren Ende folgt die Liste wieder den neuen Einträgen.
+
 <a id="watch-list"></a>
 
 ## Mehrere Werte beobachten
 
 Auf dem unteren Tab **Beobachten** sehen Sie aktuelle Werte mehrerer Themen zusammen. Dazu brauchen Sie weder einen Testclient noch ein eigenes Abonnement.
 
-1. Ziehen Sie `equipment/axis/0/speed` vom **Themenmonitor** auf die **Beobachten**. Alternativ wählen Sie per Rechtsklick **Zur Beobachtungsliste hinzufügen** oder markieren die Zeile und drücken `Insert`.
+1. Ziehen Sie `equipment/axis/0/speed` vom **Themen** auf die **Beobachten**. Alternativ wählen Sie per Rechtsklick **Zur Beobachtungsliste hinzufügen** oder markieren die Zeile und drücken `Insert`.
 2. Senden Sie erst `12.5`, dann `13` an dasselbe Thema. Bei aktivierter Hervorhebung leuchtet die `13` unter **Letzter Wert** etwa zwei Sekunden lang auf. Senden Sie erneut `13`, leuchtet die Uhrzeit unter **Letzter Empfang** eine halbe Sekunde lang auf. Im Themenmonitor und in der Beobachtungsliste behält die ausgewählte Zeile ihre Farbe. Ein abgerundetes Feld kennzeichnet die Aktualisierung. In ausgewählten Zeilen wird nur der Rand hervorgehoben.
 
 - Um ein Thema vor der ersten Nachricht hinzuzufügen, geben Sie den vollständigen Namen in die Suche ein und drücken bei leerer Trefferliste `Enter`. Bei ausschließlich teilweisen Treffern fügt `Enter` nichts hinzu.
@@ -98,6 +100,8 @@ Liste und Reihenfolge werden pro Projekt gespeichert. Nach einem Neustart ersche
 <a id="trend"></a>
 
 ## Verlauf und Diagnose eines Themas
+
+**Beobachten** und **Verlauf** teilen sich einen Tab. Solange kein Signal hinzugefügt wurde, zeigt die Auswahl einer Zeile mit Zahl oder Wahrheitswert eine Vorschau. Mit ↗ öffnen Sie jeden Bereich separat.
 
 Wählen Sie ein Thema oder ziehen Sie eine Zeile aus der Beobachtung auf **Verlauf**. Fügen Sie für `{"axis":{"x":25},"ready":true}` die Felder `axis.x` und `ready` einzeln hinzu. Für einzelne Zahlen oder Wahrheitswerte bleibt das Feld leer. Ab der nächsten Nachricht hat jedes Signal seine eigene Skala.
 
@@ -115,25 +119,69 @@ Klicken Sie zum Anhalten. Die Maus zeigt den Zeitabstand zum Klick. Mit Strg und
 
 Öffnen Sie unter **Diagnose** die Datei `topics.csv` des Launcher-Projekts. Prüfen Sie fehlende Meldungen, fehlende Abonnenten, mehrere Sender in 30 Sekunden und Abweichungen bei Format und Retain. Die Anzahl verbundener Abonnenten berücksichtigt `+` und `#`. Sie bestätigt keine Verarbeitung in der Anwendung. Geprüft werden neue vollständige Nachrichten bis 64 KiB, bei JSON nur der Typ des Wurzelelements.
 
-Wählen Sie eine Zeile und übernehmen Sie `100` ms. Nach mehr als 300 ms ohne neue Daten erscheint eine Warnung. Oberhalb der doppelten Sollfrequenz (mindestens 3 Meldungen) bleibt der Hinweis 3 Sekunden sichtbar. Für Ereignisse gilt `0`. Regeln und Signale gelten nur für die aktuelle Projektsitzung.
+Die Periode wird je Projekt gespeichert. Sie ändert den Sendetakt nicht. Wählen Sie eine Zeile und übernehmen Sie `100` ms. Nach mehr als 300 ms ohne neue Daten erscheint eine Warnung. Oberhalb der doppelten Sollfrequenz (mindestens 3 Meldungen) bleibt der Hinweis 3 Sekunden sichtbar. Für Ereignisse gilt `0`.
 
 <a href="https://github.com/user-attachments/assets/d91f5d57-1b38-4445-af57-8942c73e7b66"><img src="https://github.com/user-attachments/assets/d91f5d57-1b38-4445-af57-8942c73e7b66" width="830" alt="Trend und Themendiagnose · test/axis/x"></a>
 
+<a id="sessions"></a>
+
+## Eine fehlende Antwort untersuchen
+
+Wählen Sie ein Modul in **Topologie**. **Diagnose** zeigt das mittlere und längste Empfangsintervall. Jitter ist die Standardabweichung der Intervalle. Drei Neuverbindungen in einer Minute gelten als instabil. Inaktiv bedeutet, dass zuletzt kein Verkehr beobachtet wurde.
+
+Wählen Sie unter **Clients** eine Zeile. Der Zeitstreifen zeigt Verbindungen, Ausfälle und Aboänderungen. Δt ist beim Trennen die Sitzungsdauer, beim Neuaufbau die Ausfallzeit. Die letzten 4.096 Ereignisse bleiben sichtbar.
+
+**Vorgänge** ordnet MQTT-5-Antworten über Antworttopic und Korrelationsdaten zu. Senden Sie `{"id":"m7","command":"Move","position":100}` an `motion/x/cmd` und dieselbe `id` mit `motion/x/result` zurück. ≈ kennzeichnet vermutete Zwischenschritte. Bei Zeitablauf wurde keine rechtzeitige Antwort beobachtet. Prüfen Sie vor dem erneuten Senden die Maschine.
+
+Laden Sie eigene Zuordnungen über **Diagnose → Topic-Schema**. Übernehmen Sie `CaptureId` in das Ergebnis. Trennen Sie Fortschrittstopics mit `|`.
+
+```csv
+Topic,Publisher,Subscribers,Format,PayloadSpec,Example,Unit,QoS,Retain,Description,ResultTopic,IdField,TimeoutMs,ProgressTopics
+vision/trigger,motion,vision,JSON,CaptureId,"{""CaptureId"":42}",,1,false,Camera,vision/result,CaptureId,2000,vision/state
+```
+
+Intervall, Frist und Zuordnungen stehen je Projekt in `monitor.json`. Eine neue Sitzung beginnt mit leerem Verlauf. Bis zu 1.024 Vorgänge mit je 24 Schritten bleiben sichtbar. Retain-Befehle werden ignoriert. Vollständiges JSON wird bis 64 KiB geprüft.
+
+<a id="retained-example"></a>
+
+## Warum ein neuer Abonnent einen älteren Wert sieht
+
+1. Senden Sie in einem separaten Testprojekt die erste Nachricht mit **Retain** an `test/fields`.
+
+   `{"axis":{"x":12},"flags":[true,false]}`
+
+2. Öffnen Sie unter **Themen → Erkunden** den Zweig `test` und wählen Sie `fields`. Aktivieren Sie in **Nutzdaten → Felder** den Vergleich mit **Vergleichen**. Bis zu 512 Felder erhalten einen Referenzwert.
+3. Senden Sie die zweite Nachricht ohne Retain an dasselbe Topic. `/axis/x` wechselt von 12 auf 55. Beide Einträge unter `flags` entfallen.
+
+   `{"axis":{"x":55}}`
+
+4. Aktualisieren Sie **Retain** und abonnieren Sie das Topic mit einem neuen Client. Die letzte Nachricht enthält 55, der neue Client erhält den gespeicherten Wert 12.
+
+Stoppen Sie zur Bereinigung den Broker. Wählen Sie in **Retain** nur `test/fields` und bestätigen Sie das Löschen. Topic und Beobachtungsliste bleiben erhalten.
+
 <a id="topology"></a>
 
-## Anlagentopologie · Nachrichtenverlauf
+## Topologie · Nachrichtenverlauf
 
 Verbinden Sie die Testclients Motion und HMI. Abonnieren Sie mit HMI `test/axis/+`. Senden Sie von Motion die Zahl `40` an `test/axis/x`.
 
-Wählen Sie `Motion` in der Topologie. Rechts erscheinen die zugehörigen Themen. **Motion → HMI** zeigt ein passendes Abonnement. Dickere Linien zeigen mehr Veröffentlichungen pro Sekunde. ↑ zählt Veröffentlichungen und ↓ passende Nachrichten. Prüfen Sie den Empfang im HMI. Bei roten Pfaden prüfen Sie die Verbindung und die Themendiagnose.
+Wählen Sie `Motion` in der Topologie, um nur die zugehörigen Verbindungen zu sehen. Zeigen Sie auf **Motion → HMI**, um Themen und Nachrichtenrate zu sehen. Ein Klick auf den Pfeil filtert die Themen nach Richtung. Ein weiterer zeigt wieder alle Verbindungen.
 
-Ziehen Sie die Karten, um Positionen in `topology.json` im Broker-Projekt zu speichern. **Anordnen** setzt sie zurück. Über das Wellensymbol verfolgen Sie ein Thema. Gruppieren Sie Anfragen und Antworten nach Korrelations-ID. ↗ löst beide Registerkarten einzeln, × dockt sie an. MCP bleibt ganz rechts.
+↑ zählt Veröffentlichungen pro Sekunde, ↓ die zu Abonnements passenden Nachrichten pro Sekunde. Dickere Linien bedeuten mehr Verkehr. Grau steht für Leerlauf, Rot für eine Störung und eine gestrichelte Linie für einen Sender ohne Verbindung. Prüfen Sie den Empfang beim Abonnenten.
+
+Verschieben Sie eine Karte durch Ziehen. Zoomen Sie mit dem Mausrad am Zeiger und ziehen Sie mit gedrückter mittlerer Maustaste, um den Ausschnitt zu verschieben. **Einpassen** zeigt alle eingeblendeten Karten und behält ihre Anordnung bei.
+
+Jedes Projekt speichert Positionen, Zoom und Bildmitte in `topology.json`. **Anordnen** setzt Anordnung und Ansicht zurück.
+
+Öffnen Sie den ersten Tab **Topologie**. Wählen Sie rechts ein Thema, um unten im **Trace** nur dessen Nachrichten zu sehen. Wählen Sie eine Nachricht, um ihren Inhalt zu lesen. **Gleiche ID** verbindet Anfrage und Antwort. Blenden Sie **Details** aus oder öffnen Sie einen Bereich mit ↗ separat. Schließen Sie das Fenster zum Andocken.
+
+Wählen Sie eine Nachricht in Trace. Rohdaten zeigt die erfassten Daten, JSON rückt sie ein. Die Zahl 860 sieht in beiden Ansichten gleich aus. Details zeigt Sender, passende Abonnenten, QoS und Anfrage-ID. Kopieren übernimmt die aktuelle Ansicht. Binärdaten erscheinen als Hexadezimalwerte. Bei mehr als 16 KiB bleibt nur der Anfang erhalten. Unvollständige Daten werden nicht als JSON formatiert.
 
 <a id="trace"></a>
 
 ### Aufzeichnung mit Auslöser und Offline-Wiedergabe
 
-Geben Sie in **Nachrichtenverlauf** `test/axis/x`, `>` und `80` ein. Stellen Sie davor und danach je 2 ein und klicken Sie auf **Trigger setzen**. Senden Sie 25, 60, 82, 76, 77. ◆ kennzeichnet 82. Auch andere Themen zählen. Alternativ starten und stoppen Sie die Aufnahme manuell.
+Aktivieren Sie **Auslöser**. Geben Sie in **Trace** `test/axis/x`, `>` und `80` ein. Stellen Sie davor und danach je 2 ein und klicken Sie auf **Trigger setzen**. Senden Sie 25, 60, 82, 76, 77. ◆ kennzeichnet 82. Auch andere Themen zählen. Alternativ starten und stoppen Sie die Aufnahme manuell.
 
 <a href="https://github.com/user-attachments/assets/30bfb291-fb7e-4275-b426-24b3dd49f0f1"><img src="https://github.com/user-attachments/assets/30bfb291-fb7e-4275-b426-24b3dd49f0f1" width="830" alt="Aufzeichnung mit Auslöser und Offline-Wiedergabe · test/axis/x &gt; 80"></a>
 
@@ -147,7 +195,7 @@ Speichern Sie alle Daten samt Inhalt geschützt als `.rltrace`. Nach dem Laden s
 
 Das × am Client-Tab trennt die Verbindung.
 
-**Nutzdaten** (↗) · Wenn Sie alle fünf unteren Tabs auskoppeln, füllt die Topic-Liste auch den unteren Bereich aus.
+**Nutzdaten** (↗) · Wenn Sie alle fünf unteren Bereiche auskoppeln, füllt die Topic-Liste auch den unteren Bereich aus.
 
 Die Nutzdaten folgen dem ausgewählten Topic.
 

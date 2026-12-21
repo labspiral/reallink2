@@ -154,6 +154,8 @@ bin/Debug/projects/wafer_inspection/
 {"id":"m01","command":"Move","position":100}
 ```
 
+在代理服务器的[事务](BROKER.zhCN.md#sessions)中查找实际命令 ID。位置到达 100 后，若在 `motion/x/result` 上收到相同 ID 的 `Completed`，则表示移动完成。若超时，请先核对客户端的重连时间和启动器日志。
+
 ```mermaid
 sequenceDiagram
     participant App as WinFormsApp

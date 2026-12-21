@@ -35,6 +35,14 @@ Dùng `broker_topology` với truy vấn sau để tìm bên đăng ký `test/ax
 {"search":"equipment/eq01/vision/#","limit":10}
 ```
 
+Để tìm máy khách kết nối lại trước khi hết hạn, xem `broker_health` và `broker_client_timeline`. `broker_transactions` hiển thị phản hồi và `broker_topology` hiển thị khoảng cách giữa các lần nhận. Gọi `broker_explorer` với `{"path":"motion"}` để xem cấp tiếp theo.
+
+Khi đặt tiền tố, trạng thái toàn cục và lịch sử máy khách bị ẩn. Cả hai chủ đề của giao dịch phải nằm trong phạm vi cho phép. `broker_topics` và `broker_retained` chỉ trả về các trường được phép khi có quyền đọc nội dung. Các truy vấn này không thể xóa hay phát lại.
+
+[`broker_transactions`](BROKER.viVN.md#sessions) · `{"search":"motion/x/#","limit":10}`
+
+Nếu máy khách mới nhận giá trị cũ, hãy thử [bài thực hành lưu giữ](BROKER.viVN.md#retained-example). Truyền `{"topics":["test/fields"]}` cho cả `broker_topics` và `broker_retained`. Công cụ đầu tìm giá trị gần nhất trong lịch sử liên lạc. Công cụ sau kiểm tra giá trị lưu cho người đăng ký mới. Lịch sử trống chưa đủ để kết luận giá trị đã bị xóa.
+
 ## 2. Launcher
 
 Tìm chủ đề rồi kiểm tra nhật ký gần thời điểm nhận. Chỉ biết ID máy khách thì chưa thể xác nhận đã nhận tin. Cần cho phép đọc nội dung nhật ký để tìm tin nhắn.
@@ -47,11 +55,13 @@ Tìm chủ đề rồi kiểm tra nhật ký gần thời điểm nhận. Chỉ 
 
 “Vì sao F01 chậm?” Xem `launcher_modules`, `launcher_metrics` và `launcher_logs`. Bật chi tiết để đọc nội dung và ngăn xếp. `launcher_topics` và `launcher_gateway_check` đối chiếu quy tắc khi không kết nối thiết bị. Cho phép các ID, kiểm tra thứ tự trong `launcher_plan`, sau đó dùng mã một lần với `launcher_execute` trong 60 giây và duyệt tại máy.
 
-`launcher_modules` liệt kê theo thứ tự phụ thuộc. Kiểm tra `Health`, `scheduled` và `requires`. Chỉ các mô-đun được phép mới hiện. `launcher_plan` không tự thêm ID khác.
+`launcher_modules` trả về các mô-đun được phép theo thứ tự danh sách. `Order` là số thứ tự hàng, `scheduled` cho biết mô-đun có khởi động cùng thiết bị hay không và `Health` cho biết trạng thái vòng điều khiển. `launcher_plan` chỉ khởi động các ID đã chọn theo thứ tự danh sách, dừng và đặt lại theo thứ tự ngược lại.
 
 Chỉ xuất ZIP và ký hiệu trên Launcher cục bộ. MCP không cho tải các tệp này.
 
-[Phụ thuộc và ZIP chẩn đoán](LAUNCHER.viVN.md#dependencies) · [Tình trạng vòng điều khiển](LAUNCHER.viVN.md#health) · [Tô sáng nhật ký của nhiều mô-đun](LAUNCHER.viVN.md#log-filter)
+[Thứ tự mô-đun · ZIP chẩn đoán](LAUNCHER.viVN.md#module-order) · [Tình trạng vòng điều khiển](LAUNCHER.viVN.md#health) · [Tô sáng nhật ký của nhiều mô-đun](LAUNCHER.viVN.md#log-filter)
+
+Hãy hỏi “Vision đang có cảnh báo nào và trước đó đã xảy ra gì?” Dùng `launcher_alarms` để xem cảnh báo hiện tại cùng giờ xác nhận và `launcher_timeline` để xem thay đổi mới nhất trước. Cả hai chỉ đọc mô-đun được phép. Cần quyền xem chi tiết nhật ký để đọc nội dung. Dòng thời gian nhận tham số `since` theo ISO 8601. Chỉ có thể xác nhận, cập nhật hoặc khôi phục trong trình khởi chạy.
 
 ## Kiểm tra kết nối
 

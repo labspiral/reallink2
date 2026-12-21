@@ -154,6 +154,8 @@ Broker で `equipment/wafer_inspection/01/#` を購読します。`control/cmd` 
 {"id":"m01","command":"Move","position":100}
 ```
 
+ブローカーの[トランザクション](BROKER.jaJP.md#sessions)で実際のコマンド ID を探します。位置が 100 に達した後、`motion/x/result` に同じ ID の `Completed` が届けば移動完了です。タイムアウト時は、再接続の時刻とランチャーのログを照合します。
+
 ```mermaid
 sequenceDiagram
     participant App as WinFormsApp

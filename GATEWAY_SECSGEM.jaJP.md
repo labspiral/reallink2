@@ -24,7 +24,7 @@ SVID は状態値、CEID はイベントの番号です。RPTID は一緒に送�
 
 ## プロジェクト設定
 
-1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → SECS/GEM → トピックマッピング** を開きます。
+1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → SECS/GEM → マッピング** を開きます。
    - マッピングが空の場合は **例を挿入** を選び、アドレスとトピックを確認してインスタンスのフォルダーに `secsgem.csv` を保存します。
 2. [secsgem.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.json) で MQTT ブローカーと `GemBind`, `GemPort`, `DeviceId`, `MaxAge` を設定します。
 3. パッシブ側の HSMS-SS 装置は `GemBind:GemPort`（例 `127.0.0.1:5001`）で待ち受けます。

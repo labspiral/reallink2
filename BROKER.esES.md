@@ -6,7 +6,7 @@
 
 RealLink2 Broker (`SpiralLab.RealLink2.Broker`) distribuye mensajes MQTT y almacena los valores retenidos. Gestiona los módulos y las asignaciones de las pasarelas en el [lanzador](LAUNCHER.esES.md).
 
-La pestaña **Monitor de temas** está visible incluso antes de crear un cliente de prueba.
+La pestaña **Temas** está visible incluso antes de crear un cliente de prueba.
 
 ## Instalar e iniciar el bróker
 
@@ -74,13 +74,15 @@ Pasa el cursor sobre un icono para ver su función. El engranaje abre la configu
   - La pausa solo afecta a la pantalla.
 - **Ampliar** · Abre una instantánea en una ventana de tamaño ajustable · `Ctrl+F` → Buscar en los datos · `F3` → Siguiente · **Ajustar líneas**
 
+En **Tráfico**, en la lista de recepción del cliente de prueba y en la actividad de MCP, las entradas nuevas se añaden al final. Al subir se mantiene la posición de lectura. Vuelve al final para seguir las entradas nuevas.
+
 <a id="watch-list"></a>
 
 ## Ver varios valores a la vez
 
 La pestaña **Seguimiento** de la parte inferior muestra los últimos valores de varios temas. No necesitas crear un cliente de prueba ni suscribirte por separado.
 
-1. Arrastra la fila `equipment/axis/0/speed` desde **Monitor de temas** hasta **Seguimiento**. También puedes hacer clic derecho y elegir **Añadir a seguimiento** o seleccionar la fila y pulsar `Insert`.
+1. Arrastra la fila `equipment/axis/0/speed` desde **Temas** hasta **Seguimiento**. También puedes hacer clic derecho y elegir **Añadir a seguimiento** o seleccionar la fila y pulsar `Insert`.
 2. Envía `12.5` y luego `13` al mismo tema. Si el resaltado está activo, el `13` de **Último valor** se ilumina unos dos segundos. Al enviar de nuevo `13`, la hora de **Última recepción** se ilumina medio segundo. En el monitor y en la lista de vigilancia, la fila seleccionada conserva su color. Un recuadro redondeado indica la actualización. En la fila seleccionada solo se resalta el borde de la celda.
 
 - Para añadir un tema antes del primer mensaje, escribe el nombre exacto en la búsqueda y pulsa `Enter` si no hay resultados. Si solo hay coincidencias parciales, `Enter` no añade nada.
@@ -94,6 +96,8 @@ Cada proyecto guarda la lista y su orden. Tras reiniciar, los valores retenidos 
 <a id="trend"></a>
 
 ## Gráficas y diagnóstico de temas
+
+**Seguimiento** y **Tendencia** comparten pestaña. Si no ha añadido señales, seleccione una fila numérica o booleana para ver su gráfica. Use ↗ para separar cualquiera de los dos paneles.
 
 Seleccione un tema o arrastre una fila de seguimiento a **Tendencia**. Para `{"axis":{"x":25},"ready":true}`, añada `axis.x` y `ready` por separado. Deje vacío el campo para un número o booleano simple. Cada señal usa su propia escala desde el siguiente mensaje.
 
@@ -111,25 +115,69 @@ Haga clic para pausar y mueva el ratón para medir el tiempo desde el punto eleg
 
 En **Diagnóstico**, abra `topics.csv` del proyecto de Launcher. Revise temas sin publicaciones observadas, falta de suscriptores, varios emisores en 30 segundos y diferencias de formato o Retain. Los filtros coincidentes de clientes conectados incluyen `+` y `#`. No confirman que la aplicación procesara el mensaje. Se comprueban mensajes completos nuevos de hasta 64 KiB y solo el tipo raíz de JSON.
 
-Seleccione una fila y aplique `100` ms. Un intervalo superior a 300 ms indica retraso. Si la frecuencia supera el doble del objetivo (al menos 3 mensajes), el aviso dura 3 segundos. Para eventos use `0`. Las reglas y señales solo se aplican a la sesión del proyecto actual.
+El período se guarda por proyecto y no modifica la frecuencia de publicación. Seleccione una fila y aplique `100` ms. Un intervalo superior a 300 ms indica retraso. Si la frecuencia supera el doble del objetivo (al menos 3 mensajes), el aviso dura 3 segundos. Para eventos use `0`.
 
 <a href="https://github.com/user-attachments/assets/c07e7f0e-479a-475f-8e2e-158154e0c154"><img src="https://github.com/user-attachments/assets/c07e7f0e-479a-475f-8e2e-158154e0c154" width="830" alt="Gráfica y diagnóstico de temas · test/axis/x"></a>
 
+<a id="sessions"></a>
+
+## Buscar una respuesta que falta
+
+Seleccione un módulo en **Topología**. **Diagnóstico** indica el intervalo medio y máximo entre mensajes. El jitter es la desviación estándar de los intervalos. Tres reconexiones en un minuto indican inestabilidad. Inactivo indica que no se ha observado tráfico reciente.
+
+Seleccione una fila de **Clientes**. La barra muestra conexiones, cortes y cambios de suscripción. Al desconectar, Δt indica la duración de la sesión. Al reconectar indica el tiempo sin conexión. Se conservan los últimos 4.096 eventos.
+
+**Transacciones** empareja mensajes MQTT 5 por tema de respuesta y datos de correlación. Para JSON, envíe `{"id":"m7","command":"Move","position":100}` a `motion/x/cmd` y devuelva el mismo `id` en `motion/x/result`. ≈ indica un avance inferido. Si vence el plazo sin observar una respuesta, compruebe la máquina antes de repetir el envío.
+
+Para otros temas cargue este CSV en **Diagnóstico → Esquema de temas**. Devuelva el mismo `CaptureId` en el resultado. Separe los temas de progreso con `|`.
+
+```csv
+Topic,Publisher,Subscribers,Format,PayloadSpec,Example,Unit,QoS,Retain,Description,ResultTopic,IdField,TimeoutMs,ProgressTopics
+vision/trigger,motion,vision,JSON,CaptureId,"{""CaptureId"":42}",,1,false,Camera,vision/result,CaptureId,2000,vision/state
+```
+
+El proyecto guarda los intervalos, el plazo y las asignaciones en `monitor.json`. Cada sesión comienza sin historial. Se guardan 1.024 transacciones de hasta 24 pasos. Se omiten los comandos retenidos y se analiza JSON completo de hasta 64 KiB.
+
+<a id="retained-example"></a>
+
+## Por qué el nuevo suscriptor recibe un valor anterior
+
+1. En un proyecto de prueba aparte, active **Retener** y publique el primer mensaje en `test/fields`.
+
+   `{"axis":{"x":12},"flags":[true,false]}`
+
+2. En **Temas → Explorar**, abra `test` y seleccione `fields`. Active **Comparar** en **Datos → Campos** para tomar como referencia hasta 512 campos.
+3. Desactive la retención y publique el segundo mensaje en el mismo tema. `/axis/x` pasa de 12 a 55. Desaparecen ambos elementos de `flags`.
+
+   `{"axis":{"x":55}}`
+
+4. Actualice **Retener** y suscríbase con un nuevo cliente. El último mensaje contiene 55, pero el cliente recibe el valor guardado de 12.
+
+Para borrar la prueba, detenga el broker, seleccione solo `test/fields` en **Retener** y confirme la eliminación. Se conservan el nombre del tema y su seguimiento.
+
 <a id="topology"></a>
 
-## Topología del equipo · Traza de mensajes
+## Topología · Traza de mensajes
 
 Conecte dos clientes de prueba llamados Motion y HMI. Suscriba HMI a `test/axis/+` y publique el número `40` desde Motion en `test/axis/x`.
 
-Seleccione `Motion` en la topología para ver sus temas a la derecha. **Motion → HMI** indica una suscripción coincidente. Las líneas más gruesas indican más publicaciones por segundo. ↑ cuenta publicaciones y ↓ coincidencias. Confirme la recepción en HMI. Para rutas rojas, revise la conexión y el diagnóstico de temas.
+Seleccione `Motion` en la topología para aislar sus rutas. Pase el cursor por **Motion → HMI** para ver temas y frecuencia. Pulse la flecha para ver solo los temas de esa dirección. Pulse de nuevo para recuperar todas las rutas.
 
-Arrastre las tarjetas para guardar sus posiciones en `topology.json` en el proyecto del broker. **Organizar** las restablece. Pulse la onda para seguir un tema y agrupe solicitudes y respuestas por ID de correlación. Separe cada pestaña con ↗ y acóplela con ×. MCP queda al final.
+↑ indica publicaciones por segundo y ↓ mensajes por segundo que coinciden con la suscripción. El grosor refleja el tráfico. El gris indica inactividad, el rojo un problema y la línea discontinua un publicador desconectado. Confirme la recepción en la aplicación suscrita.
+
+Arrastra una tarjeta para moverla. Gira la rueda para ampliar o reducir la vista en el puntero. Mantén pulsado el botón central y arrastra para desplazarte. **Ajustar a la ventana** muestra todas las tarjetas visibles sin cambiar su posición.
+
+Cada proyecto guarda las posiciones, el zoom y el centro de la vista en `topology.json`. **Organizar** restablece la distribución y la vista.
+
+Abra la primera pestaña, **Topología**. Seleccione un tema a la derecha para filtrar la **Traza** inferior. Seleccione un mensaje para ver su contenido. **Mismo ID** reúne la solicitud y la respuesta. Desactive **Detalles** para ampliar el mapa o abra un panel aparte con ↗. Cierre la ventana para volver a acoplarla.
+
+Seleccione un mensaje en la traza. Original muestra el contenido capturado y JSON lo presenta con sangría. El número 860 se ve igual en ambos. Detalles muestra el emisor, los suscriptores coincidentes, QoS y el ID de solicitud. Copiar usa la vista actual. Los datos binarios se muestran en hexadecimal. De los mensajes mayores de 16 KiB solo se guardan los primeros 16 KiB. El contenido incompleto no se formatea como JSON.
 
 <a id="trace"></a>
 
 ### Captura por condición y reproducción sin conexión
 
-En **Traza de mensajes** escriba `test/axis/x`, `>` y `80`. Elija 2 antes y después y pulse **Activar disparador**. Publique 25, 60, 82, 76 y 77. ◆ marca 82. Los mensajes anteriores y posteriores pueden incluir otros temas. También puede iniciar y detener la grabación manualmente.
+Active **Condiciones**. En **Traza** escriba `test/axis/x`, `>` y `80`. Elija 2 antes y después y pulse **Activar disparador**. Publique 25, 60, 82, 76 y 77. ◆ marca 82. Los mensajes anteriores y posteriores pueden incluir otros temas. También puede iniciar y detener la grabación manualmente.
 
 <a href="https://github.com/user-attachments/assets/5535080d-7cf4-4a07-96e6-c95da0af1a03"><img src="https://github.com/user-attachments/assets/5535080d-7cf4-4a07-96e6-c95da0af1a03" width="830" alt="Captura por condición y reproducción sin conexión · test/axis/x &gt; 80"></a>
 
@@ -143,7 +191,7 @@ Use **Abrir en otra ventana** (↗) para ver varios clientes y el historial de t
 
 La × de la pestaña del cliente lo desconecta.
 
-**Datos** (↗) · Al separar las cinco pestañas inferiores, la lista de temas ocupa también la zona inferior.
+**Datos** (↗) · Al separar los cinco paneles inferiores, la lista de temas ocupa también la zona inferior.
 
 La ventana de carga útil sigue al tema seleccionado y conserva la búsqueda y el modo de vista al acoplarse.
 

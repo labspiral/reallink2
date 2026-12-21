@@ -26,7 +26,7 @@ Lesen Sie einen Wert vom Gerät und zeigen Sie ihn an. Das Gateway übersetzt zw
 
 ## Projekt einrichten
 
-1. Wählen Sie in RealLink2 Launcher das Projekt und öffnen Sie **Gateways → Beckhoff TwinCAT ADS → Themenzuordnung**. Bei leerer Zuordnung wählen Sie **Beispiele einfügen**. Prüfen Sie Adressen und Themen und speichern Sie `ads.csv` im Instanzordner.
+1. Wählen Sie in RealLink2 Launcher das Projekt und öffnen Sie **Gateways → Beckhoff TwinCAT ADS → Zuordnung**. Bei leerer Zuordnung wählen Sie **Beispiele einfügen**. Prüfen Sie Adressen und Themen und speichern Sie `ads.csv` im Instanzordner.
 2. Konfigurieren Sie in [ads.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/ads.json) den MQTT-Broker und die Felder `Interval`, `Host`, `Port`, `TargetNetId`, `TargetPort`, `SourceNetId`, `SourcePort`.
 3. Die Quell-ID muss zur SPS-Route passen. Pro Instanz einen eigenen Quellport wählen. Verwenden Sie das freigegebene SPS-Symbol mit passendem Datentyp. Hängen Sie die Elementanzahl an den Arraynamen an. Unterstützt wird klassisches AMS/TCP. Secure ADS ist nicht verfügbar. [Beckhoff AMS](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/115847307.html) · [ADS](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html)
 

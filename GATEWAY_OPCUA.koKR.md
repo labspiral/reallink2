@@ -26,7 +26,7 @@ RealLink2 브로커를 시작합니다. 브로커가 앱 사이에서 메시지�
 
 ## 프로젝트 설정
 
-1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → OPC UA Client → 토픽 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `opcua.csv` 파일을 저장하세요.
+1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → OPC UA Client → 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `opcua.csv` 파일을 저장하세요.
 2. [opcua.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/opcua.json)에서 MQTT 브로커 설정과 `OpcEndpoint`, `OpcSecurity`, `Interval` 항목을 확인하세요.
 3. NodeId 또는 ExpandedNodeId의 자료형은 Auto로 설정합니다. 네임스페이스 번호가 달라지면 `nsu=urn:plant;s=Chamber.Temperature`처럼 세션 시작 시 해석할 URI를 지정하세요. 로컬 예제는 격리 시험용으로 보안을 끕니다. Launcher의 새 프로젝트는 기본적으로 서명과 암호화를 요구합니다. 인증서를 확인한 뒤 프로젝트의 `pki` 폴더에 신뢰를 설정하세요.
 

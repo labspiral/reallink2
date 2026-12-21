@@ -20,7 +20,7 @@ SVID là mã giá trị trạng thái. CEID là mã sự kiện. RPTID cho biế
 
 ## Cấu hình dự án
 
-1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → SECS/GEM → Ánh xạ chủ đề**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `secsgem.csv` vào thư mục riêng của mô-đun.
+1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → SECS/GEM → Ánh xạ**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `secsgem.csv` vào thư mục riêng của mô-đun.
 2. Cấu hình broker MQTT và các trường `GemBind`, `GemPort`, `DeviceId`, `MaxAge` trong [secsgem.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.json).
 3. Thiết bị HSMS-SS thụ động lắng nghe tại `GemBind:GemPort` (ví dụ `127.0.0.1:5001`). Đặt DeviceId giống nhau ở hai phía. Trước khi thử MQTT, host chủ động kết nối rồi gửi lần lượt S1F13 và S1F17.
 

@@ -150,6 +150,8 @@ bin/Debug/projects/wafer_inspection/
 {"id":"m01","command":"Move","position":100}
 ```
 
+브로커의 [트랜잭션](BROKER.koKR.md#sessions)에서 실제 명령 ID를 찾으세요. 위치가 100에 도달한 뒤 같은 ID의 `motion/x/result`에 `Completed`가 도착하면 이동이 끝난 것입니다. 시간 초과라면 클라이언트의 재접속 시각과 런처 로그를 먼저 대조하세요.
+
 ```mermaid
 sequenceDiagram
     participant App as WinFormsApp
@@ -255,7 +257,7 @@ bin/Release/projects/default/modules/
 & "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe" --project demo --start
 ```
 
-**토픽 모니터**에서 토픽을 선택하면 최신 원본과 정렬된 JSON을 볼 수 있습니다. 개별 발행 기록은 **통신 이력**에서 확인합니다. 두 목록 모두 열 정렬과 너비 조절을 지원합니다.
+**토픽** 탭에서 행을 선택하면 최신 원본과 정렬된 JSON을 볼 수 있습니다. 개별 발행 기록은 **이력**에서 확인합니다. 두 목록 모두 열 정렬과 너비 조절을 지원합니다.
 
 <a id="native-json"></a>
 

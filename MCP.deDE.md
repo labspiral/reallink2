@@ -35,6 +35,14 @@ Mit `broker_topology` und der folgenden Suche prüfen Sie die Abonnenten von `te
 {"search":"equipment/eq01/vision/#","limit":10}
 ```
 
+Welcher Client hat sich vor dem Zeitablauf neu verbunden? `broker_health` zeigt den Zustand, `broker_client_timeline` den Verlauf, `broker_transactions` die Antworten und `broker_topology` die Empfangsintervalle. `broker_explorer` mit `{"path":"motion"}` zeigt die nächste Ebene.
+
+Ein Präfix blendet globale Zustandsdaten und den Clientverlauf aus. Anfrage und Antwort müssen im erlaubten Bereich liegen. `broker_topics` und `broker_retained` geben freigegebene Felder nur mit Leserecht für Nutzdaten zurück. Abfragen können weder löschen noch wiedergeben.
+
+[`broker_transactions`](BROKER.deDE.md#sessions) · `{"search":"motion/x/#","limit":10}`
+
+Erhält ein neuer Client einen älteren Wert, folgen Sie dem [Retain-Beispiel](BROKER.deDE.md#retained-example). Übergeben Sie `{"topics":["test/fields"]}` an `broker_topics` und `broker_retained`. Die erste Abfrage zeigt die jüngste Beobachtung im Nachrichtenverlauf, die zweite den gespeicherten Wert für neue Abonnenten. Ein leerer Verlauf belegt keine Löschung.
+
 ## 2. Launcher
 
 Suchen Sie zuerst das Thema und dann die Protokolle zur Empfangszeit. Eine Client-ID allein belegt keine Zustellung. Für die Textsuche müssen Sie Protokolltexte freigeben.
@@ -47,11 +55,13 @@ Suchen Sie zuerst das Thema und dann die Protokolle zur Empfangszeit. Eine Clien
 
 „Warum kam F01 zu spät?“ Prüfen Sie `launcher_modules`, `launcher_metrics` und `launcher_logs`. Für Text und Aufrufliste Protokolldetails freigeben. `launcher_topics` und `launcher_gateway_check` vergleichen Regeln und Zuordnungen offline. Nur freigegebene IDs steuern. Reihenfolge in `launcher_plan` prüfen und Einmalticket innerhalb von 60 Sekunden mit `launcher_execute` verwenden. Lokal bestätigen.
 
-`launcher_modules` zeigt Module in Abhängigkeitsreihenfolge. Prüfen Sie `Health`, `scheduled` und `requires`. Nur erlaubte Voraussetzungen erscheinen. `launcher_plan` ergänzt keine IDs.
+`launcher_modules` zeigt die erlaubten Module in Listenreihenfolge. `Order` ist die Zeilennummer, `scheduled` gibt die Teilnahme am Anlagenstart an und `Health` beschreibt den Regelkreis. `launcher_plan` startet nur die angegebenen IDs in Listenreihenfolge. Stopp und Reset erfolgen in umgekehrter Reihenfolge.
 
 Diagnose-ZIP und Symbole sind nur lokal im Launcher verfügbar. MCP bietet keinen Download.
 
-[Abhängigkeiten und Diagnose-ZIP](LAUNCHER.deDE.md#dependencies) · [Zustand der Steuerschleife](LAUNCHER.deDE.md#health) · [Protokolle mehrerer Module hervorheben](LAUNCHER.deDE.md#log-filter)
+[Modulreihenfolge · Diagnose-ZIP](LAUNCHER.deDE.md#module-order) · [Zustand der Steuerschleife](LAUNCHER.deDE.md#health) · [Protokolle mehrerer Module hervorheben](LAUNCHER.deDE.md#log-filter)
+
+Fragen Sie „Welche Alarme sind für Vision aktiv und was geschah kurz davor?“ `launcher_alarms` zeigt aktuelle Alarme mit Quittierungszeit und `launcher_timeline` die neuesten Änderungen zuerst. Beide lesen nur zugelassene Module. Texte erfordern die Berechtigung für Protokolldetails. Für die Zeitachse können Sie `since` in ISO 8601 angeben. Quittieren, Aktualisieren und Wiederherstellen sind nur im Launcher möglich.
 
 ## Verbindung prüfen
 

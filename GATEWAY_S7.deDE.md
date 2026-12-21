@@ -26,7 +26,7 @@ Lesen Sie einen Wert vom Gerät und zeigen Sie ihn an. Das Gateway übersetzt zw
 
 ## Projekt einrichten
 
-1. Wählen Sie in RealLink2 Launcher das Projekt und öffnen Sie **Gateways → Siemens S7 → Themenzuordnung**. Bei leerer Zuordnung wählen Sie **Beispiele einfügen**. Prüfen Sie Adressen und Themen und speichern Sie `s7.csv` im Instanzordner.
+1. Wählen Sie in RealLink2 Launcher das Projekt und öffnen Sie **Gateways → Siemens S7 → Zuordnung**. Bei leerer Zuordnung wählen Sie **Beispiele einfügen**. Prüfen Sie Adressen und Themen und speichern Sie `s7.csv` im Instanzordner.
 2. Konfigurieren Sie in [s7.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/s7.json) den MQTT-Broker und die Felder `Interval`, `Host`, `Port`, `Rack`, `Slot`, `ConnectionType`.
 3. Freigegebene, nicht optimierte DBs über absolute Adressen lesen. 1 = PG, 2 = OP, 3 = S7-Basis. DB, I, Q und M verwenden Byte-Offsets und Bits 0–7. Pro Zugriff sind bis zu 200 Bytes möglich. Prüfen Sie CPU-Berechtigungen, Rack und Steckplatz. [Siemens S7](https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20/communication/s7-communication/get-and-put-read-and-write-from-a-remote-cpu)
 

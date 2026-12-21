@@ -47,11 +47,13 @@ Trạng thái mô-đun và kết nối MQTT hiển thị riêng. Sau khi **Đặ
 ## Chạy dự án thiết bị
 
 1. Khởi động broker RealLink2. Chọn dự án trong Launcher hoặc nhấn **Tạo mới**. Lần sau, ứng dụng chọn lại dự án gần nhất và chờ bạn khởi động mô-đun. Hai ứng dụng có thể dùng tên dự án khác nhau.
-2. Trong **Gateway**, chọn giao thức, lưu thông tin kết nối MQTT và thiết bị rồi kiểm tra các dòng mẫu trong **Ánh xạ chủ đề**. Mỗi gateway có kết nối MQTT và cặp tệp JSON, CSV riêng. Sau khi chỉnh sửa chỉ cần khởi động lại mô-đun liên quan. Kiểm tra chất lượng và dấu thời gian của dữ liệu để biết thiết bị có đang liên lạc hay không.
+2. Trong **Gateway**, chọn giao thức, lưu thông tin kết nối MQTT và thiết bị rồi kiểm tra các dòng mẫu trong **Ánh xạ**. Mỗi gateway có kết nối MQTT và cặp tệp JSON, CSV riêng. Sau khi chỉnh sửa chỉ cần khởi động lại mô-đun liên quan. Kiểm tra chất lượng và dấu thời gian của dữ liệu để biết thiết bị có đang liên lạc hay không.
 3. Trong **Thêm mô-đun**, nhập ID duy nhất và đường dẫn tính từ thư mục gốc của dự án đã chọn, chẳng hạn `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe`. EXE / .NET DLL trong dự án chạy tại chỗ dù tên thư mục khác ID. Nếu chọn EXE / .NET DLL bên ngoài, toàn bộ thư mục phát hành được sao chép vào `modules/<ID>/`. Hãy dùng thư mục riêng đáng tin cậy. Xóa mục vẫn giữ lại các tệp. Dừng mô-đun trước khi thay tệp.
-4. Kéo cột đầu để đổi ưu tiên. Mô-đun cần thiết chạy trước. Dừng và đặt lại theo thứ tự ngược. Đặt lại và gỡ lỗi cần `ModuleHost`.
+4. Kéo hàng ở cột đầu tiên hoặc dùng mũi tên lên và xuống. Khi khởi động thiết bị, các mô-đun đã bật sẽ chạy lần lượt từ trên xuống dưới.
 
-   Giữ Ctrl hoặc Shift để chọn nhiều dòng. Các nút dưới chỉ áp dụng cho dòng đã chọn. Hãy khởi động các mô-đun cần thiết trước.
+   Giữ Ctrl hoặc Shift để chọn nhiều hàng. Các nút bên dưới chỉ tác động đến những hàng đã chọn. Mô-đun khởi động theo thứ tự danh sách, dừng và đặt lại theo thứ tự ngược lại. Cần `ModuleHost` để đặt lại và gỡ lỗi. Khi chuyển sang dự án trống, Launcher hỏi bạn có muốn quét thư mục mô-đun hay không. Nếu hủy, danh sách vẫn trống. Ngay khi đổi dự án, giữ Shift và nhấp vào dòng cuối để chọn từ dòng đầu.
+
+Dừng mọi tiến trình do Launcher khởi chạy trước khi bật, thêm, dò tìm, đổi thứ tự, xóa, cập nhật mô-đun hoặc sửa cổng kết nối. Bạn vẫn có thể tìm kiếm, xem trạng thái và dừng mô-đun.
 
 Mở mũi tên cạnh **Dừng** để khởi động lại. Kiểm tra dự án, số lượng và ID trước khi xác nhận dừng hoặc khởi động lại. Hủy sẽ giữ nguyên trạng thái.
 
@@ -78,7 +80,6 @@ projects/
   RealLink1/
     modules.json
     mqtt.json
-    startup.json
     logging.json
     logs/
     topics.csv
@@ -97,6 +98,25 @@ projects/
 
 Chỉ cấp quyền ghi cho người vận hành đáng tin cậy. RealLink2 Broker lưu SQLite và nhật ký riêng tại `db/<dự án>/`.
 
+## Xem sự cố nào xảy ra trước
+
+1. Mở **Cảnh báo** để xem các lỗi và cảnh báo hiện tại. Ví dụ, khi Vision mất kết nối, bạn sẽ thấy cảnh báo. Việc chờ kết nối thủ công lần đầu không gây cảnh báo.
+2. **Xác nhận** ghi lại thời điểm xác nhận và giữ nguyên trạng thái mô-đun. Khi sự cố được khắc phục, cảnh báo biến mất. Nếu sự cố lặp lại, số lần tăng lên và bạn cần xác nhận lại.
+3. Trong **Dòng thời gian**, so sánh thanh trạng thái và các điểm thay đổi giữa các mô-đun. Dùng con lăn để thu phóng, kéo ngang để di chuyển. **Trực tiếp** hiển thị phút gần nhất. Chọn một điểm rồi nhấn **Nhật ký** để xem bản ghi của mô-đun gần thời điểm đó nhất trong bộ nhớ hoặc **Mô-đun** để đến dòng tương ứng. Con số dưới thanh trạng thái cho biết số sự kiện gần nhau. Nhấp vào số để tạm dừng và xem lần lượt theo thời gian. Chọn chế độ trực tiếp để tiếp tục.
+
+Khi camera báo lỗi, hãy kiểm tra thời điểm kết nối lại của cùng mô-đun trong [lịch sử máy khách của Broker](BROKER.viVN.md#sessions). Nếu kết nối liên tục, hãy đối chiếu `CaptureId` trong yêu cầu chụp và kết quả.
+
+Có thể mở hai thẻ thành hai cửa sổ riêng. Dòng thời gian lưu 5.000 sự kiện gần nhất quan sát được từ khi mở dự án. Hãy lưu tệp ZIP chẩn đoán trước khi chuyển dự án hoặc thoát nếu bạn muốn giữ lại lịch sử.
+
+## Cập nhật hoặc khôi phục mô-đun
+
+Dừng mọi mô-đun do Launcher khởi chạy trước khi cập nhật.
+
+1. Dừng một mô-đun, ví dụ `modules/Vision/Vision.exe`. Chỉ chọn dòng này rồi nhấn biểu tượng **Cập nhật mô-đun** dưới danh sách. Mô-đun cần có thư mục riêng. Không áp dụng cho gateway tích hợp.
+2. Chọn tệp ZIP đáng tin cậy có `Vision.exe` và các tệp cần thiết ở cấp gốc. Dùng ZIP cho trình khởi chạy ứng dụng .NET. Bạn cũng có thể thay một EXE độc lập hoặc DLL mô-đun bằng một tệp cùng tên.
+3. Kiểm tra phiên bản và nền tảng trong **Xem trước**. Khi bạn xác nhận, thư mục hiện tại được sao lưu vào `backups/Vision/` trong dự án. ZIP cũng thay thế các tệp cấu hình trong thư mục. Mô-đun vẫn dừng.
+4. Để quay lại, chọn bản sao trong **Khôi phục bản sao**, xem trước rồi xác nhận. Thư mục hiện tại cũng được sao lưu trước khi khôi phục.
+
 ## Kết nối và giám sát
 
 Thanh tiêu đề hiển thị đường dẫn đầy đủ của dự án. Thanh trạng thái của broker hiển thị TCP và tên bộ nhớ dùng chung. QoS hiển thị cả số và cách chuyển tin.
@@ -114,6 +134,8 @@ Mở cài đặt bằng biểu tượng bánh răng ở góc trên bên phải.
 Đổi giao diện tại đó hoặc bằng công tắc giữa phiên bản và trạng thái ở thanh dưới cùng.
 
 Mỗi ứng dụng lưu lựa chọn riêng.
+
+Chọn một mô-đun để xem cảnh báo và lỗi gần nhất. Di chuột trên biểu đồ CPU, bộ nhớ hoặc mạng để xem giờ địa phương và giá trị đo. Khoảng không có dữ liệu sẽ để trống. Mở thẻ nhật ký để xem toàn bộ lịch sử.
 
 Di chuột lên phiên bản để xem mẫu CPU, số lõi vật lý, bộ xử lý logic, xung nhịp danh định, tổng dung lượng và dung lượng còn trống của RAM và ổ đĩa dự án.
 
@@ -147,11 +169,11 @@ Xem giờ bắt đầu và kết thúc ở phần chi tiết.
 
 Xác nhận khi khởi động và dừng thiết bị. Trong lúc chờ, bạn có thể xem tiến độ và thời gian đã trôi qua, chọn dòng khác và đọc nhật ký.
 
-<a id="dependencies"></a>
+<a id="module-order"></a>
 
-### Phụ thuộc · ZIP chẩn đoán
+### Thứ tự mô-đun · ZIP chẩn đoán
 
-Dừng các mô-đun rồi mở **Phụ thuộc**. Chọn `Vision` bên trái và đánh dấu `Motion` ở giữa. Kiểm tra **Motion → Vision** rồi lưu. Tệp `startup.json` lưu các điều kiện tiên quyết. Các mô-đun khác theo thứ tự danh sách. Thiếu hoặc tắt mô-đun bắt buộc hay có vòng phụ thuộc sẽ chặn khởi động. Dừng thiết bị cũng dừng các mô-đun chạy riêng từ Launcher.
+Đặt `Motion` trên `Vision` và bật cả hai. Motion khởi động trước, Vision dừng trước. Khi khởi động lại, trình khởi chạy dừng các mô-đun đã chọn từ dưới lên rồi khởi động từ trên xuống. Dự án lưu thứ tự trong `modules.json`. Mô-đun thực thi lệnh cần kiểm tra xem thiết bị đã sẵn sàng chưa.
 
 Chọn **Xuất ZIP chẩn đoán** và lưu tệp. Xem trạng thái và mã thoát trong `report.json`, rồi tìm nội dung nhật ký, ngoại lệ và ngăn xếp lệnh gọi cùng thời điểm trong `events.jsonl`. Thư mục `logs/<ID>/` chứa nhật ký và bản kết xuất nhỏ. Giải nén `*.symbols.zip` bên cạnh bản kết xuất để lấy ký hiệu tại thời điểm lỗi.
 
@@ -292,7 +314,7 @@ Hộp thoại nhập và xuất CSV mở tại thư mục dự án hiện tại.
 1. Dùng `Ctrl+F` để tìm theo chủ đề, mô-đun, mô tả hoặc địa chỉ. Thêm hoặc nhân đôi dòng. Nhập đúng tên chủ đề phát, phân biệt chữ hoa và chữ thường. Dùng `;` để tách các bên nhận.
 2. Mô tả chức năng và ghi trường, kiểu, giới hạn trong `PayloadSpec`. Chọn ví dụ dạng `JSON`, `Text`, `Number`, `Integer`, `Boolean` hoặc `Hex`. Dùng `true` hoặc `false` cho Boolean và cặp byte như `0A FF` cho Hex. Ghi đơn vị, QoS và Retain.
 3. Lưu bằng `Ctrl+S`. Xuất toàn bộ danh sách sang CSV UTF-8. **Thêm CSV** nối dòng mới vào bản nháp. Giữ hàng tiêu đề và tên duy nhất. Nếu tệp bị sửa bên ngoài, hãy xuất bản nháp riêng rồi mở lại trình chỉnh sửa.
-4. Tìm `D100` trong `default`. MELSEC phát `equipment/eq01/state/temperature` và SECS/GEM dùng giá trị này cho SVID 101. **Mở hoặc thêm** dùng lại chủ đề gateway. **Ánh xạ chủ đề** cho phép chọn tên đã lưu. Đổi tên không sửa ánh xạ thiết bị.
+4. Tìm `D100` trong `default`. MELSEC phát `equipment/eq01/state/temperature` và SECS/GEM dùng giá trị này cho SVID 101. **Mở hoặc thêm** dùng lại chủ đề gateway. **Ánh xạ** cho phép chọn tên đã lưu. Đổi tên không sửa ánh xạ thiết bị.
 
 Khi lưu, chương trình kiểm tra tên trùng và cú pháp ví dụ kể cả dòng bị ẩn. `PayloadSpec` ghi lại quy ước. Thao tác lưu không gửi tin nhắn và không buộc broker kiểm tra quy ước này.
 
@@ -328,6 +350,8 @@ Di chuột lên TCP để xem lưu lượng bộ nhớ dùng chung.
 <a id="module-logs"></a>
 
 ### Nhật ký
+
+Nhật ký là thẻ cuối. Màu cấp độ giống màu trạng thái mô-đun. Thông tin có màu xanh lá, cảnh báo màu cam, lỗi và lỗi nghiêm trọng màu đỏ.
 
 `IMqtt.Logger` · `IMqtt.LogAsync` · `rl2_log`
 
@@ -391,7 +415,7 @@ Tìm `CameraId` hoặc `Frame`. Phần chi tiết và JSON hiển thị loại n
 
 ### Cấu hình gateway
 
-**Gateway → Ánh xạ chủ đề**
+**Gateway → Ánh xạ**
 
 Trong **Gateway → Thêm gateway**, chọn loại, nhập ID mô-đun duy nhất và chọn **Tích hợp** hoặc **EXE tùy chỉnh**.
 

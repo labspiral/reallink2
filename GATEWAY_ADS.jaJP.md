@@ -26,7 +26,7 @@ RealLink2 ブローカーを起動します。ブローカーがアプリ間で�
 
 ## プロジェクト設定
 
-1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → Beckhoff TwinCAT ADS → トピックマッピング** を開きます。
+1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → Beckhoff TwinCAT ADS → マッピング** を開きます。
    - マッピングが空の場合は **例を挿入** を選び、アドレスとトピックを確認してインスタンスのフォルダーに `ads.csv` を保存します。
 2. [ads.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/ads.json) で MQTT ブローカーと `Interval`, `Host`, `Port`, `TargetNetId`, `TargetPort`, `SourceNetId`, `SourcePort` を設定します。
 3. PLC の経路に登録した送信元 Net ID と、インスタンスごとに異なる送信元ポートを指定します。 PLC で公開したシンボルと型を合わせます。

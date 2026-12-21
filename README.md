@@ -24,13 +24,13 @@ Give each module one job and agree on topic names and data formats. The HMI requ
 
 ## Broker
 
-See which modules publish and subscribe to a topic. Plot the values or capture messages around a trigger and replay them offline. [Broker](BROKER.md)
+The broker routes each message to subscribers of its topic. Select an arrow in [Topology](BROKER.md#topology) to see its topics. If a move takes longer than expected, compare [response times and reconnects](BROKER.md#sessions) in Broker. [Broker](BROKER.md)
 
 <a href="https://github.com/user-attachments/assets/6dd1e302-1ea3-4aae-89a9-fee0dfa146ef"><img src="https://github.com/user-attachments/assets/6dd1e302-1ea3-4aae-89a9-fee0dfa146ef" width="690" alt="Trend chart and topic diagnostics"></a>
 
 ## Launcher
 
-Group modules by project and save the startup order. If a running module stops sending values, compare its MQTT connection, loop health and logs. [Launcher](LAUNCHER.md) · [MCP](MCP.md)
+Launcher starts enabled modules in project list order and stops them in reverse. Click a count on the timeline to review rapid events and open the nearest log entry. [Launcher](LAUNCHER.md) · [MCP](MCP.md)
 
 <a href="https://github.com/user-attachments/assets/4ad248b5-56de-4dc1-b4da-8cfa33645fee"><img src="https://github.com/user-attachments/assets/4ad248b5-56de-4dc1-b4da-8cfa33645fee" width="690" alt="Control loop health"></a>
 

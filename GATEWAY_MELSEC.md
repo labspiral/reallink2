@@ -26,7 +26,7 @@ Read one number from a device and show it on a screen. A gateway translates betw
 
 ## Project setup
 
-1. Select the project in RealLink2 Launcher and open **Gateways → MELSEC → Topic mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `melsec.csv` in the instance folder.
+1. Select the project in RealLink2 Launcher and open **Gateways → MELSEC → Mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `melsec.csv` in the instance folder.
 2. Configure the MQTT broker and `Plc`, `PlcPort`, `Interval` in [melsec.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/melsec.json).
 3. Use the PLC's binary SLMP 3E port (example 5000). D words support little-endian Int16, UInt16, Int32, UInt32, Int64, UInt64, Float and Double. M uses Bit. One request reads up to 480 adjacent points. A code such as `SlmpC051` sets values in that block to null. Other blocks continue. The gateway reconnects on transport loss.
 

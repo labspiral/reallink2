@@ -35,6 +35,14 @@ Use `broker_topology` con la búsqueda siguiente para saber quién se suscribe a
 {"search":"equipment/eq01/vision/#","limit":10}
 ```
 
+Para saber si un cliente se reconectó antes de vencer el plazo, consulte `broker_health` y `broker_client_timeline`. `broker_transactions` muestra respuestas y `broker_topology` los intervalos. `broker_explorer` con `{"path":"motion"}` muestra el nivel siguiente.
+
+Un prefijo oculta el estado global y el historial de clientes. Ambos temas de cada transacción deben estar permitidos. `broker_topics` y `broker_retained` devuelven campos autorizados solo con permiso de lectura del contenido. Estas consultas no permiten borrar ni reproducir mensajes.
+
+[`broker_transactions`](BROKER.esES.md#sessions) · `{"search":"motion/x/#","limit":10}`
+
+Si un cliente nuevo recibe un valor anterior, siga el [ejercicio de retención](BROKER.esES.md#retained-example). Pase `{"topics":["test/fields"]}` a `broker_topics` y a `broker_retained`. La primera consulta busca la observación más reciente en el historial. La segunda comprueba el valor guardado para nuevos suscriptores. Un historial vacío no demuestra que se haya borrado el valor.
+
 ## 2. Launcher
 
 Localice el tema y luego los registros de esa hora. El ID del cliente por sí solo no confirma la entrega. Permita leer el texto de los registros para buscar mensajes.
@@ -47,11 +55,13 @@ Localice el tema y luego los registros de esa hora. El ID del cliente por sí so
 
 «¿Por qué se retrasó F01?» Consulte `launcher_modules`, `launcher_metrics` y `launcher_logs`. Autorice los detalles para ver texto y pila de llamadas. `launcher_topics` y `launcher_gateway_check` comparan reglas sin conectar dispositivos. Autorice los ID y revise el orden de `launcher_plan`. Use el ticket una vez en 60 segundos con `launcher_execute` y confirme en el equipo.
 
-`launcher_modules` ordena los módulos por dependencia. Revise `Health`, `scheduled` y `requires`. Solo se muestran los requisitos autorizados. `launcher_plan` no añade otros ID.
+`launcher_modules` muestra los módulos permitidos en el orden de la lista. `Order` indica la fila, `scheduled` indica si el módulo se inicia con el equipo y `Health` muestra el estado del bucle de control. `launcher_plan` solo inicia los ID solicitados en el orden de la lista e invierte el orden al detener o restablecer.
 
 El ZIP y los símbolos se exportan localmente en el lanzador. MCP no permite descargarlos.
 
-[Dependencias y ZIP de diagnóstico](LAUNCHER.esES.md#dependencies) · [Estado del ciclo de control](LAUNCHER.esES.md#health) · [Resaltar registros de varios módulos](LAUNCHER.esES.md#log-filter)
+[Orden de los módulos · ZIP de diagnóstico](LAUNCHER.esES.md#module-order) · [Estado del ciclo de control](LAUNCHER.esES.md#health) · [Resaltar registros de varios módulos](LAUNCHER.esES.md#log-filter)
+
+Pregunte «¿Qué alarmas tiene Vision y qué pasó justo antes?». Consulte las alarmas activas y la hora de confirmación con `launcher_alarms` y los cambios más recientes primero con `launcher_timeline`. Ambos solo leen los módulos permitidos. Los textos requieren permiso para ver detalles del registro. La cronología acepta `since` en formato ISO 8601. Solo el lanzador permite confirmar, actualizar o restaurar.
 
 ## Comprobar la conexión
 

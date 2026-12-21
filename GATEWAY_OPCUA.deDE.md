@@ -26,7 +26,7 @@ Lesen Sie einen Wert vom Gerät und zeigen Sie ihn an. Das Gateway übersetzt zw
 
 ## Projekt einrichten
 
-1. Wählen Sie in RealLink2 Launcher das Projekt und öffnen Sie **Gateways → OPC UA Client → Themenzuordnung**. Bei leerer Zuordnung wählen Sie **Beispiele einfügen**. Prüfen Sie Adressen und Themen und speichern Sie `opcua.csv` im Instanzordner.
+1. Wählen Sie in RealLink2 Launcher das Projekt und öffnen Sie **Gateways → OPC UA Client → Zuordnung**. Bei leerer Zuordnung wählen Sie **Beispiele einfügen**. Prüfen Sie Adressen und Themen und speichern Sie `opcua.csv` im Instanzordner.
 2. Konfigurieren Sie in [opcua.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/opcua.json) den MQTT-Broker und die Felder `OpcEndpoint`, `OpcSecurity`, `Interval`.
 3. Verwenden Sie Auto mit NodeId oder ExpandedNodeId. Bei wechselnden Namensraumindizes hilft `nsu=urn:plant;s=Chamber.Temperature`. Die URI wird beim Sitzungsstart aufgelöst. Das lokale Beispiel deaktiviert die Sicherheit für isolierte Tests. Neue Launcher-Projekte verlangen standardmäßig Signatur und Verschlüsselung. Prüfen Sie Zertifikate, bevor Sie ihnen im Projektordner `pki` vertrauen.
 

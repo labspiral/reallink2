@@ -26,7 +26,7 @@ Khởi động broker RealLink2. Broker chuyển tin giữa các ứng dụng.
 
 ## Cấu hình dự án
 
-1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → MELSEC → Ánh xạ chủ đề**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `melsec.csv` vào thư mục riêng của mô-đun.
+1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → MELSEC → Ánh xạ**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `melsec.csv` vào thư mục riêng của mô-đun.
 2. Cấu hình broker MQTT và các trường `Plc`, `PlcPort`, `Interval` trong [melsec.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/melsec.json).
 3. Chọn cổng SLMP 3E nhị phân của PLC (ví dụ 5000). Thanh ghi D hỗ trợ Int16, UInt16, Int32, UInt32, Int64, UInt64, Float và Double theo thứ tự little-endian. M dùng Bit. Mỗi yêu cầu đọc tối đa 480 điểm liên tiếp. Với lỗi như `SlmpC051`, chỉ các giá trị trong khối lỗi thành null. Các khối khác vẫn được đọc. Gateway tự kết nối lại khi mất liên lạc.
 

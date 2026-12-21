@@ -26,7 +26,7 @@ RealLink2 ブローカーを起動します。ブローカーがアプリ間で�
 
 ## プロジェクト設定
 
-1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → Siemens S7 → トピックマッピング** を開きます。
+1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → Siemens S7 → マッピング** を開きます。
    - マッピングが空の場合は **例を挿入** を選び、アドレスとトピックを確認してインスタンスのフォルダーに `s7.csv` を保存します。
 2. [s7.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/s7.json) で MQTT ブローカーと `Interval`, `Host`, `Port`, `Rack`, `Slot`, `ConnectionType` を設定します。
 3. アクセス可能な非最適化 DB を絶対アドレスで読みます。

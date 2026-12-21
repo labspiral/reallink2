@@ -26,7 +26,7 @@ Khởi động broker RealLink2. Broker chuyển tin giữa các ứng dụng.
 
 ## Cấu hình dự án
 
-1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → Modbus TCP → Ánh xạ chủ đề**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `modbus.csv` vào thư mục riêng của mô-đun.
+1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → Modbus TCP → Ánh xạ**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `modbus.csv` vào thư mục riêng của mô-đun.
 2. Cấu hình broker MQTT và các trường `Modbus`, `ModbusPort`, `UnitId`, `Interval` trong [modbus.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/modbus.json).
 3. Địa chỉ bắt đầu từ 0. Mặc định dùng cổng 502 và UnitId 1. C và DI dùng FC01 và FC02 để đọc tối đa 2.000 bit. HR và IR dùng FC03 và FC04 để đọc tối đa 125 từ. HR16 và HR16.0 được đọc cùng lúc. Bit 0 là bit thấp nhất. Đăng ký riêng `equipment/eq01/alarm/vacuum` để nhận HR16.15.
 

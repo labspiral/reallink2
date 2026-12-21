@@ -26,7 +26,7 @@ Lea un valor del equipo y muéstrelo en pantalla. La pasarela traduce los datos 
 
 ## Configuración del proyecto
 
-1. Seleccione el proyecto en RealLink2 Launcher y abra **Pasarelas → OPC UA Client → Asignación de temas**. Si la tabla está vacía, elija **Insertar ejemplos**. Revise las direcciones y los temas y guarde `opcua.csv` en la carpeta de la instancia.
+1. Seleccione el proyecto en RealLink2 Launcher y abra **Pasarelas → OPC UA Client → Mapeo**. Si la tabla está vacía, elija **Insertar ejemplos**. Revise las direcciones y los temas y guarde `opcua.csv` en la carpeta de la instancia.
 2. Configure el bróker MQTT y los campos `OpcEndpoint`, `OpcSecurity`, `Interval` en [opcua.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/opcua.json).
 3. Use Auto con NodeId o ExpandedNodeId. Si los índices de espacio de nombres cambian, use `nsu=urn:plant;s=Chamber.Temperature`. El URI se resuelve al iniciar la sesión. El ejemplo local desactiva la seguridad para pruebas aisladas. Los proyectos nuevos de Launcher requieren firma y cifrado de forma predeterminada. Verifique los certificados antes de confiar en ellos en la carpeta `pki` del proyecto.
 

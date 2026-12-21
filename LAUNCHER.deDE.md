@@ -47,11 +47,13 @@ Modulstatus und MQTT-Verbindung werden getrennt angezeigt. Nach **Zurücksetzen*
 ## Anlagenprojekt ausführen
 
 1. Starten Sie den RealLink2-Broker. Wählen Sie im Launcher ein Projekt aus oder erstellen Sie über **Neu** ein Projekt. Beim nächsten Öffnen ist das letzte Projekt ausgewählt. Die Module starten Sie manuell. Die Projektnamen beider Anwendungen dürfen verschieden sein.
-2. Wählen Sie unter **Gateways** den Adapter, speichern Sie die MQTT- und Geräteverbindungen und prüfen Sie die Beispielzeilen in der **Themenzuordnung**. Jedes Gateway hat eine eigene MQTT-Verbindung und ein eigenes Paar aus JSON und CSV. Starten Sie nach Änderungen das betroffene Modul neu. Prüfen Sie auch Qualität und Zeitstempel der Daten, um die Geräteverbindung zu beurteilen.
+2. Wählen Sie unter **Gateways** den Adapter, speichern Sie die MQTT- und Geräteverbindungen und prüfen Sie die Beispielzeilen in der **Zuordnung**. Jedes Gateway hat eine eigene MQTT-Verbindung und ein eigenes Paar aus JSON und CSV. Starten Sie nach Änderungen das betroffene Modul neu. Prüfen Sie auch Qualität und Zeitstempel der Daten, um die Geräteverbindung zu beurteilen.
 3. Geben Sie unter **Modul hinzufügen** eine eindeutige ID und einen Pfad wie `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe` relativ zum ausgewählten Projektordner an. Eine Moduldatei im Projekt bleibt an ihrem Ort, auch wenn der Ordner anders heißt als die ID. Bei einer externen Moduldatei wird der gesamte Veröffentlichungsordner nach `modules/<ID>/` kopiert. Verwenden Sie dafür einen eigenen, vertrauenswürdigen Ordner. Beim Entfernen des Eintrags bleiben die Dateien erhalten. Stoppen Sie das Modul vor dem Austausch.
-4. Ziehen Sie die erste Spalte, um Prioritäten zu setzen. Abhängigkeiten starten zuerst. Stopp und Reset erfolgen in umgekehrter Reihenfolge. Reset und Debugging erfordern `ModuleHost`.
+4. Ziehen Sie eine Zeile an der ersten Spalte oder nutzen Sie die Pfeiltasten nach oben und unten. Beim Anlagenstart starten die aktivierten Module von oben nach unten.
 
-   Wählen Sie mit Strg oder Umschalt mehrere Zeilen. Die unteren Tasten betreffen nur die Auswahl. Starten Sie erforderliche Module vorher.
+   Wählen Sie mit Strg oder Umschalt mehrere Zeilen. Die unteren Schaltflächen gelten nur für die Auswahl. Der Start folgt der Liste, Stopp und Reset erfolgen in umgekehrter Reihenfolge. Reset und Debugging erfordern `ModuleHost`. Beim Wechsel zu einem leeren Projekt fragt Launcher, ob er den Modulordner durchsuchen soll. Abbrechen lässt die Liste leer. Mit Umschalt und Klick auf die letzte Zeile markieren Sie nach dem Wechsel alle Zeilen ab der ersten.
+
+Beenden Sie vor Änderungen an Modulen und Gateways alle von Launcher gestarteten Prozesse. Das gilt auch für Aktivieren, Hinzufügen, Erkennen, Verschieben, Löschen und Aktualisieren. Suche, Statusanzeige und Stopp bleiben verfügbar.
 
 Der Pfeil neben **Stopp** öffnet den Neustart. Prüfen Sie vor dem Stoppen oder Neustarten Projekt, Anzahl und Modul-IDs. Abbrechen behält den Zustand bei.
 
@@ -78,7 +80,6 @@ projects/
   RealLink1/
     modules.json
     mqtt.json
-    startup.json
     logging.json
     logs/
     topics.csv
@@ -97,6 +98,25 @@ projects/
 
 Beschränken Sie Schreibrechte auf vertrauenswürdige Bediener. RealLink2 Broker speichert SQLite und Protokolle separat unter `db/<Projekt>/`.
 
+## Die Reihenfolge von Störungen prüfen
+
+1. **Alarme** zeigt aktuelle Fehler und Warnungen. Wenn Vision die Verbindung verliert, erscheint eine Warnung. Beim Warten auf die erste manuelle Verbindung erscheint keine.
+2. **Quittieren** vermerkt die Uhrzeit und lässt den Modulzustand unverändert. Nach der Behebung verschwindet der Alarm. Tritt er erneut auf, steigt der Zähler und Sie müssen erneut quittieren.
+3. Vergleichen Sie in der **Zeitachse** die Zustandsbalken und Wechsel der Module. Zoomen Sie mit dem Mausrad und ziehen Sie die Ansicht seitlich. **Live** zeigt die letzte Minute. Wählen Sie einen Punkt und dann **Protokolle** für den zeitlich nächsten Eintrag des Moduls im Speicher oder **Module** für die zugehörige Zeile. Die Zahl unter dem Balken fasst zeitlich nahe Ereignisse zusammen. Ein Klick hält die Ansicht an. Weitere Klicks zeigen die Ereignisse der Reihe nach. Live setzt die Anzeige fort.
+
+Prüfen Sie bei einer Kamerawarnung, ob sich das Modul laut [Clienthistorie des Brokers](BROKER.deDE.md#sessions) zu dieser Zeit neu verbunden hat. Bei stabiler Verbindung vergleichen Sie die `CaptureId` von Anforderung und Ergebnis.
+
+Beide Registerkarten lassen sich als Fenster öffnen. Die Zeitachse hält die letzten 5.000 seit dem Öffnen des Projekts beobachteten Ereignisse vor. Speichern Sie vor dem Projektwechsel oder Beenden ein Diagnose-ZIP, um sie aufzubewahren.
+
+## Modul aktualisieren oder wiederherstellen
+
+Stoppen Sie vor einem Update alle vom Launcher gestarteten Module.
+
+1. Stoppen Sie zum Beispiel `modules/Vision/Vision.exe`. Markieren Sie nur diese Zeile und wählen Sie das Symbol **Modul aktualisieren** unter der Liste. Ein eigener Modulordner ist erforderlich. Integrierte Gateways sind ausgeschlossen.
+2. Öffnen Sie eine vertrauenswürdige ZIP-Datei, die direkt auf der obersten Ebene `Vision.exe` und alle benötigten Dateien enthält. Verwenden Sie ZIP für .NET-App-Hosts. Eine eigenständige EXE oder Modul-DLL können Sie auch durch eine gleichnamige Datei ersetzen.
+3. Prüfen Sie Versionen und Plattform in der **Vorschau**. Nach Bestätigung sichert der Launcher den bisherigen Ordner im Projekt unter `backups/Vision/`. Das ZIP ersetzt auch die lokalen Einstellungen im Ordner. Das Modul bleibt gestoppt.
+4. Wählen Sie unter **Sicherung wiederherstellen** eine Sicherung aus und bestätigen Sie die Vorschau. Auch der aktuelle Ordner wird vor der Wiederherstellung gesichert.
+
 ## Verbindung und Überwachung
 
 Die Titelleiste zeigt den vollständigen Projektpfad. Die Statusleiste des Brokers zeigt TCP und den Namen des gemeinsamen Speichers. QoS enthält Stufe und Zustellart.
@@ -114,6 +134,8 @@ Das Zahnrad rechts oben öffnet die Einstellungen.
 Wechseln Sie das Design dort oder unten zwischen Version und Betriebsstatus.
 
 Jede App speichert ihre Auswahl separat.
+
+Wählen Sie ein Modul aus. Darunter sehen Sie die letzte Warnung und den letzten Fehler. Zeigen Sie im CPU-, Speicher- oder Netzwerkdiagramm auf einen Messpunkt, um die Ortszeit und den Wert zu sehen. Lücken bleiben leer. Der gesamte Verlauf steht im Protokoll.
 
 Zeigen Sie auf die Versionsnummer, um CPU-Modell, physische Kerne, logische Prozessoren, Nenntakt sowie Gesamt- und freien Speicher für RAM und Projektlaufwerk anzuzeigen.
 
@@ -155,11 +177,11 @@ Details zeigen Start- und Endzeit.
 
 Bestätigen Sie den Start und Stopp der Anlage. Während des Starts sehen Sie Fortschritt und Dauer und können Zeilen auswählen und Protokolle lesen.
 
-<a id="dependencies"></a>
+<a id="module-order"></a>
 
-### Abhängigkeiten · Diagnose-ZIP
+### Modulreihenfolge · Diagnose-ZIP
 
-Stoppen Sie die Module und öffnen Sie **Abhängigkeiten**. Wählen Sie links `Vision` und markieren Sie in der Mitte `Motion`. Prüfen Sie **Motion → Vision** und speichern Sie. Die Abhängigkeiten stehen in `startup.json`. Sonst gilt die Listenreihenfolge. Fehlende oder deaktivierte Voraussetzungen und Zyklen blockieren den Start. Der Anlagenstopp umfasst auch einzeln im Launcher gestartete Module.
+Setzen Sie `Motion` über `Vision` und aktivieren Sie beide. Motion startet zuerst, Vision stoppt zuerst. Beim Neustart stoppt der Launcher die Auswahl von unten nach oben und startet sie von oben nach unten. Die Reihenfolge steht in `modules.json` im Projekt. Prüfen Sie die Betriebsbereitschaft der Anlage im ausführenden Modul.
 
 Wählen Sie **Diagnose-ZIP** und speichern Sie die Datei. Prüfen Sie Zustand und Exitcode in `report.json` sowie Meldungen, Ausnahmen und Aufrufstapel zur gleichen Zeit in `events.jsonl`. Unter `logs/<ID>/` liegen aufbewahrte Protokolle und Minidumps. Entpacken Sie die zum Dump gehörende Datei `*.symbols.zip` für die Symbole vom Absturzzeitpunkt.
 
@@ -302,7 +324,7 @@ Beim CSV-Import und -Export öffnet sich der aktuelle Projektordner.
 1. Suchen Sie mit `Ctrl+F` nach Topic, Modul, Beschreibung oder Adresse. Fügen Sie eine Zeile hinzu oder duplizieren Sie sie. Beachten Sie die Groß- und Kleinschreibung des Sendenamens und trennen Sie Empfänger mit `;`.
 2. Beschreiben Sie den Zweck sowie Felder, Typen und Grenzen in `PayloadSpec`. Beispiele unterstützen `JSON`, `Text`, `Number`, `Integer`, `Boolean` und `Hex`. Verwenden Sie `true` oder `false` für Boolean und Bytepaare wie `0A FF` für Hex. Legen Sie Einheit, QoS und Retain fest.
 3. Speichern Sie mit `Ctrl+S`. Der Export enthält alle Zeilen als UTF-8-CSV. **CSV anfügen** ergänzt den Entwurf um neue Zeilen. Behalten Sie die Kopfzeile und eindeutige Namen bei. Bei externen Änderungen exportieren Sie den Entwurf separat und öffnen den Editor erneut.
-4. Suchen Sie in `default` nach `D100`. MELSEC sendet `equipment/eq01/state/temperature`, SECS/GEM nutzt es als SVID 101. Mit **Öffnen / hinzufügen** übernehmen Sie ein Topic. In der **Themenzuordnung** können Sie gespeicherte Namen wählen. Umbenennen ändert keine Gerätezuordnung.
+4. Suchen Sie in `default` nach `D100`. MELSEC sendet `equipment/eq01/state/temperature`, SECS/GEM nutzt es als SVID 101. Mit **Öffnen / hinzufügen** übernehmen Sie ein Topic. In der **Zuordnung** können Sie gespeicherte Namen wählen. Umbenennen ändert keine Gerätezuordnung.
 
 Beim Speichern werden alle Zeilen auf Duplikate und die Syntax der Beispiele geprüft, einschließlich ausgeblendeter Zeilen.
 
@@ -344,6 +366,8 @@ Der TCP-Tooltip zeigt zusätzlich den Durchsatz des gemeinsamen Speichers.
 <a id="module-logs"></a>
 
 ### Protokolle
+
+Protokolle stehen im letzten Tab. Die Farben entsprechen dem Modulstatus. Informationen sind grün, Warnungen orange und Fehler sowie kritische Fehler rot.
 
 `IMqtt.Logger` · `IMqtt.LogAsync` · `rl2_log`
 
@@ -403,7 +427,7 @@ Suchen Sie nach `CameraId` oder `Frame`. Die Detailansicht und JSON enthalten de
 
 ### Gateway-Einstellungen
 
-**Gateways → Themenzuordnung**
+**Gateways → Zuordnung**
 
 Unter **Gateways → Gateway hinzufügen** wählen Sie Typ, eindeutige Modul-ID und **Integriert** oder **Eigene EXE**.
 

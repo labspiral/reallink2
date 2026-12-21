@@ -26,7 +26,7 @@ Read one number from a device and show it on a screen. A gateway translates betw
 
 ## Project setup
 
-1. Select the project in RealLink2 Launcher and open **Gateways → Omron FINS/TCP → Topic mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `fins.csv` in the instance folder.
+1. Select the project in RealLink2 Launcher and open **Gateways → Omron FINS/TCP → Mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `fins.csv` in the instance folder.
 2. Configure the MQTT broker and `Interval`, `Host`, `Port`, `SourceNode`, `DestinationUnit` in [fins.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/fins.json).
 3. Node 0 requests automatic assignment. Unit 0 selects the CPU. Only local FINS/TCP reads are supported. D, CIO, W, H and A use word offsets and bits 0–15. FloatSwap reads the low word first. Each request reads at most 500 words. UDP is unsupported. [Omron W421](https://www.omron-ap.com/data_pdf/mnu/w421-e1-04_cs1w_cj1w-etn21.pdf?id=1992#page=199) · [W342](https://assets.omron.eu/downloads/manual/en/v6/w342_cs_cj_cp_nsj_communications_commands_reference_manual_en.pdf#page=198)
 

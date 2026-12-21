@@ -26,7 +26,7 @@ RealLink2 브로커를 시작합니다. 브로커가 앱 사이에서 메시지�
 
 ## 프로젝트 설정
 
-1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → MELSEC → 토픽 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `melsec.csv` 파일을 저장하세요.
+1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → MELSEC → 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `melsec.csv` 파일을 저장하세요.
 2. [melsec.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/melsec.json)에서 MQTT 브로커 설정과 `Plc`, `PlcPort`, `Interval` 항목을 확인하세요.
 3. PLC의 바이너리 SLMP 3E 포트(예제 5000)를 지정하세요. D는 리틀 엔디언 Int16, UInt16, Int32, UInt32, Int64, UInt64, Float, Double을 지원하고 M은 Bit를 사용합니다. 연속 주소는 한 번에 최대 480점씩 읽습니다. `SlmpC051`과 같은 오류가 발생하면 해당 블록의 값만 null로 처리하고 다른 블록은 계속 수집합니다. 연결이 끊기면 재접속합니다.
 

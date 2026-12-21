@@ -26,7 +26,7 @@ Read one number from a device and show it on a screen. A gateway translates betw
 
 ## Project setup
 
-1. Select the project in RealLink2 Launcher and open **Gateways → OPC UA Client → Topic mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `opcua.csv` in the instance folder.
+1. Select the project in RealLink2 Launcher and open **Gateways → OPC UA Client → Mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `opcua.csv` in the instance folder.
 2. Configure the MQTT broker and `OpcEndpoint`, `OpcSecurity`, `Interval` in [opcua.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/opcua.json).
 3. Use Auto with a NodeId or ExpandedNodeId. If namespace indexes vary, use `nsu=urn:plant;s=Chamber.Temperature`. The URI is resolved at session start. The localhost sample disables security for isolated testing. New Launcher projects require signing and encryption by default. Verify certificates before trusting them in the project's `pki` directory.
 

@@ -26,7 +26,7 @@ Khởi động broker RealLink2. Broker chuyển tin giữa các ứng dụng.
 
 ## Cấu hình dự án
 
-1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → Siemens S7 → Ánh xạ chủ đề**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `s7.csv` vào thư mục riêng của mô-đun.
+1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → Siemens S7 → Ánh xạ**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `s7.csv` vào thư mục riêng của mô-đun.
 2. Cấu hình broker MQTT và các trường `Interval`, `Host`, `Port`, `Rack`, `Slot`, `ConnectionType` trong [s7.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/s7.json).
 3. Đọc DB được phép truy cập, không tối ưu hóa, theo địa chỉ tuyệt đối. 1 = PG, 2 = OP, 3 = S7 cơ bản. DB, I, Q và M dùng độ lệch theo byte và bit từ 0 đến 7. Mỗi lần đọc tối đa 200 byte. Kiểm tra quyền truy cập CPU, giá và khe cắm. [Siemens S7](https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20/communication/s7-communication/get-and-put-read-and-write-from-a-remote-cpu)
 

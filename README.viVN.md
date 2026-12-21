@@ -24,13 +24,13 @@ Giao một nhiệm vụ cho mỗi mô-đun và thống nhất tên chủ đề c
 
 ## Broker
 
-Xem mô-đun nào phát và đăng ký chủ đề. So sánh giá trị trên biểu đồ hoặc ghi lại bản tin trước và sau khi thỏa điều kiện để phát lại ngoại tuyến. [Broker](BROKER.viVN.md)
+Broker chuyển từng bản tin đến các mô-đun đã đăng ký chủ đề đó. Nhấp vào mũi tên trên [sơ đồ](BROKER.viVN.md#topology) để xem các chủ đề trên tuyến đó. Khi trục di chuyển chậm, hãy đối chiếu [thời gian phản hồi và lịch sử kết nối lại](BROKER.viVN.md#sessions). [Broker](BROKER.viVN.md)
 
 <a href="https://github.com/user-attachments/assets/8f5c627a-f6ee-4b88-9951-3a7b894b8b75"><img src="https://github.com/user-attachments/assets/8f5c627a-f6ee-4b88-9951-3a7b894b8b75" width="690" alt="Biểu đồ xu hướng và chẩn đoán chủ đề"></a>
 
 ## Launcher
 
-Đăng ký mô-đun theo dự án và lưu thứ tự khởi động. Nếu giá trị ngừng cập nhật, hãy đối chiếu kết nối MQTT, trạng thái vòng điều khiển và nhật ký. [Trình khởi chạy](LAUNCHER.viVN.md) · [MCP](MCP.viVN.md)
+Trình khởi chạy bật các mô-đun đã chọn theo thứ tự trong danh sách dự án và dừng theo thứ tự ngược lại. Nhấp vào số trên dòng thời gian để xem từng sự kiện và mở bản ghi gần nhất. [Trình khởi chạy](LAUNCHER.viVN.md) · [MCP](MCP.viVN.md)
 
 <a href="https://github.com/user-attachments/assets/68343573-2456-4660-a636-8713ca942c35"><img src="https://github.com/user-attachments/assets/68343573-2456-4660-a636-8713ca942c35" width="690" alt="Tình trạng vòng điều khiển"></a>
 

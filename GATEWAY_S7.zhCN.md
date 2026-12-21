@@ -26,7 +26,7 @@ Siemens S7 → S7GatewayApp → MQTT
 
 ## 项目设置
 
-1. 在 RealLink2 Launcher 中选择项目，打开 **网关 → Siemens S7 → 主题映射**。
+1. 在 RealLink2 Launcher 中选择项目，打开 **网关 → Siemens S7 → 映射**。
    - 如果映射为空，点击 **插入示例**。
    - 核对地址和主题后，将 `s7.csv` 保存到实例目录。
 2. 在 [s7.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/s7.json) 中配置 MQTT 代理和 `Interval`, `Host`, `Port`, `Rack`, `Slot`, `ConnectionType`。

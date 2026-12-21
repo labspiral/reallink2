@@ -152,6 +152,8 @@ Trong ứng dụng máy tính, chọn Connect → Subscribe → Request để h�
 {"id":"m01","command":"Move","position":100}
 ```
 
+Trong [Giao dịch](BROKER.viVN.md#sessions) của Broker, tìm ID thực của lệnh. Khi vị trí đạt 100, thông báo `Completed` có cùng ID trên `motion/x/result` xác nhận chuyển động đã kết thúc. Nếu hết thời gian chờ, hãy đối chiếu thời điểm kết nối lại với nhật ký của trình khởi chạy.
+
 ```mermaid
 sequenceDiagram
     participant App as WinFormsApp

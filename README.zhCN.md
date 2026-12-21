@@ -24,13 +24,13 @@ MQTT 按名称转发消息。名称称为**主题**，内容称为**载荷**。�
 
 ## 消息代理
 
-查看主题的发布者和订阅模块，用图表比较数值。捕获触发条件前后的消息，即可离线回放。 [代理服务器](BROKER.zhCN.md)
+代理服务器按主题将消息转发给订阅者。 在[拓扑](BROKER.zhCN.md#topology)中单击箭头可查看该路径的主题。 轴移动较慢时，可以对照[响应时间与重连记录](BROKER.zhCN.md#sessions)。 [代理服务器](BROKER.zhCN.md)
 
 <a href="https://github.com/user-attachments/assets/64e32a77-753d-4402-bfbf-242db60db4cb"><img src="https://github.com/user-attachments/assets/64e32a77-753d-4402-bfbf-242db60db4cb" width="690" alt="趋势图与主题诊断"></a>
 
 ## 启动器
 
-按项目注册模块并保存启动顺序。若模块仍在运行但数值停止更新，请对照 MQTT 连接、控制循环状态和日志。 [启动器](LAUNCHER.zhCN.md) · [MCP](MCP.zhCN.md)
+启动器按项目列表顺序启动已启用的模块，并按相反顺序停止。 单击时间线上的数字，逐一查看密集事件和对应的日志。 [启动器](LAUNCHER.zhCN.md) · [MCP](MCP.zhCN.md)
 
 <a href="https://github.com/user-attachments/assets/9c42b681-d129-4733-9da6-d7022831b126"><img src="https://github.com/user-attachments/assets/9c42b681-d129-4733-9da6-d7022831b126" width="690" alt="控制循环状态"></a>
 

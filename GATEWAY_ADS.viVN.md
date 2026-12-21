@@ -26,7 +26,7 @@ Khởi động broker RealLink2. Broker chuyển tin giữa các ứng dụng.
 
 ## Cấu hình dự án
 
-1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → Beckhoff TwinCAT ADS → Ánh xạ chủ đề**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `ads.csv` vào thư mục riêng của mô-đun.
+1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → Beckhoff TwinCAT ADS → Ánh xạ**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `ads.csv` vào thư mục riêng của mô-đun.
 2. Cấu hình broker MQTT và các trường `Interval`, `Host`, `Port`, `TargetNetId`, `TargetPort`, `SourceNetId`, `SourcePort` trong [ads.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/ads.json).
 3. Dùng Net ID nguồn đã đăng ký trên PLC và cổng nguồn riêng cho từng phiên bản. Dùng tên ký hiệu đã công bố và đúng kiểu dữ liệu PLC. Thêm số phần tử sau tên mảng. Chỉ hỗ trợ AMS/TCP thông thường, chưa hỗ trợ Secure ADS. [Beckhoff AMS](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/115847307.html) · [ADS](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html)
 

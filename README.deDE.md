@@ -24,13 +24,13 @@ Legen Sie für jedes Modul eine Aufgabe sowie die Topics und Datenformate fest. 
 
 ## Broker
 
-Prüfen Sie Sender und Abonnenten eines Themas. Vergleichen Sie Werte im Diagramm oder zeichnen Sie Nachrichten rund um ein Ereignis für die Offline-Wiedergabe auf. [Broker](BROKER.deDE.md)
+Der Broker leitet Nachrichten an die Abonnenten des jeweiligen Topics weiter. Klicken Sie in der [Topologie](BROKER.deDE.md#topology) auf einen Pfeil, um seine Themen zu sehen. Dauert eine Bewegung länger als erwartet, vergleichen Sie [Antwortzeiten und erneute Verbindungen](BROKER.deDE.md#sessions). [Broker](BROKER.deDE.md)
 
 <a href="https://github.com/user-attachments/assets/0d3283c3-0fe2-4cce-8cc6-212183cd6549"><img src="https://github.com/user-attachments/assets/0d3283c3-0fe2-4cce-8cc6-212183cd6549" width="690" alt="Trend und Themendiagnose"></a>
 
 ## Launcher
 
-Registrieren Sie Module je Projekt und speichern Sie die Startfolge. Bei ausbleibenden Werten vergleichen Sie MQTT-Verbindung, Zyklusstatus und Protokolle. [Launcher](LAUNCHER.deDE.md) · [MCP](MCP.deDE.md)
+Der Launcher startet aktive Module in der Reihenfolge der Projektliste und stoppt sie in umgekehrter Reihenfolge. Klicken Sie auf eine Zahl in der Zeitachse, um Ereignisse einzeln zu prüfen und den nächsten Protokolleintrag zu öffnen. [Launcher](LAUNCHER.deDE.md) · [MCP](MCP.deDE.md)
 
 <a href="https://github.com/user-attachments/assets/5ccb6811-2b82-4dd2-bce6-2abb33ccb08a"><img src="https://github.com/user-attachments/assets/5ccb6811-2b82-4dd2-bce6-2abb33ccb08a" width="690" alt="Zustand der Steuerschleife"></a>
 

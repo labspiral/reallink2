@@ -152,6 +152,8 @@ En los ejemplos de escritorio, pulsa Connect → Subscribe → Request para cons
 {"id":"m01","command":"Move","position":100}
 ```
 
+En [Transacciones](BROKER.esES.md#sessions) del broker, busque el ID real del comando. Una vez alcanzada la posición 100, `Completed` con el mismo ID en `motion/x/result` confirma el fin del movimiento. Si se agota el tiempo, compare las horas de reconexión con el registro del lanzador.
+
 ```mermaid
 sequenceDiagram
     participant App as WinFormsApp

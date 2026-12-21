@@ -24,13 +24,13 @@ Asigna una tarea a cada módulo y acuerda los temas y formatos de datos. La HMI 
 
 ## Broker
 
-Identifique quién publica y quién se suscribe a cada tema. Compare los valores en un gráfico o capture mensajes antes y después de un evento para reproducirlos sin conexión. [Broker](BROKER.esES.md)
+El broker entrega cada mensaje a quienes se han suscrito al tema. Pulse una flecha en la [topología](BROKER.esES.md#topology) para ver los temas de esa ruta. Si un movimiento tarda más de lo previsto, compare los [tiempos de respuesta y las reconexiones](BROKER.esES.md#sessions). [Broker](BROKER.esES.md)
 
 <a href="https://github.com/user-attachments/assets/03136e9c-a9b0-4bdc-82e0-9ebfa8204e43"><img src="https://github.com/user-attachments/assets/03136e9c-a9b0-4bdc-82e0-9ebfa8204e43" width="690" alt="Gráfica y diagnóstico de temas"></a>
 
 ## Launcher
 
-Registre módulos por proyecto y guarde el orden de arranque. Si los valores dejan de cambiar, compare la conexión MQTT, el estado del ciclo y los registros. [Lanzador](LAUNCHER.esES.md) · [MCP](MCP.esES.md)
+El lanzador inicia los módulos activos en el orden de la lista del proyecto y los detiene en orden inverso. Pulse un número en la cronología para recorrer los eventos y abrir el registro más cercano. [Lanzador](LAUNCHER.esES.md) · [MCP](MCP.esES.md)
 
 <a href="https://github.com/user-attachments/assets/545bd6df-ad87-4990-ade5-4146055ddb87"><img src="https://github.com/user-attachments/assets/545bd6df-ad87-4990-ade5-4146055ddb87" width="690" alt="Estado del ciclo de control"></a>
 

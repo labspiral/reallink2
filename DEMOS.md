@@ -152,6 +152,8 @@ In the desktop demos, choose Connect → Subscribe → Request. CSharpServiceApp
 {"id":"m01","command":"Move","position":100}
 ```
 
+In Broker, find the actual command ID in [Transactions](BROKER.md#sessions). After the position reaches 100, look for `Completed` with that ID on `motion/x/result`. If the command times out, compare client reconnect times with the Launcher log before taking further action.
+
 ```mermaid
 sequenceDiagram
     participant App as WinFormsApp
@@ -261,7 +263,7 @@ The name passed to `--project` is the project folder name. [Project setup](BROKE
 & "$env:LOCALAPPDATA\Programs\SpiralLAB\RealLink2\broker\SpiralLab.RealLink2.Broker.exe" --project demo --start
 ```
 
-Select a topic in **Topic monitor** to inspect the latest raw and formatted JSON payload. Use **Traffic** for individual publishes. Both tables support sorting and column resizing.
+Select a topic in **Topics** to inspect the latest raw and formatted JSON payload. Use **Traffic** for individual publishes. Both tables support sorting and column resizing.
 
 <a id="native-json"></a>
 

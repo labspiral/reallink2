@@ -26,7 +26,7 @@ RealLink2 ブローカーを起動します。ブローカーがアプリ間で�
 
 ## プロジェクト設定
 
-1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → MELSEC → トピックマッピング** を開きます。
+1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → MELSEC → マッピング** を開きます。
    - マッピングが空の場合は **例を挿入** を選び、アドレスとトピックを確認してインスタンスのフォルダーに `melsec.csv` を保存します。
 2. [melsec.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/melsec.json) で MQTT ブローカーと `Plc`, `PlcPort`, `Interval` を設定します。
 3. PLC の SLMP 3E バイナリ用ポート（例 5000）を指定します。

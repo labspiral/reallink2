@@ -26,7 +26,7 @@ Lea un valor del equipo y muéstrelo en pantalla. La pasarela traduce los datos 
 
 ## Configuración del proyecto
 
-1. Seleccione el proyecto en RealLink2 Launcher y abra **Pasarelas → MELSEC → Asignación de temas**. Si la tabla está vacía, elija **Insertar ejemplos**. Revise las direcciones y los temas y guarde `melsec.csv` en la carpeta de la instancia.
+1. Seleccione el proyecto en RealLink2 Launcher y abra **Pasarelas → MELSEC → Mapeo**. Si la tabla está vacía, elija **Insertar ejemplos**. Revise las direcciones y los temas y guarde `melsec.csv` en la carpeta de la instancia.
 2. Configure el bróker MQTT y los campos `Plc`, `PlcPort`, `Interval` en [melsec.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/melsec.json).
 3. Use el puerto SLMP 3E binario del PLC (por ejemplo, 5000). D admite Int16, UInt16, Int32, UInt32, Int64, UInt64, Float y Double en orden little-endian. M utiliza Bit. Cada solicitud lee hasta 480 puntos consecutivos. Un error como `SlmpC051` asigna null solo al bloque afectado. La lectura de los demás bloques continúa. Si se pierde la conexión, la pasarela vuelve a conectarse.
 

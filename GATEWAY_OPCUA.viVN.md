@@ -26,7 +26,7 @@ Khởi động broker RealLink2. Broker chuyển tin giữa các ứng dụng.
 
 ## Cấu hình dự án
 
-1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → OPC UA Client → Ánh xạ chủ đề**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `opcua.csv` vào thư mục riêng của mô-đun.
+1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → OPC UA Client → Ánh xạ**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `opcua.csv` vào thư mục riêng của mô-đun.
 2. Cấu hình broker MQTT và các trường `OpcEndpoint`, `OpcSecurity`, `Interval` trong [opcua.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/opcua.json).
 3. Dùng Auto với NodeId hoặc ExpandedNodeId. Nếu chỉ số không gian tên thay đổi, dùng `nsu=urn:plant;s=Chamber.Temperature`. URI được phân giải khi bắt đầu phiên. Ví dụ cục bộ tắt bảo mật cho thử nghiệm cách ly. Dự án Launcher mới mặc định yêu cầu ký và mã hóa. Xác minh chứng chỉ trước khi thiết lập tin cậy trong thư mục `pki` của dự án.
 

@@ -4,6 +4,23 @@
 
 [README](README.esES.md)
 
+## v1.1.0 (2026.12.21)
+
+- El bróker muestra temas por flecha. El lanzador agrupa eventos cercanos y bloquea los cambios de configuración durante la operación.
+
+## v1.0.11 (2026.12.18)
+
+- El broker muestra el estado de la comunicación, el historial de clientes y las respuestas. Permite explorar temas, comparar campos y gestionar valores retenidos.
+
+## v1.0.10 (2026.12.18)
+
+- El lanzador muestra las alarmas activas y el historial de estados por módulo. Permite actualizar un módulo detenido y restaurar una copia.
+
+## v1.0.9 (2026.12.18)
+
+- El broker reúne topología y traza, y seguimiento y tendencia. Guarda la vista por proyecto y añade el tráfico nuevo al final.
+- Launcher inicia los módulos en el orden de la lista y muestra los últimos avisos, errores y valores del módulo seleccionado.
+
 ## v1.0.8 (2026.12.18)
 
 - El broker muestra las rutas en tiempo real, guarda el diseño por proyecto y permite separar la topología y el seguimiento en ventanas.

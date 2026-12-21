@@ -20,7 +20,7 @@ SVID 标识状态值，CEID 标识事件。RPTID 对应事件要带的一组值�
 
 ## 项目设置
 
-1. 在 RealLink2 Launcher 中选择项目，打开 **网关 → SECS/GEM → 主题映射**。
+1. 在 RealLink2 Launcher 中选择项目，打开 **网关 → SECS/GEM → 映射**。
    - 如果映射为空，点击 **插入示例**。
    - 核对地址和主题后，将 `secsgem.csv` 保存到实例目录。
 2. 在 [secsgem.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/secsgem.json) 中配置 MQTT 代理和 `GemBind`, `GemPort`, `DeviceId`, `MaxAge`。

@@ -4,6 +4,23 @@
 
 [README](README.md)
 
+## v1.1.0 (2026.12.21)
+
+- Select an arrow in Broker to inspect its topics. Launcher groups rapid events and protects module settings during operation.
+
+## v1.0.11 (2026.12.18)
+
+- Broker now shows communication health, connection history and command replies. Explore topic paths, compare payload fields and manage retained values.
+
+## v1.0.10 (2026.12.18)
+
+- Launcher shows active alarms and a timeline for each module. You can update a stopped module or restore a backup.
+
+## v1.0.9 (2026.12.18)
+
+- Broker combines Topology with Trace and Watch with Trend. Zoom and pan are saved per project. New traffic appears at the bottom.
+- Launcher uses list order for startup and shows recent warnings, errors and chart readings for the selected module.
+
 ## v1.0.8 (2026.12.18)
 
 - Broker shows live module routes, saves layouts per project and opens topology and trace in separate windows.

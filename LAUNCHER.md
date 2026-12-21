@@ -47,11 +47,13 @@ Each row shows the worker state and MQTT connection separately. After **Reset**,
 ## Run an equipment project
 
 1. Start the RealLink2 broker. In Launcher choose **New** or select a project. The last selection is restored without starting any modules. Broker projects and launcher projects can have different names.
-2. For standard data exchange, open **Gateways**, select the adapter, review the MQTT address and device settings and save. Check the sample rows in **Topic mapping** before starting. Each gateway has a separate connection, JSON file and CSV. Restart that module to apply changes. A running module and a connected MQTT client do not establish that the device is online. Check message quality and timestamps.
+2. For standard data exchange, open **Gateways**, select the adapter, review the MQTT address and device settings and save. Check the sample rows in **Mapping** before starting. Each gateway has a separate connection, JSON file and CSV. Restart that module to apply changes. A running module and a connected MQTT client do not establish that the device is online. Check message quality and timestamps.
 3. For custom logic use **Add module**. Enter a unique ID and a path such as `modules/CSharpConsoleApp/net9.0/CSharpConsoleApp.exe` relative to the selected project root. A module in the project stays in its original folder, even if its folder name differs from the ID. Selecting an external module copies its entire publish folder into `modules/<ID>/`. Use a dedicated folder and trusted files. Removing an entry keeps the files. Stop the module before replacing them.
-4. Drag the first column to set priority. Prerequisites start first. Stop and reset run in reverse order. Reset and debugging require `ModuleHost`.
+4. Drag a row by its first column or use the up and down arrows. Equipment Start runs enabled modules from top to bottom.
 
-   Use Ctrl or Shift to select modules. The lower buttons affect only those modules. Start any missing prerequisites first.
+   Use Ctrl or Shift to select several rows. The lower buttons act only on those rows, in list order. Stop and reset run in reverse order. Reset and debugging require `ModuleHost`. When you switch to an empty project, choose **Detect modules** to scan its modules folder or cancel to leave the list empty. After switching projects, Shift-click the last row to select from the first row.
+
+Stop all processes started by Launcher before changing which modules are enabled, adding, detecting, moving, deleting or updating modules, or editing gateways. You can still search, inspect and stop modules.
 
 Open the arrow beside **Stop** to restart. Check the project, count and selected IDs before confirming stop or restart. Cancel leaves every module running as before.
 
@@ -76,7 +78,6 @@ projects/
   RealLink1/
     modules.json
     mqtt.json
-    startup.json
     logging.json
     logs/
     topics.csv
@@ -95,6 +96,25 @@ projects/
 
 Use a writable, access-controlled installation directory. Limit write access to trusted operators. RealLink2 Broker keeps SQLite and its logs separately under `db/<project>/`.
 
+## Find out what happened first
+
+1. Open **Alarms** to see current errors and warnings. For example, Vision losing a connection raises a warning. Waiting for a first manual connection does not.
+2. **Acknowledge** records the time and leaves the module state unchanged. Recovery removes the alarm. If it returns, the count increases and a new acknowledgement is needed.
+3. Open **Timeline** to compare state bars and changes across modules. Zoom with the wheel, drag sideways to move and choose **Live** for the latest minute. Select a point and choose **Logs** for the nearest entry in that module’s in-memory log or **Modules** for its row. A number below a bar groups events close together. Click the number to pause the view and step through the group in time order. Choose **Live** to resume.
+
+For a camera warning, check the same module in [Broker’s client timeline](BROKER.md#sessions) for a reconnect near the alarm. If the connection held, compare `CaptureId` in the trigger and result.
+
+Both tabs can open in separate windows. The timeline keeps the last 5,000 changes observed since you opened this project. Save a diagnostic ZIP before switching projects or closing Launcher to keep a copy.
+
+## Update or restore a module
+
+Stop all modules started by Launcher before updating.
+
+1. Stop a module, for example `modules/Vision/Vision.exe`. Select its row alone and click the **Update module** icon below the list. The module needs its own folder. Built-in gateways are excluded.
+2. Select a trusted ZIP. You should see `Vision.exe` and its dependencies at the root. Use ZIP for .NET app hosts. A standalone executable or a module DLL can also be replaced by a single file of the same name.
+3. Check the versions and platform in **Preview**. When you confirm, Launcher backs up the existing folder under `backups/Vision/` in this project. ZIP replaces local settings in the module folder too. The module remains stopped.
+4. To go back, select a copy under **Restore backup**, preview it and confirm. Launcher also saves the folder it replaces during a restore.
+
 ## Connections and monitoring
 
 The title bar shows the selected project folder. The status bar shows TCP and the shared memory name. QoS shows both level and delivery mode.
@@ -112,6 +132,8 @@ RealLink2 Broker and Launcher place project selection and **New** at the upper l
 Switch themes in settings or on the status bar next to the version and running state.
 
 Each app remembers its own theme.
+
+Select one module to see its latest warning and error. Hover over the CPU, memory or network chart to see the local time and measured value. Gaps have no reading. Open **Logs** for the full history.
 
 Hover over the version to check the CPU model, physical cores, logical processors, nominal frequency, and total and available RAM and project drive space.
 
@@ -147,11 +169,11 @@ The detail panel shows both timestamps.
 
 Confirm equipment start and stop in the dialog. During startup the progress bar and elapsed time stay visible. You can still select rows and read logs.
 
-<a id="dependencies"></a>
+<a id="module-order"></a>
 
-### Dependencies · Diagnostic ZIP
+### Module order · Diagnostic ZIP
 
-Stop the modules and open **Dependencies**. Select `Vision` on the left and check `Motion` in the middle. Verify **Motion → Vision** and save. The project keeps prerequisites in `startup.json`. Other modules follow list order. Missing or disabled prerequisites and cycles block startup. Equipment Stop also stops modules started separately by this Launcher.
+Place `Motion` above `Vision`. With both enabled, the launcher starts Motion first and stops Vision first. Restart stops the selected modules from bottom to top and starts them from top to bottom. The project saves the list in `modules.json`. Check equipment readiness inside the module before issuing a command.
 
 Choose **Diagnostic ZIP** and save the file. Read module states and exit codes in `report.json`. Find the corresponding log messages, exceptions and call stacks in `events.jsonl`. The `logs/<ID>/` folder holds retained logs and minidumps. Extract the matching `*.symbols.zip` beside a dump for the symbols captured at the time of the crash.
 
@@ -298,7 +320,7 @@ CSV import and export open in the current project folder.
 1. Search by topic, module, description or address (`Ctrl+F`). Add or duplicate a row. Enter the exact, case-sensitive publish topic and separate subscribers with `;`.
 2. Describe the purpose and list fields, types and ranges in `PayloadSpec`. Provide an example in `JSON`, `Text`, `Number`, `Integer`, `Boolean` or `Hex`. Use `true` or `false` for Boolean and pairs such as `0A FF` for Hex. Record the unit, QoS and Retain policy.
 3. Save with `Ctrl+S`. Export the full CSV for offline editing in UTF-8. **Append CSV** adds new rows to the draft. Keep the header and use unique names. If the project file changes externally, export your draft separately and reopen the editor.
-4. Search for `D100` in `default`. MELSEC publishes `equipment/eq01/state/temperature` and SECS/GEM consumes it as SVID 101. **Open or add** reuses a gateway topic. **Topic mapping** can select a saved topic. Renaming a schema entry leaves device mappings unchanged.
+4. Search for `D100` in `default`. MELSEC publishes `equipment/eq01/state/temperature` and SECS/GEM consumes it as SVID 101. **Open or add** reuses a gateway topic. **Mapping** can select a saved topic. Renaming a schema entry leaves device mappings unchanged.
 
 Save checks all rows, including hidden ones, for duplicate names and example syntax. `PayloadSpec` is a human-readable agreement. Saving neither sends messages nor enforces the agreement at the broker.
 
@@ -330,6 +352,8 @@ Hover over the TCP rate for shared memory throughput.
 <a id="module-logs"></a>
 
 ### Logs
+
+**Logs** is the last tab. Level badges use the module status colors. Information is green, Warning is amber, and Error and Critical are red.
 
 `IMqtt.Logger` · `IMqtt.LogAsync` · `rl2_log`
 
@@ -393,7 +417,7 @@ Search for `CameraId` or `Frame`. Details and JSON include `ExceptionType`, `Sta
 
 ### Gateway settings
 
-**Gateways → Topic mapping**
+**Gateways → Mapping**
 
 In **Gateways → New gateway**, choose an adapter, assign a unique module ID and select **Built-in** or **Custom EXE**.
 

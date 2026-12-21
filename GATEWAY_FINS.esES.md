@@ -26,7 +26,7 @@ Lea un valor del equipo y muéstrelo en pantalla. La pasarela traduce los datos 
 
 ## Configuración del proyecto
 
-1. Seleccione el proyecto en RealLink2 Launcher y abra **Pasarelas → Omron FINS/TCP → Asignación de temas**. Si la tabla está vacía, elija **Insertar ejemplos**. Revise las direcciones y los temas y guarde `fins.csv` en la carpeta de la instancia.
+1. Seleccione el proyecto en RealLink2 Launcher y abra **Pasarelas → Omron FINS/TCP → Mapeo**. Si la tabla está vacía, elija **Insertar ejemplos**. Revise las direcciones y los temas y guarde `fins.csv` en la carpeta de la instancia.
 2. Configure el bróker MQTT y los campos `Interval`, `Host`, `Port`, `SourceNode`, `DestinationUnit` en [fins.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/fins.json).
 3. El nodo 0 solicita asignación automática. La unidad 0 es la CPU. Solo lectura local FINS/TCP. D, CIO, W, H y A usan desplazamientos en palabras y bits de 0 a 15. FloatSwap lee primero la palabra baja. El máximo es de 500 palabras por petición. No se admite UDP. [Omron W421](https://www.omron-ap.com/data_pdf/mnu/w421-e1-04_cs1w_cj1w-etn21.pdf?id=1992#page=199) · [W342](https://assets.omron.eu/downloads/manual/en/v6/w342_cs_cj_cp_nsj_communications_commands_reference_manual_en.pdf#page=198)
 

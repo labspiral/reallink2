@@ -4,6 +4,23 @@
 
 [README](README.viVN.md)
 
+## v1.1.0 (2026.12.21)
+
+- Broker hiển thị chủ đề theo từng mũi tên. Launcher nhóm các sự kiện gần nhau và khóa cấu hình mô-đun khi máy chạy.
+
+## v1.0.11 (2026.12.18)
+
+- Broker hiển thị tình trạng liên lạc, lịch sử kết nối và phản hồi lệnh. Có thể duyệt chủ đề, so sánh các trường và quản lý giá trị lưu giữ.
+
+## v1.0.10 (2026.12.18)
+
+- Trình khởi chạy hiển thị cảnh báo đang có và diễn biến trạng thái của từng mô-đun. Bạn có thể cập nhật mô-đun đã dừng hoặc khôi phục bản sao lưu.
+
+## v1.0.9 (2026.12.18)
+
+- Broker ghép sơ đồ với truy vết và theo dõi với xu hướng. Khung nhìn được lưu theo dự án và bản tin mới xuất hiện ở cuối danh sách.
+- Launcher khởi động theo thứ tự danh sách và hiển thị cảnh báo, lỗi gần nhất cùng số đo của mô-đun đã chọn.
+
 ## v1.0.8 (2026.12.18)
 
 - Broker hiển thị tuyến truyền trực tiếp, lưu bố cục theo dự án và cho phép tách sơ đồ và trang theo dõi thành cửa sổ riêng.

@@ -26,7 +26,7 @@ RealLink2 ブローカーを起動します。ブローカーがアプリ間で�
 
 ## プロジェクト設定
 
-1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → OPC UA Client → トピックマッピング** を開きます。
+1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → OPC UA Client → マッピング** を開きます。
    - マッピングが空の場合は **例を挿入** を選び、アドレスとトピックを確認してインスタンスのフォルダーに `opcua.csv` を保存します。
 2. [opcua.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/opcua.json) で MQTT ブローカーと `OpcEndpoint`, `OpcSecurity`, `Interval` を設定します。
 3. NodeId または ExpandedNodeId の型は Auto にします。

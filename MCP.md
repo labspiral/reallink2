@@ -35,6 +35,14 @@ Ask which modules subscribe to `test/axis/x`. Use `broker_topology` with the sea
 {"search":"equipment/eq01/vision/#","limit":10}
 ```
 
+Ask which client reconnected before a timeout. Use `broker_health` and `broker_client_timeline` for client state and history, `broker_transactions` for replies and `broker_topology` for arrival intervals. Use `broker_explorer` with `{"path":"motion"}` to list one level.
+
+A topic prefix hides global health and client history. Both endpoints of a transaction must be in scope. `broker_topics` and `broker_retained` return approved fields only with payload permission. These queries cannot delete or replay messages.
+
+[`broker_transactions`](BROKER.md#sessions) · `{"search":"motion/x/#","limit":10}`
+
+If a new subscriber sees an older value, try the [retained message exercise](BROKER.md#retained-example). Pass `{"topics":["test/fields"]}` to both `broker_topics` and `broker_retained`. The first reads the latest observation in recent traffic. The second checks the value stored for new subscribers. An empty traffic history does not prove deletion.
+
 ## 2. Launcher
 
 Find the topic first, then check logs around the receipt time. A client ID alone cannot prove delivery. Grant log text access before searching messages.
@@ -47,11 +55,13 @@ Find the topic first, then check logs around the receipt time. A client ID alone
 
 Ask “Why was F01 delayed?” Read `launcher_modules`, `launcher_metrics` and `launcher_logs`. Enable log details to see text and stacks. Compare `launcher_topics` and `launcher_gateway_check` without connecting to devices. To control selected modules, list their IDs, enable control, review `launcher_plan`, then use `launcher_execute` with the one-time ticket within 60 seconds. An operator must approve in Launcher.
 
-Read `launcher_modules` in dependency order. Check `Health`, `scheduled` and `requires`. Only permitted prerequisites are listed. `launcher_plan` never adds other IDs.
+`launcher_modules` returns permitted modules in list order. `Order` is the row number, `scheduled` reflects whether the module is enabled for Equipment Start, and `Health` describes the control loop. `launcher_plan` uses the list order for the requested IDs, reversing it for stop and reset.
 
 Export diagnostic ZIPs and symbols locally in Launcher. MCP cannot download them.
 
-[Dependencies and diagnostic ZIP](LAUNCHER.md#dependencies) · [Control loop health](LAUNCHER.md#health) · [Highlighting several modules in the log](LAUNCHER.md#log-filter)
+[Module order · Diagnostic ZIP](LAUNCHER.md#module-order) · [Control loop health](LAUNCHER.md#health) · [Highlighting several modules in the log](LAUNCHER.md#log-filter)
+
+Ask “Which alarms are active for Vision and what happened just before them?” Use `launcher_alarms` for current alarms and acknowledgement times, then `launcher_timeline` for recent changes, newest first. Both are read-only and restricted to permitted modules. Messages require log details permission. The timeline accepts an ISO 8601 `since` value. Acknowledge alarms, update or restore only in Launcher.
 
 ## Connection checks
 

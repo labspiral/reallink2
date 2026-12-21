@@ -4,6 +4,23 @@
 
 [README](README.deDE.md)
 
+## v1.1.0 (2026.12.21)
+
+- Broker zeigt die Themen je Pfeil. Launcher gruppiert zeitnahe Ereignisse und sperrt die Modulkonfiguration im Betrieb.
+
+## v1.0.11 (2026.12.18)
+
+- Der Broker zeigt Verbindungszustand, Sitzungsverlauf und Antworten. Topics lassen sich nach Ebenen durchsuchen, Felder vergleichen und gespeicherte Werte verwalten.
+
+## v1.0.10 (2026.12.18)
+
+- Der Launcher zeigt aktive Alarme und den Zustandsverlauf je Modul. Angehaltene Module lassen sich aktualisieren und aus einer Sicherung wiederherstellen.
+
+## v1.0.9 (2026.12.18)
+
+- Der Broker verbindet Topologie mit Trace und Beobachtung mit Verlauf. Er speichert den Bildausschnitt je Projekt und zeigt neue Nachrichten unten an.
+- Der Launcher startet Module in Listenreihenfolge und zeigt aktuelle Warnungen, Fehler und Messwerte des gewählten Moduls.
+
 ## v1.0.8 (2026.12.18)
 
 - Der Broker zeigt Live-Verbindungen, speichert das Layout je Projekt und kann Topologie und Nachrichtenverfolgung in eigenen Fenstern öffnen.

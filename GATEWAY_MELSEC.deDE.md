@@ -26,7 +26,7 @@ Lesen Sie einen Wert vom Gerät und zeigen Sie ihn an. Das Gateway übersetzt zw
 
 ## Projekt einrichten
 
-1. Wählen Sie in RealLink2 Launcher das Projekt und öffnen Sie **Gateways → MELSEC → Themenzuordnung**. Bei leerer Zuordnung wählen Sie **Beispiele einfügen**. Prüfen Sie Adressen und Themen und speichern Sie `melsec.csv` im Instanzordner.
+1. Wählen Sie in RealLink2 Launcher das Projekt und öffnen Sie **Gateways → MELSEC → Zuordnung**. Bei leerer Zuordnung wählen Sie **Beispiele einfügen**. Prüfen Sie Adressen und Themen und speichern Sie `melsec.csv` im Instanzordner.
 2. Konfigurieren Sie in [melsec.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/melsec.json) den MQTT-Broker und die Felder `Plc`, `PlcPort`, `Interval`.
 3. Verwenden Sie den Port der SPS für binäres SLMP 3E (Beispiel 5000). D unterstützt Int16, UInt16, Int32, UInt32, Int64, UInt64, Float und Double in Little-Endian-Reihenfolge. M verwendet Bit. Eine Anfrage liest bis zu 480 aufeinanderfolgende Punkte. Bei Fehlern wie `SlmpC051` liefert nur der betroffene Block null. Die übrigen Blöcke werden weiter gelesen. Bei Verbindungsabbruch stellt das Gateway die Verbindung wieder her.
 

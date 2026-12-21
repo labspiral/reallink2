@@ -6,7 +6,7 @@
 
 RealLink2 Broker (`SpiralLab.RealLink2.Broker`) chuyển tiếp bản tin MQTT và lưu giá trị được giữ lại. Quản lý mô-đun và ánh xạ gateway trong [Trình khởi chạy](LAUNCHER.viVN.md).
 
-Thẻ **Theo dõi chủ đề** luôn hiển thị ngay cả khi bạn chưa tạo máy khách thử nghiệm.
+Thẻ **Chủ đề** luôn hiển thị ngay cả khi bạn chưa tạo máy khách thử nghiệm.
 
 ## Cài đặt và khởi động broker
 
@@ -74,13 +74,15 @@ Di chuột lên biểu tượng để xem chức năng. Nhấn bánh răng để
   - Tạm dừng chỉ ngừng cập nhật màn hình.
 - **Mở rộng** · Mở bản chụp trong cửa sổ có thể thay đổi kích thước · `Ctrl+F` → Tìm trong dữ liệu · `F3` → Tiếp · **Ngắt dòng**
 
+Các mục mới xuất hiện ở cuối danh sách **Lưu lượng**, danh sách nhận của máy khách thử nghiệm và nhật ký MCP. Cuộn lên để giữ vị trí đang đọc. Quay lại cuối danh sách để tiếp tục theo dõi các mục mới.
+
 <a id="watch-list"></a>
 
 ## Theo dõi nhiều giá trị cùng lúc
 
 Thẻ **Theo dõi** phía dưới hiển thị giá trị mới nhất của nhiều chủ đề. Bạn không cần tạo máy khách thử nghiệm hay đăng ký nhận riêng.
 
-1. Kéo dòng `equipment/axis/0/speed` từ **Theo dõi chủ đề** vào **Theo dõi**. Bạn cũng có thể nhấp chuột phải và chọn **Thêm vào danh sách theo dõi** hoặc chọn dòng rồi nhấn `Insert`.
+1. Kéo dòng `equipment/axis/0/speed` từ **Chủ đề** vào **Theo dõi**. Bạn cũng có thể nhấp chuột phải và chọn **Thêm vào danh sách theo dõi** hoặc chọn dòng rồi nhấn `Insert`.
 2. Gửi `12.5` rồi gửi `13` đến cùng chủ đề. Khi bật hiệu ứng, số `13` trong cột **Giá trị mới nhất** sẽ sáng lên khoảng 2 giây. Gửi lại `13`, thời gian ở cột **Nhận lần cuối** sẽ sáng lên 0,5 giây. Trong bảng chủ đề và danh sách theo dõi, hàng đã chọn giữ nguyên màu. Ô vừa cập nhật có nền bo góc. Trên hàng đã chọn, chỉ đường viền của ô được tô sáng.
 
 - Để thêm chủ đề trước khi nhận tin đầu tiên, nhập tên chính xác vào ô tìm kiếm và nhấn `Enter` khi không có kết quả. Nếu chỉ có kết quả khớp một phần, `Enter` sẽ không thêm chủ đề.
@@ -94,6 +96,8 @@ Mỗi dự án lưu danh sách và thứ tự riêng. Sau khi khởi động l�
 <a id="trend"></a>
 
 ## Đồ thị và chẩn đoán chủ đề
+
+**Theo dõi** và **Xu hướng** dùng chung một thẻ. Khi chưa thêm tín hiệu, hãy chọn một dòng có giá trị số hoặc đúng/sai để xem biểu đồ. Dùng ↗ để mở riêng từng bảng.
 
 Chọn chủ đề hoặc kéo một dòng theo dõi vào **Xu hướng**. Với `{"axis":{"x":25},"ready":true}`, thêm riêng `axis.x` và `ready`. Để trống trường nếu chỉ có một số hoặc giá trị logic. Từ bản tin tiếp theo, mỗi tín hiệu có thang đo riêng.
 
@@ -111,25 +115,69 @@ Nhấp để tạm dừng và di chuột để đo chênh lệch thời gian. Gi
 
 Mở `topics.csv` của dự án Launcher trong **Chẩn đoán**. Kiểm tra chủ đề chưa thấy bản tin, không có bên nhận, nhiều bên gửi trong 30 giây, sai định dạng hoặc Retain. Số máy đang kết nối có bộ lọc khớp gồm cả `+` và `#`, không xác nhận ứng dụng đã xử lý. Hệ thống kiểm tra bản tin đầy đủ mới đến 64 KiB và chỉ so sánh kiểu gốc của JSON.
 
-Chọn dòng và áp dụng `100` ms. Sau hơn 300 ms không có dữ liệu mới, cảnh báo chậm sẽ hiện. Tần suất vượt hai lần mục tiêu (ít nhất 3 bản tin) sẽ hiện cảnh báo trong 3 giây. Đặt `0` cho sự kiện. Quy tắc và tín hiệu chỉ áp dụng trong phiên dự án này.
+Chu kỳ dự kiến được lưu theo dự án và không làm thay đổi tần suất phát bản tin. Chọn dòng và áp dụng `100` ms. Sau hơn 300 ms không có dữ liệu mới, cảnh báo chậm sẽ hiện. Tần suất vượt hai lần mục tiêu (ít nhất 3 bản tin) sẽ hiện cảnh báo trong 3 giây. Đặt `0` cho sự kiện.
 
 <a href="https://github.com/user-attachments/assets/742d54cb-d8c8-4468-94d6-b4af68508b94"><img src="https://github.com/user-attachments/assets/742d54cb-d8c8-4468-94d6-b4af68508b94" width="830" alt="Biểu đồ xu hướng và chẩn đoán chủ đề · test/axis/x"></a>
 
+<a id="sessions"></a>
+
+## Tìm nguyên nhân khi chưa thấy phản hồi
+
+Chọn mô-đun trong **Tô pô**. **Chẩn đoán** cho biết khoảng cách trung bình và lớn nhất giữa các lần nhận. Độ dao động là độ lệch chuẩn của các khoảng này. Ba lần kết nối lại trong một phút được đánh dấu không ổn định. Nhàn rỗi nghĩa là gần đây chưa thấy lưu lượng.
+
+Chọn một dòng trong **Máy khách**. Thanh thời gian hiển thị kết nối, gián đoạn và thay đổi đăng ký. Δt khi ngắt kết nối là thời lượng phiên, khi kết nối lại là thời gian gián đoạn. Lưu 4.096 sự kiện gần nhất.
+
+**Giao dịch** ghép phản hồi MQTT 5 bằng chủ đề phản hồi và dữ liệu tương quan. Với JSON, gửi `{"id":"m7","command":"Move","position":100}` đến `motion/x/cmd` và trả về cùng `id` qua `motion/x/result`. ≈ là bước suy đoán. Nếu hết hạn mà chưa thấy phản hồi, hãy kiểm tra máy trước khi gửi lại.
+
+Nạp CSV sau trong **Chẩn đoán → Lược đồ chủ đề** để dùng tên riêng. Trả về cùng `CaptureId` trong kết quả. Phân tách các chủ đề tiến trình bằng `|`.
+
+```csv
+Topic,Publisher,Subscribers,Format,PayloadSpec,Example,Unit,QoS,Retain,Description,ResultTopic,IdField,TimeoutMs,ProgressTopics
+vision/trigger,motion,vision,JSON,CaptureId,"{""CaptureId"":42}",,1,false,Camera,vision/result,CaptureId,2000,vision/state
+```
+
+Tệp `monitor.json` của dự án lưu chu kỳ, thời hạn và quy tắc ghép. Mỗi phiên mới bắt đầu với lịch sử trống. Lưu tối đa 1.024 giao dịch, mỗi giao dịch tối đa 24 bước. Bỏ qua lệnh lưu giữ và chỉ phân tích JSON đầy đủ tối đa 64 KiB.
+
+<a id="retained-example"></a>
+
+## Vì sao máy khách mới nhận giá trị cũ
+
+1. Trong dự án thử nghiệm riêng, bật **Lưu giữ** và gửi bản tin đầu đến `test/fields`.
+
+   `{"axis":{"x":12},"flags":[true,false]}`
+
+2. Trong **Chủ đề → Duyệt**, mở `test` và chọn `fields`. Bật **So sánh** trong **Dữ liệu → Trường** để lấy giá trị hiện tại của tối đa 512 trường làm mốc.
+3. Tắt lưu giữ và gửi bản tin thứ hai đến cùng chủ đề. `/axis/x` đổi từ 12 thành 55. Cả hai phần tử của `flags` đều biến mất.
+
+   `{"axis":{"x":55}}`
+
+4. Làm mới **Lưu giữ** và đăng ký bằng máy khách mới. Bản tin mới nhất chứa 55 nhưng máy khách nhận giá trị đã lưu là 12.
+
+Để dọn dữ liệu thử, hãy dừng Broker, chỉ chọn `test/fields` trong **Lưu giữ** và xác nhận xóa. Tên chủ đề và mục theo dõi vẫn còn.
+
 <a id="topology"></a>
 
-## Sơ đồ thiết bị · Theo dõi bản tin
+## Tô pô · Theo dõi bản tin
 
 Kết nối hai máy khách thử nghiệm Motion và HMI. Cho HMI đăng ký `test/axis/+` rồi dùng Motion phát số `40` đến `test/axis/x`.
 
-Chọn `Motion` trên sơ đồ để xem chủ đề liên quan bên phải. **Motion → HMI** cho biết đăng ký phù hợp. Đường càng dày thì số lần phát mỗi giây càng cao. ↑ đếm số lần phát và ↓ đếm số lần khớp đăng ký. Kiểm tra việc nhận trên HMI. Với đường màu đỏ, kiểm tra kết nối và chẩn đoán chủ đề.
+Chọn `Motion` trong sơ đồ để chỉ xem các tuyến liên quan. Di chuột lên mũi tên **Motion → HMI** để xem chủ đề và tốc độ. Nhấp vào mũi tên để lọc chủ đề theo hướng này. Nhấp lại để hiện mọi tuyến.
 
-Kéo thẻ để lưu vị trí vào `topology.json` trong dự án broker. **Tự sắp xếp** đặt lại vị trí. Nhấn biểu tượng sóng để theo dõi chủ đề và ghép yêu cầu với phản hồi theo ID tương quan. Dùng ↗ để tách từng thẻ và × để gắn lại. MCP luôn ở cuối.
+↑ là số tin phát mỗi giây, ↓ là số tin khớp đăng ký mỗi giây. Đường càng dày thì lưu lượng càng lớn. Màu xám chỉ trạng thái chờ, màu đỏ báo sự cố và nét đứt cho biết bên phát đang ngoại tuyến. Hãy kiểm tra việc nhận tin ở ứng dụng đăng ký.
+
+Kéo thẻ để di chuyển mô-đun. Cuộn chuột để thu phóng tại con trỏ. Giữ nút chuột giữa và kéo để di chuyển khung nhìn. **Vừa cửa sổ** hiển thị đủ các thẻ đang xem và giữ nguyên vị trí của chúng.
+
+Mỗi dự án lưu vị trí thẻ, mức thu phóng và tâm khung nhìn trong `topology.json`. **Tự sắp xếp** đặt lại bố cục và khung nhìn.
+
+Mở thẻ đầu tiên **Tô pô**. Chọn chủ đề bên phải để lọc phần **Truy vết** bên dưới. Chọn bản tin để đọc nội dung. Dùng **Cùng ID** để ghép yêu cầu và phản hồi. Tắt **Chi tiết** để mở rộng sơ đồ hoặc tách một bảng bằng ↗. Đóng cửa sổ để gắn lại.
+
+Chọn một bản tin trong phần truy vết. Gốc hiển thị nội dung lúc nhận, còn JSON thêm thụt lề. Số 860 giống nhau ở cả hai chế độ. Chi tiết cho biết bên gửi, bên đăng ký phù hợp, QoS và ID yêu cầu. Nút sao chép lấy nội dung đang hiển thị. Dữ liệu nhị phân hiển thị ở dạng thập lục phân. Với nội dung lớn hơn 16 KiB, chỉ 16 KiB đầu được lưu. Nội dung bị cắt sẽ không được định dạng JSON.
 
 <a id="trace"></a>
 
 ### Ghi theo điều kiện và phát lại ngoại tuyến
 
-Trong **Theo dõi bản tin**, nhập `test/axis/x`, `>`, `80`, đặt trước và sau là 2 rồi chọn **Đặt điều kiện**. Gửi 25, 60, 82, 76, 77. Dấu ◆ chỉ 82. Bản tin trước và sau có thể thuộc chủ đề khác. Bạn cũng có thể ghi và dừng thủ công.
+Bật **Điều kiện chụp**. Trong **Truy vết**, nhập `test/axis/x`, `>`, `80`, đặt trước và sau là 2 rồi chọn **Đặt điều kiện**. Gửi 25, 60, 82, 76, 77. Dấu ◆ chỉ 82. Bản tin trước và sau có thể thuộc chủ đề khác. Bạn cũng có thể ghi và dừng thủ công.
 
 <a href="https://github.com/user-attachments/assets/68811d9c-8cda-4743-a918-bfac3d6a39e0"><img src="https://github.com/user-attachments/assets/68811d9c-8cda-4743-a918-bfac3d6a39e0" width="830" alt="Ghi theo điều kiện và phát lại ngoại tuyến · test/axis/x &gt; 80"></a>
 
@@ -143,7 +191,7 @@ Nhấn **Gắn lại thẻ** hoặc dấu × của cửa sổ để trở về t
 
 Dấu × trên thẻ máy khách sẽ ngắt kết nối.
 
-**Dữ liệu** (↗) · Khi tách cả năm thẻ phía dưới, danh sách chủ đề sẽ mở rộng xuống dưới. Cửa sổ dữ liệu cập nhật theo chủ đề đã chọn và giữ nội dung tìm kiếm cùng chế độ xem khi gắn lại.
+**Dữ liệu** (↗) · Khi tách cả năm bảng phía dưới, danh sách chủ đề sẽ mở rộng xuống dưới. Cửa sổ dữ liệu cập nhật theo chủ đề đã chọn và giữ nội dung tìm kiếm cùng chế độ xem khi gắn lại.
 
 Mở hai thẻ và kết nối bằng hai ID khác nhau. Thẻ đầu đăng ký `test/# OR line/+/state`. Thẻ sau gửi `{"value":12.5}` đến `test/value`. Kiểm tra bản tin ở thẻ đầu. Trình soạn thảo nhận tối đa 65.536 ký tự.
 

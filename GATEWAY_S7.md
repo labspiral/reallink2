@@ -26,7 +26,7 @@ Read one number from a device and show it on a screen. A gateway translates betw
 
 ## Project setup
 
-1. Select the project in RealLink2 Launcher and open **Gateways → Siemens S7 → Topic mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `s7.csv` in the instance folder.
+1. Select the project in RealLink2 Launcher and open **Gateways → Siemens S7 → Mapping**. For an empty mapping, choose **Insert examples**. Check addresses and topics, then save `s7.csv` in the instance folder.
 2. Configure the MQTT broker and `Interval`, `Host`, `Port`, `Rack`, `Slot`, `ConnectionType` in [s7.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/s7.json).
 3. Read accessible, non-optimized DBs by absolute address. 1 = PG, 2 = OP, 3 = S7 basic. DB, I, Q and M use byte offsets and bits 0–7. Each read covers at most 200 bytes. Check CPU permissions and the rack and slot with the PLC owner. [Siemens S7](https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20/communication/s7-communication/get-and-put-read-and-write-from-a-remote-cpu)
 

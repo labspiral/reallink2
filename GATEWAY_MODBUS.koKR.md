@@ -26,7 +26,7 @@ RealLink2 브로커를 시작합니다. 브로커가 앱 사이에서 메시지�
 
 ## 프로젝트 설정
 
-1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → Modbus TCP → 토픽 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `modbus.csv` 파일을 저장하세요.
+1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → Modbus TCP → 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `modbus.csv` 파일을 저장하세요.
 2. [modbus.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/modbus.json)에서 MQTT 브로커 설정과 `Modbus`, `ModbusPort`, `UnitId`, `Interval` 항목을 확인하세요.
 3. 주소는 0부터 시작합니다. 기본 포트는 502, UnitId는 1입니다. C와 DI는 FC01·FC02로 최대 2,000비트, HR과 IR은 FC03·FC04로 최대 125워드를 읽습니다. HR16과 HR16.0은 한 번에 읽으며 0번은 최하위 비트입니다. HR16.15는 `equipment/eq01/alarm/vacuum` 토픽을 별도로 구독하세요.
 

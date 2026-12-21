@@ -26,7 +26,7 @@ Lea un valor del equipo y muéstrelo en pantalla. La pasarela traduce los datos 
 
 ## Configuración del proyecto
 
-1. Seleccione el proyecto en RealLink2 Launcher y abra **Pasarelas → Beckhoff TwinCAT ADS → Asignación de temas**. Si la tabla está vacía, elija **Insertar ejemplos**. Revise las direcciones y los temas y guarde `ads.csv` en la carpeta de la instancia.
+1. Seleccione el proyecto en RealLink2 Launcher y abra **Pasarelas → Beckhoff TwinCAT ADS → Mapeo**. Si la tabla está vacía, elija **Insertar ejemplos**. Revise las direcciones y los temas y guarde `ads.csv` en la carpeta de la instancia.
 2. Configure el bróker MQTT y los campos `Interval`, `Host`, `Port`, `TargetNetId`, `TargetPort`, `SourceNetId`, `SourcePort` en [ads.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/ads.json).
 3. Usa el Net ID de origen registrado en la ruta del PLC y un puerto de origen distinto por instancia. Utilice un símbolo publicado con el tipo del PLC. Añada el número de elementos al nombre de la matriz. Se admite AMS/TCP clásico. Secure ADS no está disponible. [Beckhoff AMS](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/115847307.html) · [ADS](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html)
 

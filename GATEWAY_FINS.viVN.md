@@ -26,7 +26,7 @@ Khởi động broker RealLink2. Broker chuyển tin giữa các ứng dụng.
 
 ## Cấu hình dự án
 
-1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → Omron FINS/TCP → Ánh xạ chủ đề**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `fins.csv` vào thư mục riêng của mô-đun.
+1. Chọn dự án trong RealLink2 Launcher và mở **Gateway → Omron FINS/TCP → Ánh xạ**. Nếu bảng ánh xạ trống, chọn **Chèn ví dụ**. Kiểm tra địa chỉ và chủ đề rồi lưu `fins.csv` vào thư mục riêng của mô-đun.
 2. Cấu hình broker MQTT và các trường `Interval`, `Host`, `Port`, `SourceNode`, `DestinationUnit` trong [fins.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/fins.json).
 3. Nút 0 yêu cầu cấp tự động. Đơn vị 0 là CPU. Chỉ đọc FINS/TCP trên mạng cục bộ. D, CIO, W, H và A dùng độ lệch theo từ và bit từ 0 đến 15. FloatSwap đọc từ thấp trước. Mỗi lần đọc tối đa 500 từ. Không hỗ trợ UDP. [Omron W421](https://www.omron-ap.com/data_pdf/mnu/w421-e1-04_cs1w_cj1w-etn21.pdf?id=1992#page=199) · [W342](https://assets.omron.eu/downloads/manual/en/v6/w342_cs_cj_cp_nsj_communications_commands_reference_manual_en.pdf#page=198)
 

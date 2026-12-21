@@ -26,7 +26,7 @@ RealLink2 ブローカーを起動します。ブローカーがアプリ間で�
 
 ## プロジェクト設定
 
-1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → Omron FINS/TCP → トピックマッピング** を開きます。
+1. RealLink2 Launcher でプロジェクトを選び、**ゲートウェイ → Omron FINS/TCP → マッピング** を開きます。
    - マッピングが空の場合は **例を挿入** を選び、アドレスとトピックを確認してインスタンスのフォルダーに `fins.csv` を保存します。
 2. [fins.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/fins.json) で MQTT ブローカーと `Interval`, `Host`, `Port`, `SourceNode`, `DestinationUnit` を設定します。
 3. ノード 0 は自動割り当て、ユニット 0 は CPU です。

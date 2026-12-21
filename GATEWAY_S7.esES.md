@@ -26,7 +26,7 @@ Lea un valor del equipo y muéstrelo en pantalla. La pasarela traduce los datos 
 
 ## Configuración del proyecto
 
-1. Seleccione el proyecto en RealLink2 Launcher y abra **Pasarelas → Siemens S7 → Asignación de temas**. Si la tabla está vacía, elija **Insertar ejemplos**. Revise las direcciones y los temas y guarde `s7.csv` en la carpeta de la instancia.
+1. Seleccione el proyecto en RealLink2 Launcher y abra **Pasarelas → Siemens S7 → Mapeo**. Si la tabla está vacía, elija **Insertar ejemplos**. Revise las direcciones y los temas y guarde `s7.csv` en la carpeta de la instancia.
 2. Configure el bróker MQTT y los campos `Interval`, `Host`, `Port`, `Rack`, `Slot`, `ConnectionType` en [s7.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/s7.json).
 3. Lee los DB accesibles sin optimizar por dirección absoluta. 1 = PG, 2 = OP, 3 = S7 básica. DB, I, Q y M usan desplazamientos en bytes y bits de 0 a 7. Se leen hasta 200 bytes por petición. Verifique los permisos de la CPU, el bastidor y la ranura. [Siemens S7](https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20/communication/s7-communication/get-and-put-read-and-write-from-a-remote-cpu)
 

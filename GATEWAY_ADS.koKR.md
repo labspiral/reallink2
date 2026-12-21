@@ -26,7 +26,7 @@ RealLink2 브로커를 시작합니다. 브로커가 앱 사이에서 메시지�
 
 ## 프로젝트 설정
 
-1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → Beckhoff TwinCAT ADS → 토픽 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `ads.csv` 파일을 저장하세요.
+1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → Beckhoff TwinCAT ADS → 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `ads.csv` 파일을 저장하세요.
 2. [ads.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/ads.json)에서 MQTT 브로커 설정과 `Interval`, `Host`, `Port`, `TargetNetId`, `TargetPort`, `SourceNetId`, `SourcePort` 항목을 확인하세요.
 3. PLC 경로에 등록된 출발지 Net ID를 사용하세요. 인스턴스마다 출발지 포트를 다르게 지정하세요. PLC에서 공개한 심볼의 이름과 자료형을 맞추세요. 배열은 이름 뒤에 원소 수를 붙입니다. 일반 AMS/TCP만 지원하며 Secure ADS는 지원하지 않습니다. [Beckhoff AMS](https://infosys.beckhoff.com/content/1033/tc3_ads_intro/115847307.html) · [ADS](https://infosys.beckhoff.com/content/1033/tcplclib_tc2_system/31084171.html)
 

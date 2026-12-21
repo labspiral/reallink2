@@ -26,7 +26,7 @@ RealLink2 브로커를 시작합니다. 브로커가 앱 사이에서 메시지�
 
 ## 프로젝트 설정
 
-1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → Omron FINS/TCP → 토픽 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `fins.csv` 파일을 저장하세요.
+1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → Omron FINS/TCP → 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `fins.csv` 파일을 저장하세요.
 2. [fins.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/fins.json)에서 MQTT 브로커 설정과 `Interval`, `Host`, `Port`, `SourceNode`, `DestinationUnit` 항목을 확인하세요.
 3. 노드 0은 자동 할당, 유닛 0은 CPU입니다. 로컬 FINS/TCP 읽기만 지원합니다. D, CIO, W, H, A의 오프셋은 워드 단위이며 비트는 0~15입니다. FloatSwap은 하위 워드를 먼저 읽습니다. 한 번에 최대 500워드를 읽으며 UDP는 지원하지 않습니다. [Omron W421](https://www.omron-ap.com/data_pdf/mnu/w421-e1-04_cs1w_cj1w-etn21.pdf?id=1992#page=199) · [W342](https://assets.omron.eu/downloads/manual/en/v6/w342_cs_cj_cp_nsj_communications_commands_reference_manual_en.pdf#page=198)
 

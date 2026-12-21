@@ -24,13 +24,13 @@ MQTT は名前を使ってメッセージを届けます。名前を**トピッ�
 
 ## ブローカー
 
-トピックの発行元と購読先を確認し、値の変化をグラフで比較します。条件成立の前後を記録してオフラインで再生できます。 [ブローカー](BROKER.jaJP.md)
+ブローカーはトピックに応じて購読先にメッセージを届けます。 [トポロジー](BROKER.jaJP.md#topology)で矢印を選ぶと、その経路のトピックを確認できます。 移動に時間がかかる場合は、[応答時間と再接続の履歴](BROKER.jaJP.md#sessions)を照合できます。 [ブローカー](BROKER.jaJP.md)
 
 <a href="https://github.com/user-attachments/assets/861923db-8173-48a0-9909-28e831b2fb83"><img src="https://github.com/user-attachments/assets/861923db-8173-48a0-9909-28e831b2fb83" width="690" alt="トレンドとトピック診断"></a>
 
 ## ランチャー
 
-プロジェクト別にモジュールを登録し、起動順を保存します。実行中に値が更新されなくなったら、MQTT 接続、制御ループの状態、ログを照合します。 [ランチャー](LAUNCHER.jaJP.md) · [MCP](MCP.jaJP.md)
+ランチャーはプロジェクトの一覧順に有効なモジュールを起動し、逆順に停止します。 タイムラインの数字をクリックして連続イベントと付近のログを確認します。 [ランチャー](LAUNCHER.jaJP.md) · [MCP](MCP.jaJP.md)
 
 <a href="https://github.com/user-attachments/assets/f17a197d-6b67-4c13-8182-c510a70aaadc"><img src="https://github.com/user-attachments/assets/f17a197d-6b67-4c13-8182-c510a70aaadc" width="690" alt="制御ループの状態"></a>
 

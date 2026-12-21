@@ -26,7 +26,7 @@ Lesen Sie einen Wert vom Gerät und zeigen Sie ihn an. Das Gateway übersetzt zw
 
 ## Projekt einrichten
 
-1. Wählen Sie in RealLink2 Launcher das Projekt und öffnen Sie **Gateways → Modbus TCP → Themenzuordnung**. Bei leerer Zuordnung wählen Sie **Beispiele einfügen**. Prüfen Sie Adressen und Themen und speichern Sie `modbus.csv` im Instanzordner.
+1. Wählen Sie in RealLink2 Launcher das Projekt und öffnen Sie **Gateways → Modbus TCP → Zuordnung**. Bei leerer Zuordnung wählen Sie **Beispiele einfügen**. Prüfen Sie Adressen und Themen und speichern Sie `modbus.csv` im Instanzordner.
 2. Konfigurieren Sie in [modbus.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/modbus.json) den MQTT-Broker und die Felder `Modbus`, `ModbusPort`, `UnitId`, `Interval`.
 3. Adressen beginnen bei 0. Standardwerte sind Port 502 und UnitId 1. C und DI verwenden FC01 und FC02 für bis zu 2.000 Bits, HR und IR verwenden FC03 und FC04 für bis zu 125 Wörter. HR16 und HR16.0 stammen aus derselben Abfrage. Bit 0 ist das niederwertigste Bit. Abonnieren Sie für HR16.15 zusätzlich `equipment/eq01/alarm/vacuum`.
 

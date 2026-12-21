@@ -26,7 +26,7 @@ RealLink2 브로커를 시작합니다. 브로커가 앱 사이에서 메시지�
 
 ## 프로젝트 설정
 
-1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → Siemens S7 → 토픽 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `s7.csv` 파일을 저장하세요.
+1. RealLink2 Launcher에서 프로젝트를 선택하고 **게이트웨이 → Siemens S7 → 매핑** 메뉴를 여세요. 매핑이 비어 있으면 **예제 매핑 넣기**를 누르세요. 주소와 토픽을 확인하고 인스턴스 폴더에 `s7.csv` 파일을 저장하세요.
 2. [s7.json](https://github.com/labspiral/reallink2/blob/main/gateway/GatewayApp/s7.json)에서 MQTT 브로커 설정과 `Interval`, `Host`, `Port`, `Rack`, `Slot`, `ConnectionType` 항목을 확인하세요.
 3. 접근이 허용된 비최적화 DB를 절대 주소로 읽습니다. 1은 PG, 2는 OP, 3은 S7 기본 연결입니다. DB, I, Q, M의 오프셋은 바이트 단위입니다. 비트는 0~7이며 한 번에 최대 200바이트를 읽습니다. PLC 담당자와 CPU 접근 권한, 랙, 슬롯을 확인하세요. [Siemens S7](https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20/communication/s7-communication/get-and-put-read-and-write-from-a-remote-cpu)
 

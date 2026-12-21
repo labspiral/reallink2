@@ -152,6 +152,8 @@ Mit Connect → Subscribe → Request fragen Sie über serviceApp/request den St
 {"id":"m01","command":"Move","position":100}
 ```
 
+Suchen Sie im Broker unter [Vorgänge](BROKER.deDE.md#sessions) die tatsächliche Befehls-ID. Nach Erreichen der Position 100 bestätigt `Completed` mit derselben ID auf `motion/x/result` das Ende der Bewegung. Vergleichen Sie bei einer Zeitüberschreitung die Zeitpunkte der Wiederverbindungen mit dem Launcher-Protokoll.
+
 ```mermaid
 sequenceDiagram
     participant App as WinFormsApp
