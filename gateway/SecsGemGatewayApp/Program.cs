@@ -1,6 +1,5 @@
 using Secs4Net;
 using SpiralLab.RealLink2.Gateway;
-using static Secs4Net.Item;
 
 internal static class Program
 {
@@ -43,13 +42,13 @@ sealed class EquipmentBehavior : GatewayBehavior
                 && data[1].Format == SecsFormat.ASCII && data[1].Count <= 160)
             {
                 Console.WriteLine(data[1].GetString());
-                reply = new SecsMessage(10, 4, false) { SecsItem = B(0) };
+                reply = new SecsMessage(10, 4, false) { SecsItem = Item.B(0) };
             }
             if (request.S == 2 && request.F == 41 && data[0].Format == SecsFormat.ASCII
                 && data[0].GetString() == "DEMO_LOG" && data[1].Format == SecsFormat.List && data[1].Count == 0)
             {
                 Console.WriteLine("Remote diagnostic");
-                reply = new SecsMessage(2, 42, false) { SecsItem = L(B(0), L()) };
+                reply = new SecsMessage(2, 42, false) { SecsItem = Item.L(Item.B(0), Item.L()) };
             }
         }
         return new ValueTask<SecsMessage?>(reply);

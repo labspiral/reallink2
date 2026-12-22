@@ -4,7 +4,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Secs4Net;
 using SpiralLab.RealLink2.Gateway;
-using static Secs4Net.Item;
 
 namespace Equipment
 {
@@ -40,7 +39,7 @@ namespace Equipment
             bool allowed = valid && Interlocked.Read(ref remoteUntil) > now &&
                 Interlocked.Exchange(ref startUntil, 0) > now;
             byte code = allowed ? (byte)0 : valid ? (byte)2 : (byte)1;
-            return new ValueTask<SecsMessage>(new SecsMessage(2, 42, false) { SecsItem = L(B(code), L()) });
+            return new ValueTask<SecsMessage>(new SecsMessage(2, 42, false) { SecsItem = Item.L(Item.B(code), Item.L()) });
         }
     }
 }
