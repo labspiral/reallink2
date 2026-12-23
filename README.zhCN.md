@@ -65,10 +65,9 @@ bin/Debug/projects/
 | <a href="https://github.com/user-attachments/assets/3ab83f30-b5de-48fd-9015-ed8e1062f0d6"><img src="https://github.com/user-attachments/assets/3ab83f30-b5de-48fd-9015-ed8e1062f0d6" width="228" alt="选择配方，观察定位、打标和检测过程。"></a> | [`example_laser_marking`](demos/example_laser_marking/example_laser_marking.sln)<br>选择配方，观察定位、打标和检测过程。 |
 | <a href="https://github.com/user-attachments/assets/4605d208-cc67-460a-a116-8743b8ba8efa"><img src="https://github.com/user-attachments/assets/4605d208-cc67-460a-a116-8743b8ba8efa" width="228" alt="将传送带上的产品按检测结果分拣。"></a> | [`example_conveyor`](demos/example_conveyor/example_conveyor.sln)<br>将传送带上的产品按检测结果分拣。 |
 | <a href="https://github.com/user-attachments/assets/22af9095-0482-42b0-b6f9-ab40f862d919"><img src="https://github.com/user-attachments/assets/22af9095-0482-42b0-b6f9-ab40f862d919" width="228" alt="通过主机远程启动，观察 GEM 通信、控制与加工状态。"></a> | [`example_gem_equipment`](demos/example_gem_equipment/example_gem_equipment.sln)<br>通过主机远程启动，观察 GEM 通信、控制与加工状态。 |
+| <a href="https://github.com/user-attachments/assets/5c0a09b3-984b-4ba5-8ab3-f506c1c61f2e"><img src="https://github.com/user-attachments/assets/5c0a09b3-984b-4ba5-8ab3-f506c1c61f2e" width="228" alt="GEM300 界面显示第一片晶圆已返回 FOUP01，第二片正在检测，第三片正在等待。"></a> | [`example_gem300_equipment`](demos/example_gem300_equipment/example_gem300_equipment.sln)<br>跟踪三片晶圆从载具 FOUP01 进入检测室再返回原槽位的过程。 [GEM300](GATEWAY_GEM300.zhCN.md) |
 | <a href="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f"><img src="https://github.com/user-attachments/assets/2ded919a-d5a4-4a10-889f-1926476ba66f" width="228" alt="比较两台相机的图像，找出面板缺陷。"></a> | [`example_display_inspection`](demos/example_display_inspection/example_display_inspection.sln)<br>比较两台相机的图像，找出面板缺陷。 |
 | <a href="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6"><img src="https://github.com/user-attachments/assets/2f6957f6-7565-46e4-b036-67d4a4bcf8b6" width="228" alt="对照 Modbus TCP 寄存器值与模拟压力变化。"></a> | [`example_plc_equipment`](demos/example_plc_equipment/example_plc_equipment.sln)<br>对照 Modbus TCP 寄存器值与模拟压力变化。 |
-
-- [`example_gem300_equipment`](demos/example_gem300_equipment/example_gem300_equipment.sln) · 跟踪三片晶圆从载具 FOUP01 进入检测室再返回原槽位的过程。 [GEM300](GATEWAY_GEM300.zhCN.md)
 
 ## MQTT 通信流程
 
