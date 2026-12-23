@@ -81,6 +81,14 @@ dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project"
 
 Only simulated peers have been tested. Confirm addresses, types and polling load on a test PLC before deployment.
 
+Use a byte address for 64-bit `Int64`, `UInt64` and `Double`. The following row reads eight bytes starting at byte 8 in big-endian order.
+
+```csv
+S7,DB1.DBB8,Double,equipment/eq01/state/s7/power,,,W
+```
+
+[Send changes immediately · RepublishInterval](GATEWAY.md#republish)
+
 ## Customize the demo in Visual Studio
 
 F5 starts the gateway module using local JSON and CSV. Check the endpoints first. Use `--check` for offline validation only. Adapt the `EquipmentBehavior` class in [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/S7GatewayApp/Program.cs) to your equipment.

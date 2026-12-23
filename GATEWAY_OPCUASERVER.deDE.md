@@ -56,6 +56,12 @@ OpcValue,Chamber.Temperature,Double,equipment/eq01/state/temperature,,,degC
 
 `EquipmentBehavior.NormalizeInput` · `equipment/eq01/state/ready` · `ON` → `true` · `OFF` → `false`
 
+Veröffentlichen Sie `[1,2,3]` ohne Retain. `Line.Speed` liefert drei Double-Werte als Array. Eine falsche Länge ergibt `BadTypeMismatch`. Das nächste gültige Array stellt den Wert wieder her. `OpcCommand` akzeptiert nur Einzelwerte.
+
+```csv
+OpcValue,Line.Speed:3,Double,equipment/eq01/test/speed,,,mm/s
+```
+
 ## OpcCommand
 
 Befehle sind anfangs gesperrt.

@@ -50,6 +50,12 @@ OpcValue,Chamber.Temperature,Double,equipment/eq01/state/temperature,,,degC
 
 `EquipmentBehavior.NormalizeInput` · `equipment/eq01/state/ready` · `ON` → `true` · `OFF` → `false`
 
+Gửi `[1,2,3]` không giữ lại. Đọc `Line.Speed` dưới dạng mảng ba số Double. Sai độ dài sẽ trả `BadTypeMismatch`. Mảng hợp lệ tiếp theo sẽ khôi phục giá trị. `OpcCommand` chỉ nhận một giá trị.
+
+```csv
+OpcValue,Line.Speed:3,Double,equipment/eq01/test/speed,,,mm/s
+```
+
 ## OpcCommand
 
 Mặc định tắt ghi lệnh. Bật mã hóa và `AllowCommands`, rồi bỏ dấu chú thích ở dòng CSV. Lệnh được xếp hàng với QoS 0 và không dùng Retain. Xác nhận kết quả qua chủ đề riêng của thiết bị.

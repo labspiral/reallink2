@@ -157,6 +157,8 @@ OpcUa,X1A,Bool,equipment/eq01/state/Input1,,,,ns=2;s=X1A,1,Input1
 
 Las marcas de tiempo anteriores al límite `MaxAge` producen `BadOutOfDate`. El valor cero desactiva la comprobación. · [OPC UA Server](GATEWAY_OPCUASERVER.esES.md)
 
+[Enviar los cambios al detectarlos · RepublishInterval](GATEWAY.esES.md#republish)
+
 ## Personalizar el ejemplo en Visual Studio
 
 F5 inicia el módulo con los archivos JSON y CSV locales. Revisa las direcciones primero. Usa `--check` para validar sin conexión. Adapte la clase `EquipmentBehavior` de [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaGatewayApp/Program.cs) a su equipo.

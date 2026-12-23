@@ -80,6 +80,8 @@ dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project"
 
 Solo se ha probado con simuladores. Verifique direcciones, tipos y carga de sondeo en un PLC de prueba antes del despliegue.
 
+[Enviar los cambios al detectarlos · RepublishInterval](GATEWAY.esES.md#republish)
+
 ## Personalizar el ejemplo en Visual Studio
 
 F5 inicia el módulo con los archivos JSON y CSV locales. Revisa las direcciones primero. Usa `--check` para validar sin conexión. Adapte la clase `EquipmentBehavior` de [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/FinsGatewayApp/Program.cs) a su equipo.

@@ -89,6 +89,14 @@ dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project"
 
 模擬機で検証しています。導入前に試験用 PLC でアドレス、型、通信負荷を確認してください。
 
+64 ビットの `Int64`、`UInt64`、`Double` にはバイトアドレスを使います。次の例はバイト 8 から 8 バイトをビッグエンディアンで読みます。
+
+```csv
+S7,DB1.DBB8,Double,equipment/eq01/state/s7/power,,,W
+```
+
+[値が変わったときに送信する · RepublishInterval](GATEWAY.jaJP.md#republish)
+
 ## Visual Studio でデモを変更する
 
 F5 でローカルの JSON と CSV を使用してゲートウェイモジュールを起動します。

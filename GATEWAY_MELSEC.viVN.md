@@ -131,6 +131,8 @@ Melsec,W20:4,Int16,equipment/eq01/state/positions,0.01,0,mm
 Melsec,TN1,UInt16,equipment/eq01/state/timer,,,
 ```
 
+[Gửi ngay khi có thay đổi · RepublishInterval](GATEWAY.viVN.md#republish)
+
 ## Tùy chỉnh ví dụ trong Visual Studio
 
 F5 khởi chạy mô-đun với JSON và CSV cục bộ. Kiểm tra địa chỉ trước. Dùng `--check` để chỉ kiểm tra ngoại tuyến. Chỉnh sửa lớp `EquipmentBehavior` trong [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/MelsecGatewayApp/Program.cs) cho phù hợp với thiết bị.

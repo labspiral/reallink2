@@ -6,7 +6,7 @@
 
 ## ウェーハ3枚を検査して元のスロットに戻す
 
-1.1.3 SDK で下記のソリューションをビルドし、専用のローカルブローカーを起動します。ランチャーでプロジェクトの親フォルダーを指定し、`gem300_equipment` を選びます。検出したモジュールを次の順に登録します。
+1.1.4 SDK で下記のソリューションをビルドし、専用のローカルブローカーを起動します。ランチャーでプロジェクトの親フォルダーを指定し、`gem300_equipment` を選びます。検出したモジュールを次の順に登録します。
 
 - [gem300](demos/example_gem300_equipment/gem300/Program.cs) → [motion](demos/example_gem300_equipment/motion/Program.cs) / [motion_cpp](demos/example_gem300_equipment/motion_cpp/motion.cpp) → [equipment](demos/example_gem300_equipment/equipment/Program.cs) → [host](demos/example_gem300_equipment/host/Program.cs) → [hmi](demos/example_gem300_equipment/hmi/OperatorWindow.xaml)
 - `bin/Debug/projects/` → `gem300_equipment/modules/`
@@ -41,6 +41,8 @@ Host             GEM300                   RealLink2
 
 ゲートウェイで GEM300 を追加し、パッシブ HSMS の接続先、レシピ一覧、応答期限を設定します。実行中のモジュールを選び、HSMS → ジョブを開きます。
 
+`PJ01` を検索すると、対象スロット、チャンバー内のウェーハ、返却済みのウェーハがまとめて表示されます。検索中も装置とポートの状態を確認できます。**表示更新を一時停止** はモニターの更新だけを止めます。制御ジョブの作成前に、最新のポート報告が検証済みのキャリアとスロットマップに一致することを確認してください。
+
 各インスタンスは次のファイルを使います。リモート操作は初期設定で無効です。信頼できる隔離ネットワークで、インターロックを確認する装置だけに許可してください。変更後に再起動します。
 
 デモのゲートウェイはポート 5502 を使います。以下の内蔵ゲートウェイ設定はポート 5002 を使うため、デモには専用の設定ファイルを使ってください。
@@ -74,9 +76,11 @@ projects/RealLink1/gateways/Gem300/
 | GemInput · Material | → `gem300/material` | `{"commandId":"…","processJobId":"PJ01","slot":1,"location":"Chamber"}` |
 | GemInput · Result | → `gem300/result` | `{"commandId":"…","processJobId":"PJ01","state":"Processing"}` |
 | GemOutput · Command | ← `gem300/command` | `commandId`, `command`, `controlJobId`, `processJobId`, `recipeId`, `carrierId`, `port`, `slots` |
-| GemOutput · State | ← `gem300/state` | `online`, `remote`, `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
+| GemOutput · State | ← `gem300/state` | `online`, `remote`, `equipmentFresh`, `fresh` (ポート), `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
 
 「復旧が必要な GEM300 はどれですか」と聞いてみましょう。`launcher_gem300` の `ids` と `limit` で許可されたモジュールの状態と件数を取得します。キャリア ID、レシピ、ジョブ詳細には本文の閲覧権限が必要です。指令は送信できません。
+
+S14F1 で ControlJob の `CurrentProcessJob`、`CompletedCount` と ProcessJob の `ChamberSlot`、`ReturnedSlots` を参照できます。Stop と Abort ではキャリアが一致し `allReturned=true` が確認された後にチャンバー位置をクリアします。
 
 ## 試験範囲
 

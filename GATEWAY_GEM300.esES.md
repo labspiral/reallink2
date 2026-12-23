@@ -6,7 +6,7 @@
 
 ## Inspeccionar y devolver tres obleas
 
-Compile la solución indicada con el SDK 1.1.3 e inicie un bróker local independiente. Seleccione en Launcher la raíz de proyectos y `gem300_equipment`. Detecte y registre los módulos en este orden.
+Compile la solución indicada con el SDK 1.1.4 e inicie un bróker local independiente. Seleccione en Launcher la raíz de proyectos y `gem300_equipment`. Detecte y registre los módulos en este orden.
 
 - [gem300](demos/example_gem300_equipment/gem300/Program.cs) → [motion](demos/example_gem300_equipment/motion/Program.cs) / [motion_cpp](demos/example_gem300_equipment/motion_cpp/motion.cpp) → [equipment](demos/example_gem300_equipment/equipment/Program.cs) → [host](demos/example_gem300_equipment/host/Program.cs) → [hmi](demos/example_gem300_equipment/hmi/OperatorWindow.xaml)
 - `bin/Debug/projects/` → `gem300_equipment/modules/`
@@ -41,6 +41,8 @@ Pruebe Pause y Resume. Para simular una avería, pulse Alarm y después Clear. C
 
 Añada GEM300 en Pasarelas. Configure HSMS pasivo, las recetas y el tiempo de espera. Seleccione el módulo en ejecución y abra HSMS → Tareas.
 
+Busque `PJ01` para ver las ranuras, la oblea en la cámara y las obleas devueltas. El estado del equipo y del puerto sigue visible. **Pausar pantalla** solo detiene la actualización de la vista. Antes de crear un trabajo de control, compruebe que el último informe del puerto coincide con el portador y el mapa de ranuras verificados.
+
 Cada instancia usa estos archivos. Las tareas remotas están desactivadas por defecto. Actívelas solo en una red aislada de confianza con comprobación de enclavamientos en el equipo. Reinicie la pasarela tras editarla.
 
 La pasarela del ejemplo escucha en el puerto 5502. La pasarela integrada usa el puerto 5002 en la configuración siguiente. Conserva los archivos propios del ejemplo.
@@ -74,9 +76,11 @@ Use seis temas JSON distintos sin Retain. La pasarela recibe los cuatro primeros
 | GemInput · Material | → `gem300/material` | `{"commandId":"…","processJobId":"PJ01","slot":1,"location":"Chamber"}` |
 | GemInput · Result | → `gem300/result` | `{"commandId":"…","processJobId":"PJ01","state":"Processing"}` |
 | GemOutput · Command | ← `gem300/command` | `commandId`, `command`, `controlJobId`, `processJobId`, `recipeId`, `carrierId`, `port`, `slots` |
-| GemOutput · State | ← `gem300/state` | `online`, `remote`, `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
+| GemOutput · State | ← `gem300/state` | `online`, `remote`, `equipmentFresh`, `fresh` (puerto), `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
 
 Pregunte «¿Qué módulo GEM300 necesita recuperación?». Consulte el estado y el recuento con `launcher_gem300`, `ids` y `limit`. Solo aparecen los módulos autorizados. Los identificadores, recetas y tareas requieren permiso de lectura del contenido. No se envían órdenes.
+
+Consulte `CurrentProcessJob` y `CompletedCount` de ControlJob y `ChamberSlot` y `ReturnedSlots` de ProcessJob con S14F1. Stop y Abort borran la posición en cámara solo al confirmar que el portador coincide y que `allReturned=true`.
 
 ## Alcance de las pruebas
 

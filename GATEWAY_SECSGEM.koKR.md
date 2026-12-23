@@ -243,7 +243,7 @@ VID 101, 301, 302, 401로 보고서 41을 정의하고 1001에 연결한 뒤 이
 
 누락된 데이터는 빈 값으로 남습니다.
 
-장비 상수는 읽기 전용입니다.
+장비 상수는 기본적으로 읽기 전용입니다. Constants 경로를 추가하면 장비 제어기에 변경을 요청할 수 있습니다.
 
 | ID | SECS-II | MQTT / JSON |
 | --- | --- | --- |
@@ -258,7 +258,37 @@ VID 101, 301, 302, 401로 보고서 41을 정의하고 1001에 연결한 뒤 이
 {"data":{"301":"PASS","302":7}}
 ```
 
-S2F15 → S2F16 · EAC 2. [SECS-II](https://secsgem.net/secs_gem_specification.php)
+## START 허용 여부를 제어기에서 판단하기
+
+격리된 시험 프로젝트의 `secsgem.csv`에 아래 행을 추가하세요. 처음에는 위 세 줄만 사용해도 됩니다. Constants를 사용할 때는 ECID 401 행을 유지하세요. 요청 토픽마다 한 모듈만 응답하게 합니다. 명령을 하나라도 등록하면 목록에 없는 명령은 사용자 처리기로 넘기지 않고 거부합니다.
+
+```csv
+GemInput,Equipment,Json,cell/equipment,,,
+GemOutput,State,Json,cell/gem,,,
+GemCommand,START,Json,cell/start,,,
+GemService,Constants,Json,cell/constants,,,
+GemService,Terminal,Json,cell/terminal,,,
+```
+
+S1F13과 S1F17을 마친 뒤 `MaxAge`보다 짧은 간격으로 아래 상태를 `cell/equipment`에 보존 없이 발행하세요. `cell/gem`에서 `online`, `remote`, `equipmentFresh`를 확인하세요. 먼저 `remote=false`로 시험하면 START는 제어기에 전달되지 않고 HCACK 2로 거부됩니다.
+
+```json
+{"remote":true,"ready":true,"alarm":false,"processing":"Ready"}
+```
+
+원격 허용 후 S2F41로 START를 요청하세요. 제어기는 인터록을 검사하고 원래 요청에 `ReplyAsync`로 답합니다. 받은 `commandId`를 그대로 돌려주세요. HCACK 4는 접수됐다는 뜻입니다. 완료는 별도 이벤트로 보고합니다. ID가 다르거나 T3의 절반(최대 5초) 안에 답이 없으면 코드 2를 반환합니다. 자동 재전송하지 않으므로 다시 시도하기 전에 장비 상태를 확인하세요.
+
+| HSMS | RealLink2 | `RequestAsync` | `ReplyAsync` |
+| --- | --- | --- | --- |
+| S2F41/42 | `cell/start` | `{"commandId":"abc","command":"START","parameters":{"X":42}}` | `{"commandId":"abc","hcack":4}` |
+| S2F15/16 | `cell/constants` | `{"commandId":"abc","values":{"401":65}}` | `{"commandId":"abc","eac":0}` |
+| S10F3/4, S10F5/6 | `cell/terminal` | `{"commandId":"abc","tid":3,"lines":["A","B"]}` | `{"commandId":"abc","ackc10":0}` |
+
+Constants는 Remote에서만 허용합니다. 모든 변경을 한 번에 적용하고 실제 ECVAL을 원래 토픽에 발행하세요. Terminal은 Online에서 HMI로 한 줄 또는 여러 줄을 보냅니다. 실제로 적용하거나 표시한 뒤에만 0으로 답하세요. 예시의 `abc`는 받은 ID로 바꿉니다.
+
+HSMS는 Passive로 유지됩니다. `InitiateCommunication`을 켜면 Select 후 장비가 S1F13을 보냅니다. `PersistReports`는 S2F33/35/37 설정을 `secsgem-reports.json`에 저장합니다. 장비 ID나 변수·이벤트 매핑이 바뀌면 기존 파일을 백업해 다른 곳으로 옮긴 뒤 다시 정의하세요. S6F17/21은 값과 ID를 함께 조회합니다. S9F1/3/5/7/9는 각각 장비 ID, 스트림, 함수, 데이터, 시간 초과 오류를 알립니다. 현장 적용 전에 대상 호스트에서 확인하세요.
+
+[SECS-II](https://secsgem.net/secs_gem_specification.php) · [HCACK, EAC, ACKC10](https://secsgem.readthedocs.io/en/latest/reference/secs/data_items.html)
 
 ## Visual Studio에서 데모 수정하기
 

@@ -80,6 +80,8 @@ dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project"
 
 Mới chỉ kiểm tra bằng mô phỏng. Hãy xác nhận địa chỉ, kiểu dữ liệu và tải truy vấn trên PLC thử nghiệm trước khi triển khai.
 
+[Gửi ngay khi có thay đổi · RepublishInterval](GATEWAY.viVN.md#republish)
+
 ## Tùy chỉnh ví dụ trong Visual Studio
 
 F5 khởi chạy mô-đun với JSON và CSV cục bộ. Kiểm tra địa chỉ trước. Dùng `--check` để chỉ kiểm tra ngoại tuyến. Chỉnh sửa lớp `EquipmentBehavior` trong [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/FinsGatewayApp/Program.cs) cho phù hợp với thiết bị.

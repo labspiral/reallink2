@@ -4,6 +4,11 @@
 
 [README](README.esES.md)
 
+## v1.1.4 (2026.12.23)
+
+- Se añadieron respuestas del controlador y recuperación de informes en SECS/GEM, publicación de cambios en PLC y OPC UA y matrices en el servidor OPC UA.
+- GEM300 vuelve a comprobar el portador y el mapa de ranuras al crear un trabajo de control. La búsqueda de tareas en Launcher mantiene visibles las posiciones de las obleas y el estado de recuperación.
+
 ## v1.1.3 (2026.12.22)
 
 - La pasarela GEM300 registra portadores, obleas y tareas. Launcher y MCP muestran el avance y la recuperación.

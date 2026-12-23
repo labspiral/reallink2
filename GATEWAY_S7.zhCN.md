@@ -86,6 +86,14 @@ dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project"
 
 仅通过模拟设备验证。部署前请用测试 PLC 核对地址、类型和轮询负载。
 
+64 位 `Int64`、`UInt64` 和 `Double` 使用字节地址。下例从第 8 号字节开始按大端顺序读取 8 个字节。
+
+```csv
+S7,DB1.DBB8,Double,equipment/eq01/state/s7/power,,,W
+```
+
+[值变化时立即发布 · RepublishInterval](GATEWAY.zhCN.md#republish)
+
 ## 在 Visual Studio 中修改示例
 
 按 F5 使用本地 JSON 和 CSV 启动网关模块。

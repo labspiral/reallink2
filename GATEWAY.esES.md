@@ -43,6 +43,16 @@ Cada ID tiene su propia configuración y asignación. Guarde y reinicie el módu
 | [SECS/GEM](GATEWAY_SECSGEM.esES.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
 | [GEM300](GATEWAY_GEM300.esES.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
+<a id="republish"></a>
+
+## Enviar los cambios al detectarlos
+
+Para MELSEC, Modbus TCP, ADS, S7, FINS y el cliente OPC UA, configure `Interval` en `00:00:00.100` y `RepublishInterval` en `00:00:05`. Se lee cada 100 ms y se publican los cambios de valor o calidad en esa lectura. Si no hay cambios, se repite el valor tras cinco segundos. Con 0 se envía cada muestra. El intervalo debe estar entre el período de lectura y un día y ser menor que el plazo de caducidad del receptor.
+
+```json
+{"Interval":"00:00:00.100","RepublishInterval":"00:00:05"}
+```
+
 ## Personalizar la pasarela
 
 Abra el proyecto de la pasarela por separado. NuGet incluye el paquete del cliente. Adapte `EquipmentBehavior.CreatePayload` en el ejemplo, publique el EXE y seleccione **EXE propio** en Launcher.

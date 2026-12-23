@@ -80,6 +80,8 @@ dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project"
 
 Only simulated peers have been tested. Confirm addresses, types and polling load on a test PLC before deployment.
 
+[Send changes immediately · RepublishInterval](GATEWAY.md#republish)
+
 ## Customize the demo in Visual Studio
 
 F5 starts the gateway module using local JSON and CSV. Check the endpoints first. Use `--check` for offline validation only. Adapt the `EquipmentBehavior` class in [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/FinsGatewayApp/Program.cs) to your equipment.

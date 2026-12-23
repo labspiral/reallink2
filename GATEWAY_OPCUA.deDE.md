@@ -155,6 +155,8 @@ OpcUa,X1A,Bool,equipment/eq01/state/Input1,,,,ns=2;s=X1A,1,Input1
 
 Quellzeitstempel älter als `MaxAge` ergeben `BadOutOfDate`. Null deaktiviert die Prüfung. · [OPC UA Server](GATEWAY_OPCUASERVER.deDE.md)
 
+[Änderungen sofort senden · RepublishInterval](GATEWAY.deDE.md#republish)
+
 ## Demo in Visual Studio anpassen
 
 F5 startet das Gateway-Modul mit lokalen JSON- und CSV-Dateien. Prüfen Sie zuerst die Adressen. `--check` prüft nur offline. Passen Sie die Klasse `EquipmentBehavior` in [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaGatewayApp/Program.cs) an Ihr Gerät an.

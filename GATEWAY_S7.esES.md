@@ -81,6 +81,14 @@ dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project"
 
 Solo se ha probado con simuladores. Verifique direcciones, tipos y carga de sondeo en un PLC de prueba antes del despliegue.
 
+Use una dirección de byte para `Int64`, `UInt64` y `Double` de 64 bits. Esta fila lee ocho bytes a partir del byte 8 en orden big-endian.
+
+```csv
+S7,DB1.DBB8,Double,equipment/eq01/state/s7/power,,,W
+```
+
+[Enviar los cambios al detectarlos · RepublishInterval](GATEWAY.esES.md#republish)
+
 ## Personalizar el ejemplo en Visual Studio
 
 F5 inicia el módulo con los archivos JSON y CSV locales. Revisa las direcciones primero. Usa `--check` para validar sin conexión. Adapte la clase `EquipmentBehavior` de [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/S7GatewayApp/Program.cs) a su equipo.

@@ -6,7 +6,7 @@
 
 ## Run a simulated carrier through three slots
 
-Build the solution below with the 1.1.3 SDK and start a separate local broker. In Launcher choose the projects root, select `gem300_equipment`, detect modules and register them in this order.
+Build the solution below with the 1.1.4 SDK and start a separate local broker. In Launcher choose the projects root, select `gem300_equipment`, detect modules and register them in this order.
 
 - [gem300](demos/example_gem300_equipment/gem300/Program.cs) → [motion](demos/example_gem300_equipment/motion/Program.cs) / [motion_cpp](demos/example_gem300_equipment/motion_cpp/motion.cpp) → [equipment](demos/example_gem300_equipment/equipment/Program.cs) → [host](demos/example_gem300_equipment/host/Program.cs) → [hmi](demos/example_gem300_equipment/hmi/OperatorWindow.xaml)
 - `bin/Debug/projects/` → `gem300_equipment/modules/`
@@ -41,6 +41,8 @@ Try Pause and Resume while processing. For a failure test, press Alarm, then Cle
 
 Add GEM300 under Gateways. Set Passive HSMS, the recipe list and the reply timeout. Select the running module and open HSMS → Jobs.
 
+Search for `PJ01` to see its slots, the wafer in the chamber and returned wafers together. The equipment and port summary stays visible. Pause display freezes only the monitor. Before creating a control job, check that the latest port report matches the verified carrier and slot map.
+
 Each instance uses the files below. Remote jobs are disabled by default. Enable them only on an isolated, trusted network with an equipment controller that checks interlocks. Restart the gateway after edits.
 
 The included gateway uses port 5502. The built-in configuration below uses 5002. Keep the demo settings with the demo.
@@ -74,9 +76,11 @@ Keep the six JSON routes distinct and disable Retain. The gateway receives the f
 | GemInput · Material | → `gem300/material` | `{"commandId":"…","processJobId":"PJ01","slot":1,"location":"Chamber"}` |
 | GemInput · Result | → `gem300/result` | `{"commandId":"…","processJobId":"PJ01","state":"Processing"}` |
 | GemOutput · Command | ← `gem300/command` | `commandId`, `command`, `controlJobId`, `processJobId`, `recipeId`, `carrierId`, `port`, `slots` |
-| GemOutput · State | ← `gem300/state` | `online`, `remote`, `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
+| GemOutput · State | ← `gem300/state` | `online`, `remote`, `equipmentFresh`, `fresh` (port), `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
 
 Ask “Which GEM300 gateway needs recovery?” Read status and job counts with `launcher_gem300` (`ids`, `limit`). Only permitted modules appear. Carrier IDs, recipes and jobs require details access. This tool cannot send commands.
+
+Use S14F1 to read `CurrentProcessJob` and `CompletedCount` on ControlJob, or `ChamberSlot` and `ReturnedSlots` on ProcessJob. Stop and Abort clear the chamber record only after a matching carrier and `allReturned=true` are confirmed.
 
 ## Supported test profile
 

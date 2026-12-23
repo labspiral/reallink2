@@ -168,6 +168,8 @@ Modbus,C16:8,Bit,equipment/eq01/state/outputs,,,
 Modbus,IR100:4,UInt16,equipment/eq01/state/levels,0.1,0,mm
 ```
 
+[Gửi ngay khi có thay đổi · RepublishInterval](GATEWAY.viVN.md#republish)
+
 ## Tùy chỉnh ví dụ trong Visual Studio
 
 F5 khởi chạy mô-đun với JSON và CSV cục bộ. Kiểm tra địa chỉ trước. Dùng `--check` để chỉ kiểm tra ngoại tuyến. Chỉnh sửa lớp `EquipmentBehavior` trong [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/ModbusGatewayApp/Program.cs) cho phù hợp với thiết bị.

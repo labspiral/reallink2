@@ -6,7 +6,7 @@
 
 ## Kiểm tra ba wafer và trả về đúng khe
 
-Biên dịch giải pháp dưới đây bằng SDK 1.1.3 và chạy một broker cục bộ riêng. Chọn thư mục gốc dự án và `gem300_equipment` trong Launcher. Dò và đăng ký mô-đun theo thứ tự sau.
+Biên dịch giải pháp dưới đây bằng SDK 1.1.4 và chạy một broker cục bộ riêng. Chọn thư mục gốc dự án và `gem300_equipment` trong Launcher. Dò và đăng ký mô-đun theo thứ tự sau.
 
 - [gem300](demos/example_gem300_equipment/gem300/Program.cs) → [motion](demos/example_gem300_equipment/motion/Program.cs) / [motion_cpp](demos/example_gem300_equipment/motion_cpp/motion.cpp) → [equipment](demos/example_gem300_equipment/equipment/Program.cs) → [host](demos/example_gem300_equipment/host/Program.cs) → [hmi](demos/example_gem300_equipment/hmi/OperatorWindow.xaml)
 - `bin/Debug/projects/` → `gem300_equipment/modules/`
@@ -41,6 +41,8 @@ Thử Pause và Resume. Để thử lỗi, bấm Alarm rồi Clear. Kiểm tra v
 
 Thêm GEM300 trong mục cổng kết nối. Đặt HSMS thụ động, danh sách công thức và thời gian chờ. Chọn mô-đun đang chạy rồi mở HSMS → Tác vụ.
 
+Tìm `PJ01` để xem các khe, wafer trong buồng và wafer đã trả về. Trạng thái thiết bị và cổng vẫn hiển thị. **Tạm dừng hiển thị** chỉ dừng cập nhật màn hình. Trước khi tạo lệnh điều khiển, hãy kiểm tra báo cáo cổng mới nhất có khớp với hộp wafer và sơ đồ khe đã xác minh hay không.
+
 Mỗi phiên bản dùng các tệp dưới đây. Điều khiển từ xa mặc định tắt. Chỉ bật trên mạng cách ly đáng tin cậy khi bộ điều khiển có kiểm tra liên động. Khởi động lại cổng sau khi sửa.
 
 Gateway của ví dụ dùng cổng 5502. Cấu hình gateway tích hợp bên dưới dùng cổng 5002. Hãy giữ nguyên tệp cấu hình riêng của ví dụ.
@@ -74,9 +76,11 @@ Dùng sáu chủ đề JSON riêng và tắt Retain. Cổng nhận bốn chủ �
 | GemInput · Material | → `gem300/material` | `{"commandId":"…","processJobId":"PJ01","slot":1,"location":"Chamber"}` |
 | GemInput · Result | → `gem300/result` | `{"commandId":"…","processJobId":"PJ01","state":"Processing"}` |
 | GemOutput · Command | ← `gem300/command` | `commandId`, `command`, `controlJobId`, `processJobId`, `recipeId`, `carrierId`, `port`, `slots` |
-| GemOutput · State | ← `gem300/state` | `online`, `remote`, `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
+| GemOutput · State | ← `gem300/state` | `online`, `remote`, `equipmentFresh`, `fresh` (cổng), `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
 
 Hỏi “Mô-đun GEM300 nào cần khôi phục?”. Dùng `launcher_gem300` với `ids` và `limit` để xem trạng thái và số tác vụ của mô-đun được phép. ID hộp, công thức và chi tiết tác vụ cần quyền đọc nội dung. Công cụ không gửi lệnh.
+
+Dùng S14F1 để đọc `CurrentProcessJob` và `CompletedCount` của ControlJob, `ChamberSlot` và `ReturnedSlots` của ProcessJob. Stop và Abort chỉ xóa vị trí trong buồng khi khớp hộp chứa và xác nhận `allReturned=true`.
 
 ## Phạm vi kiểm thử
 

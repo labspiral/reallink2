@@ -55,7 +55,9 @@ MCP(Model Context Protocol)를 사용하면 같은 PC의 AI 도구에서 브로�
 
 “F01이 왜 늦어졌어?”라고 물어보세요. `launcher_modules`로 실행 상태를, `launcher_metrics`로 자원 사용량을, `launcher_logs`로 관련 로그를 확인합니다. 본문 권한을 켜면 메시지와 호출 스택도 보입니다. `launcher_topics`와 `launcher_gateway_check`는 장치에 연결하지 않고 규약과 매핑을 비교합니다. 제어하려면 허용할 ID를 나열하고 권한을 켭니다. `launcher_plan`의 순서를 확인하고 60초 안에 일회용 번호로 `launcher_execute`를 요청하세요. 런처에서 작업자가 승인해야 실행됩니다.
 
-“복구가 필요한 GEM300 모듈이 있어?”라고 물어보세요. `launcher_gem300`의 `ids`, `limit`으로 허용된 모듈의 상태와 작업 수를 조회합니다. 캐리어 ID, 레시피, 개별 작업은 본문 조회 권한이 필요합니다. 명령은 보낼 수 없습니다. [GEM300](GATEWAY_GEM300.koKR.md)
+`launcher_gateway_check`에서 `expectsReply`는 제어기 응답이 필요한 요청인지, `elementCount`는 설정된 값의 개수를 나타냅니다. 매핑만 읽으며 장비에 명령을 보내지 않습니다.
+
+“복구가 필요한 GEM300 모듈이 있어?”라고 물어보세요. `launcher_gem300`의 `ids`, `limit`으로 허용된 모듈의 상태와 작업 수를 조회합니다. 캐리어 ID, 레시피, 개별 작업은 본문 조회 권한이 필요합니다. 명령은 보낼 수 없습니다. `equipmentFresh`와 `portFresh`는 각각 장비와 포트 보고의 유효 여부입니다. `equipmentFresh` 값이 없으면 게이트웨이에서 유효 여부를 제공하지 않은 것입니다. [GEM300](GATEWAY_GEM300.koKR.md)
 
 `launcher_modules`는 허용된 모듈을 목록 순서대로 보여 줍니다. `Order`는 행 번호, `scheduled`는 장비 시작 대상 여부, `Health`는 제어 루프 상태입니다. `launcher_plan`은 지정한 ID만 목록 순서로 시작하고 역순으로 중지·리셋합니다.
 

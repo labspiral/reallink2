@@ -43,6 +43,16 @@ Melsec,D100,Int16,equipment/eq01/state/temperature,0.1,0,°C
 | [SECS/GEM](GATEWAY_SECSGEM.koKR.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
 | [GEM300](GATEWAY_GEM300.koKR.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
+<a id="republish"></a>
+
+## 값이 바뀌면 바로 알리기
+
+MELSEC, Modbus TCP, ADS, S7, FINS, OPC UA 클라이언트에서 `Interval`을 `00:00:00.100`, `RepublishInterval`을 `00:00:05`로 설정하세요. 100ms마다 값을 읽고 값이나 품질이 바뀐 경우 그때 발행합니다. 같으면 5초가 지난 뒤 다시 알립니다. 0이면 매번 발행합니다. 재발행 간격은 읽기 간격 이상, 하루 이하로 정하고 수신 측의 값 만료 시간보다 짧게 설정하세요.
+
+```json
+{"Interval":"00:00:00.100","RepublishInterval":"00:00:05"}
+```
+
 ## 내 장비에 맞게 확장하기
 
 데모 솔루션과 별도로 게이트웨이 프로젝트를 열면 NuGet이 클라이언트 패키지도 함께 설치합니다. 예제의 `EquipmentBehavior.CreatePayload`에서 보낼 값을 바꾼 뒤 EXE로 게시하고 런처에서 **사용자 EXE**를 선택하세요.

@@ -55,7 +55,9 @@ Localice el tema y luego los registros de esa hora. El ID del cliente por sí so
 
 «¿Por qué se retrasó F01?» Consulte `launcher_modules`, `launcher_metrics` y `launcher_logs`. Autorice los detalles para ver texto y pila de llamadas. `launcher_topics` y `launcher_gateway_check` comparan reglas sin conectar dispositivos. Autorice los ID y revise el orden de `launcher_plan`. Use el ticket una vez en 60 segundos con `launcher_execute` y confirme en el equipo.
 
-Pregunte «¿Qué módulo GEM300 necesita recuperación?». Consulte el estado y el recuento con `launcher_gem300`, `ids` y `limit`. Solo aparecen los módulos autorizados. Los identificadores, recetas y tareas requieren permiso de lectura del contenido. No se envían órdenes. [GEM300](GATEWAY_GEM300.esES.md)
+En `launcher_gateway_check`, `expectsReply` indica si se espera respuesta del controlador y `elementCount` el número de valores configurados. La consulta lee las asignaciones sin enviar órdenes al equipo.
+
+Pregunte «¿Qué módulo GEM300 necesita recuperación?». Consulte el estado y el recuento con `launcher_gem300`, `ids` y `limit`. Solo aparecen los módulos autorizados. Los identificadores, recetas y tareas requieren permiso de lectura del contenido. No se envían órdenes. `equipmentFresh` y `portFresh` indican si los informes del equipo y del puerto siguen vigentes. Si `equipmentFresh` no tiene valor, la pasarela no ha proporcionado ese dato. [GEM300](GATEWAY_GEM300.esES.md)
 
 `launcher_modules` muestra los módulos permitidos en el orden de la lista. `Order` indica la fila, `scheduled` indica si el módulo se inicia con el equipo y `Health` muestra el estado del bucle de control. `launcher_plan` solo inicia los ID solicitados en el orden de la lista e invierte el orden al detener o restablecer.
 

@@ -168,6 +168,8 @@ Modbus,C16:8,Bit,equipment/eq01/state/outputs,,,
 Modbus,IR100:4,UInt16,equipment/eq01/state/levels,0.1,0,mm
 ```
 
+[Send changes immediately · RepublishInterval](GATEWAY.md#republish)
+
 ## Customize the demo in Visual Studio
 
 F5 starts the gateway module using local JSON and CSV. Check the endpoints first. Use `--check` for offline validation only. Adapt the `EquipmentBehavior` class in [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/ModbusGatewayApp/Program.cs) to your equipment.

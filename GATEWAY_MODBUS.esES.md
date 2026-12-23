@@ -176,6 +176,8 @@ Modbus,C16:8,Bit,equipment/eq01/state/outputs,,,
 Modbus,IR100:4,UInt16,equipment/eq01/state/levels,0.1,0,mm
 ```
 
+[Enviar los cambios al detectarlos · RepublishInterval](GATEWAY.esES.md#republish)
+
 ## Personalizar el ejemplo en Visual Studio
 
 F5 inicia el módulo con los archivos JSON y CSV locales. Revisa las direcciones primero. Usa `--check` para validar sin conexión. Adapte la clase `EquipmentBehavior` de [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/ModbusGatewayApp/Program.cs) a su equipo.

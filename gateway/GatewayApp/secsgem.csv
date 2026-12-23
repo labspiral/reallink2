@@ -21,3 +21,10 @@ Object,LoadPort:LP1,Json,equipment/eq01/object/loadport/LP1,,,
 Object,Substrate:W01,Json,equipment/eq01/object/substrate/W01,,,
 Object,ProcessJob:PJ01,Json,equipment/eq01/object/processjob/PJ01,,,
 Object,ControlJob:CJ01,Json,equipment/eq01/object/controljob/CJ01,,,
+# Optional. Enable only with a controller that checks permissions and interlocks.
+# 장비 제어기에서 권한과 인터록을 확인하는 경우에만 필요한 행을 활성화하세요.
+# GemInput,Equipment,Json,cell/equipment,,,
+# GemOutput,State,Json,cell/gem,,,
+# GemCommand,START,Json,cell/start,,,
+# GemService,Constants,Json,cell/constants,,,
+# GemService,Terminal,Json,cell/terminal,,,

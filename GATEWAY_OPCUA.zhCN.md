@@ -156,6 +156,8 @@ OpcUa,X1A,Bool,equipment/eq01/state/Input1,,,,ns=2;s=X1A,1,Input1
 
 源时间超过 `MaxAge` 时返回 `BadOutOfDate`。设为零可关闭检查。 · [OPC UA Server](GATEWAY_OPCUASERVER.zhCN.md)
 
+[值变化时立即发布 · RepublishInterval](GATEWAY.zhCN.md#republish)
+
 ## 在 Visual Studio 中修改示例
 
 按 F5 使用本地 JSON 和 CSV 启动网关模块。

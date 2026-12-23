@@ -43,6 +43,16 @@ Each instance has its own settings and mapping. Restart the changed module after
 | [SECS/GEM](GATEWAY_SECSGEM.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
 | [GEM300](GATEWAY_GEM300.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
+<a id="republish"></a>
+
+## Send changes immediately
+
+For MELSEC, Modbus TCP, ADS, S7, FINS and the OPC UA client, set `Interval` to `00:00:00.100` and `RepublishInterval` to `00:00:05`. Each poll checks the value and quality. A change sends a message on that poll. An unchanged sample is sent again after five seconds. Zero sends every sample. Choose a refresh interval from one poll to one day, shorter than the receiver’s expiry time.
+
+```json
+{"Interval":"00:00:00.100","RepublishInterval":"00:00:05"}
+```
+
 ## Custom behavior
 
 Open the gateway project separately from the demo solution. The gateway package includes the client dependency. Adapt `EquipmentBehavior.CreatePayload` in the example, publish your EXE and select **Custom EXE** in Launcher.

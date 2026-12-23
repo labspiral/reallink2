@@ -58,6 +58,12 @@ OpcValue,Chamber.Temperature,Double,equipment/eq01/state/temperature,,,degC
 
 `EquipmentBehavior.NormalizeInput` · `equipment/eq01/state/ready` · `ON` → `true` · `OFF` → `false`
 
+发布不保留的 `[1,2,3]` 后，从 `Line.Speed` 读取包含三个双精度数的数组。长度不符会返回 `BadTypeMismatch`，下一组有效数据会恢复。`OpcCommand` 仅接受单个值。
+
+```csv
+OpcValue,Line.Speed:3,Double,equipment/eq01/test/speed,,,mm/s
+```
+
 ## OpcCommand
 
 默认禁止命令写入。启用加密和 `AllowCommands`，取消 CSV 行注释。写入会将命令放入 QoS 0 非保留队列。请通过设备的独立结果主题确认完成。

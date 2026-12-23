@@ -149,6 +149,8 @@ OpcUa,X1A,Bool,equipment/eq01/state/Input1,,,,ns=2;s=X1A,1,Input1
 
 Dấu thời gian nguồn cũ hơn `MaxAge` sẽ trả về `BadOutOfDate`. Đặt 0 để tắt kiểm tra. · [OPC UA Server](GATEWAY_OPCUASERVER.viVN.md)
 
+[Gửi ngay khi có thay đổi · RepublishInterval](GATEWAY.viVN.md#republish)
+
 ## Tùy chỉnh ví dụ trong Visual Studio
 
 F5 khởi chạy mô-đun với JSON và CSV cục bộ. Kiểm tra địa chỉ trước. Dùng `--check` để chỉ kiểm tra ngoại tuyến. Chỉnh sửa lớp `EquipmentBehavior` trong [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaGatewayApp/Program.cs) cho phù hợp với thiết bị.

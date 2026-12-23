@@ -55,7 +55,9 @@
 
 询问“F01 为什么延迟？”查看 `launcher_modules`、`launcher_metrics` 和 `launcher_logs`。允许正文后可查看消息和调用堆栈。`launcher_topics` 和 `launcher_gateway_check` 可离线比较规则与映射。授权指定 ID 后，通过 `launcher_plan` 检查顺序，在 60 秒内用一次性编号调用 `launcher_execute`，并在本机确认。
 
-询问“哪些 GEM300 模块需要恢复？”使用 `launcher_gem300` 的 `ids` 和 `limit` 查询授权模块的状态及作业数量。载具 ID、配方及作业详情需要正文读取权限。该工具不能下发命令。 [GEM300](GATEWAY_GEM300.zhCN.md)
+`launcher_gateway_check` 中的 `expectsReply` 表示是否需要控制器回复，`elementCount` 表示配置的元素个数。查询只读取映射，不发送设备命令。
+
+询问“哪些 GEM300 模块需要恢复？”使用 `launcher_gem300` 的 `ids` 和 `limit` 查询授权模块的状态及作业数量。载具 ID、配方及作业详情需要正文读取权限。该工具不能下发命令。 `equipmentFresh` 和 `portFresh` 分别表示设备和端口报告是否仍然有效。若 `equipmentFresh` 无值，表示网关未提供该信息。 [GEM300](GATEWAY_GEM300.zhCN.md)
 
 `launcher_modules` 按列表顺序返回获准查看的模块。`Order` 表示行号，`scheduled` 表示是否随设备启动，`Health` 表示控制循环状态。`launcher_plan` 仅按列表顺序启动指定的 ID，并按相反顺序停止和复位。
 

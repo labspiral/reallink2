@@ -6,7 +6,7 @@
 
 ## Drei Wafer prüfen und zurücklegen
 
-Erstellen Sie die folgende Lösung mit SDK 1.1.3 und starten Sie einen eigenen lokalen Broker. Wählen Sie in Launcher den Projektstamm und `gem300_equipment`. Suchen und registrieren Sie die Module in dieser Reihenfolge.
+Erstellen Sie die folgende Lösung mit SDK 1.1.4 und starten Sie einen eigenen lokalen Broker. Wählen Sie in Launcher den Projektstamm und `gem300_equipment`. Suchen und registrieren Sie die Module in dieser Reihenfolge.
 
 - [gem300](demos/example_gem300_equipment/gem300/Program.cs) → [motion](demos/example_gem300_equipment/motion/Program.cs) / [motion_cpp](demos/example_gem300_equipment/motion_cpp/motion.cpp) → [equipment](demos/example_gem300_equipment/equipment/Program.cs) → [host](demos/example_gem300_equipment/host/Program.cs) → [hmi](demos/example_gem300_equipment/hmi/OperatorWindow.xaml)
 - `bin/Debug/projects/` → `gem300_equipment/modules/`
@@ -41,6 +41,8 @@ Testen Sie Pause und Resume. Drücken Sie für eine Störung Alarm und danach Cl
 
 Fügen Sie GEM300 unter Gateways hinzu. Stellen Sie passives HSMS, Rezepte und Antwortzeit ein. Öffnen Sie am laufenden Modul HSMS → Aufträge.
 
+Suchen Sie nach `PJ01`, um Slots, Wafer in der Kammer und zurückgelegte Wafer zusammen zu sehen. Der Status von Gerät und Port bleibt sichtbar. **Anzeige anhalten** hält nur die Anzeige an. Prüfen Sie vor dem Anlegen eines Steuerauftrags, ob der aktuelle Portbericht zum geprüften Träger und zur Slotbelegung passt.
+
 Jede Instanz verwendet die folgenden Dateien. Fernaufträge sind anfangs gesperrt. Aktivieren Sie sie nur in einem isolierten, vertrauenswürdigen Netz mit Verriegelungsprüfung an der Anlage. Starten Sie das Gateway nach Änderungen neu.
 
 Im Beispiel lauscht das Gateway auf Port 5502. Die folgende Konfiguration des integrierten Gateways nutzt Port 5002. Behalten Sie für das Beispiel dessen eigene Einstellungen bei.
@@ -74,9 +76,11 @@ Verwenden Sie sechs getrennte JSON-Topics ohne Retain. Das Gateway empfängt die
 | GemInput · Material | → `gem300/material` | `{"commandId":"…","processJobId":"PJ01","slot":1,"location":"Chamber"}` |
 | GemInput · Result | → `gem300/result` | `{"commandId":"…","processJobId":"PJ01","state":"Processing"}` |
 | GemOutput · Command | ← `gem300/command` | `commandId`, `command`, `controlJobId`, `processJobId`, `recipeId`, `carrierId`, `port`, `slots` |
-| GemOutput · State | ← `gem300/state` | `online`, `remote`, `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
+| GemOutput · State | ← `gem300/state` | `online`, `remote`, `equipmentFresh`, `fresh` (Port), `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
 
 Fragen Sie „Welches GEM300-Modul benötigt eine Wiederherstellung?“ `launcher_gem300` zeigt mit `ids` und `limit` Status und Anzahl der Aufträge für zugelassene Module. Träger-IDs, Rezepte und einzelne Aufträge erfordern Leserechte für Inhalte. Befehle sind ausgeschlossen.
+
+Lesen Sie mit S14F1 `CurrentProcessJob` und `CompletedCount` am ControlJob sowie `ChamberSlot` und `ReturnedSlots` am ProcessJob. Stop und Abort setzen die Kammerposition erst nach Bestätigung des passenden Carriers und `allReturned=true` zurück.
 
 ## Geprüfter Umfang
 

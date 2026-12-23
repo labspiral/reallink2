@@ -241,7 +241,7 @@ Object,ControlJob:CJ01,Json,equipment/eq01/object/controljob/CJ01,,,
 
 缺失值留空。
 
-设备常量只读。
+设备常量默认为只读。添加 Constants 后可向控制器请求修改。
 
 | ID | SECS-II | MQTT / JSON |
 | --- | --- | --- |
@@ -256,7 +256,37 @@ Object,ControlJob:CJ01,Json,equipment/eq01/object/controljob/CJ01,,,
 {"data":{"301":"PASS","302":7}}
 ```
 
-S2F15 → S2F16 · EAC 2. [SECS-II](https://secsgem.net/secs_gem_specification.php)
+## 由控制器决定是否允许 START
+
+在隔离的测试项目中，将下列行添加到 `secsgem.csv`。先使用前三行。如需 Constants，请保留 ECID 401。每个请求主题只能有一个应答模块。注册命令后，未列出的命令将被拒绝，不会转交自定义处理程序。
+
+```csv
+GemInput,Equipment,Json,cell/equipment,,,
+GemOutput,State,Json,cell/gem,,,
+GemCommand,START,Json,cell/start,,,
+GemService,Constants,Json,cell/constants,,,
+GemService,Terminal,Json,cell/terminal,,,
+```
+
+完成 S1F13 和 S1F17 后，以短于 `MaxAge` 的间隔向 `cell/equipment` 发布以下状态，不保留消息。检查 `cell/gem` 中的 `online`、`remote` 和 `equipmentFresh`。先用 `remote=false` 测试，START 应返回 HCACK 2，控制器不会收到命令。
+
+```json
+{"remote":true,"ready":true,"alarm":false,"processing":"Ready"}
+```
+
+允许远程控制后，通过 S2F41 请求 START。控制器应检查联锁条件，再用 `ReplyAsync` 回复原请求并返回相同的 `commandId`。HCACK 4 表示已受理，完成时需另发事件。ID 不匹配或在 T3 的一半时间内（最多 5 秒）未收到回复时返回 2。系统不会自动重发，重试前请检查设备状态。
+
+| HSMS | RealLink2 | `RequestAsync` | `ReplyAsync` |
+| --- | --- | --- | --- |
+| S2F41/42 | `cell/start` | `{"commandId":"abc","command":"START","parameters":{"X":42}}` | `{"commandId":"abc","hcack":4}` |
+| S2F15/16 | `cell/constants` | `{"commandId":"abc","values":{"401":65}}` | `{"commandId":"abc","eac":0}` |
+| S10F3/4, S10F5/6 | `cell/terminal` | `{"commandId":"abc","tid":3,"lines":["A","B"]}` | `{"commandId":"abc","ackc10":0}` |
+
+Constants 仅限 Remote。整批修改成功后，将实际 ECVAL 发布到原主题。Terminal 在 Online 时向 HMI 发送一行或多行。仅在修改或显示成功后返回 0。将示例中的 `abc` 换成收到的 ID。
+
+HSMS 仍为 Passive。开启 `InitiateCommunication` 后，设备在 Select 后发送 S1F13。`PersistReports` 将 S2F33/35/37 的设置保存到 `secsgem-reports.json`。设备 ID、变量或事件映射改变时，请备份并移走原文件后重新定义。S6F17/21 同时返回值和 ID。S9F1/3/5/7/9 分别表示设备 ID、流、功能、数据和超时错误。投产前请用现场主机验证。
+
+[SECS-II](https://secsgem.net/secs_gem_specification.php) · [HCACK, EAC, ACKC10](https://secsgem.readthedocs.io/en/latest/reference/secs/data_items.html)
 
 ## 在 Visual Studio 中修改示例
 

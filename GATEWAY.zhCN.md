@@ -43,6 +43,16 @@ Melsec,D100,Int16,equipment/eq01/state/temperature,0.1,0,°C
 | [SECS/GEM](GATEWAY_SECSGEM.zhCN.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
 | [GEM300](GATEWAY_GEM300.zhCN.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
+<a id="republish"></a>
+
+## 值变化时立即发布
+
+对 MELSEC、Modbus TCP、ADS、S7、FINS 和 OPC UA 客户端，将 `Interval` 设为 `00:00:00.100`，将 `RepublishInterval` 设为 `00:00:05`。每 100 毫秒读取一次，值或质量变化时立即发布。未变化时在 5 秒后重发。0 表示每次都发布。间隔应至少为读取周期，最长一天，且短于接收端的过期时间。
+
+```json
+{"Interval":"00:00:00.100","RepublishInterval":"00:00:05"}
+```
+
 ## 自定义扩展
 
 单独打开网关项目。NuGet 也会安装客户端包。修改示例的 `EquipmentBehavior.CreatePayload` 并发布 EXE，在 Launcher 中选择 **自定义 EXE**。

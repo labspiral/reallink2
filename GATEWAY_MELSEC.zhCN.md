@@ -140,6 +140,8 @@ Melsec,W20:4,Int16,equipment/eq01/state/positions,0.01,0,mm
 Melsec,TN1,UInt16,equipment/eq01/state/timer,,,
 ```
 
+[值变化时立即发布 · RepublishInterval](GATEWAY.zhCN.md#republish)
+
 ## 在 Visual Studio 中修改示例
 
 按 F5 使用本地 JSON 和 CSV 启动网关模块。

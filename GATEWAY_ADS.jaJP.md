@@ -87,6 +87,8 @@ dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project"
 
 模擬機で検証しています。導入前に試験用 PLC でアドレス、型、通信負荷を確認してください。
 
+[値が変わったときに送信する · RepublishInterval](GATEWAY.jaJP.md#republish)
+
 ## Visual Studio でデモを変更する
 
 F5 でローカルの JSON と CSV を使用してゲートウェイモジュールを起動します。

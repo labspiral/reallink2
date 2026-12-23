@@ -55,7 +55,9 @@ Find the topic first, then check logs around the receipt time. A client ID alone
 
 Ask “Why was F01 delayed?” Read `launcher_modules`, `launcher_metrics` and `launcher_logs`. Enable log details to see text and stacks. Compare `launcher_topics` and `launcher_gateway_check` without connecting to devices. To control selected modules, list their IDs, enable control, review `launcher_plan`, then use `launcher_execute` with the one-time ticket within 60 seconds. An operator must approve in Launcher.
 
-Ask “Which GEM300 gateway needs recovery?” Read status and job counts with `launcher_gem300` (`ids`, `limit`). Only permitted modules appear. Carrier IDs, recipes and jobs require details access. This tool cannot send commands. [GEM300](GATEWAY_GEM300.md)
+In `launcher_gateway_check`, `expectsReply` marks a request to the controller and `elementCount` gives the configured number of values. This check reads the mapping without sending a command.
+
+Ask “Which GEM300 gateway needs recovery?” Read status and job counts with `launcher_gem300` (`ids`, `limit`). Only permitted modules appear. Carrier IDs, recipes and jobs require details access. This tool cannot send commands. `equipmentFresh` and `portFresh` indicate whether the equipment and port reports are still valid. A missing `equipmentFresh` value means the gateway did not report it. [GEM300](GATEWAY_GEM300.md)
 
 `launcher_modules` returns permitted modules in list order. `Order` is the row number, `scheduled` reflects whether the module is enabled for Equipment Start, and `Health` describes the control loop. `launcher_plan` uses the list order for the requested IDs, reversing it for stop and reset.
 

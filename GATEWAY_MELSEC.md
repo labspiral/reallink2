@@ -131,6 +131,8 @@ Melsec,W20:4,Int16,equipment/eq01/state/positions,0.01,0,mm
 Melsec,TN1,UInt16,equipment/eq01/state/timer,,,
 ```
 
+[Send changes immediately · RepublishInterval](GATEWAY.md#republish)
+
 ## Customize the demo in Visual Studio
 
 F5 starts the gateway module using local JSON and CSV. Check the endpoints first. Use `--check` for offline validation only. Adapt the `EquipmentBehavior` class in [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/MelsecGatewayApp/Program.cs) to your equipment.

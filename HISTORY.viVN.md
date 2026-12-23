@@ -4,6 +4,11 @@
 
 [README](README.viVN.md)
 
+## v1.1.4 (2026.12.23)
+
+- Bổ sung phản hồi điều khiển và khôi phục cấu hình báo cáo SECS/GEM, gửi khi giá trị PLC và OPC UA thay đổi, hỗ trợ mảng trên máy chủ OPC UA.
+- GEM300 kiểm tra lại hộp wafer và sơ đồ khe trước khi tạo lệnh điều khiển. Khi tìm lệnh trong Launcher, bạn vẫn thấy vị trí wafer và trạng thái khôi phục.
+
 ## v1.1.3 (2026.12.22)
 
 - Cổng GEM300 theo dõi hộp wafer, từng wafer và tác vụ. Launcher và MCP hiển thị tiến độ và trạng thái khôi phục.

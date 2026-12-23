@@ -139,6 +139,8 @@ Melsec,W20:4,Int16,equipment/eq01/state/positions,0.01,0,mm
 Melsec,TN1,UInt16,equipment/eq01/state/timer,,,
 ```
 
+[Änderungen sofort senden · RepublishInterval](GATEWAY.deDE.md#republish)
+
 ## Demo in Visual Studio anpassen
 
 F5 startet das Gateway-Modul mit lokalen JSON- und CSV-Dateien. Prüfen Sie zuerst die Adressen. `--check` prüft nur offline. Passen Sie die Klasse `EquipmentBehavior` in [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/MelsecGatewayApp/Program.cs) an Ihr Gerät an.

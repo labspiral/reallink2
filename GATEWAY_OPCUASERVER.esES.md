@@ -50,6 +50,12 @@ OpcValue,Chamber.Temperature,Double,equipment/eq01/state/temperature,,,degC
 
 `EquipmentBehavior.NormalizeInput` · `equipment/eq01/state/ready` · `ON` → `true` · `OFF` → `false`
 
+Publique `[1,2,3]` sin retención. Lea `Line.Speed` como una matriz de tres valores Double. Una longitud incorrecta devuelve `BadTypeMismatch`. La siguiente matriz válida recupera el valor. `OpcCommand` solo acepta escalares.
+
+```csv
+OpcValue,Line.Speed:3,Double,equipment/eq01/test/speed,,,mm/s
+```
+
 ## OpcCommand
 
 La escritura de comandos está desactivada inicialmente.

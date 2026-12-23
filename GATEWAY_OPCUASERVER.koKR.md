@@ -50,6 +50,12 @@ OpcValue,Chamber.Temperature,Double,equipment/eq01/state/temperature,,,degC
 
 `EquipmentBehavior.NormalizeInput` · `equipment/eq01/state/ready` · `ON` → `true` · `OFF` → `false`
 
+보존 없이 `[1,2,3]`을 발행하세요. `Line.Speed`에서 실수 세 개를 배열로 읽습니다. 길이가 다르면 `BadTypeMismatch`가 표시되고 정상 배열이 오면 복구됩니다. `OpcCommand`에는 값 하나만 씁니다.
+
+```csv
+OpcValue,Line.Speed:3,Double,equipment/eq01/test/speed,,,mm/s
+```
+
 ## OpcCommand
 
 명령 쓰기는 기본적으로 꺼져 있습니다.

@@ -251,7 +251,7 @@ Definieren Sie Bericht 41 mit den VIDs 101, 301, 302 und 401, verknüpfen Sie ih
 
 Fehlende Werte bleiben leer.
 
-Gerätekonstanten sind schreibgeschützt.
+Gerätekonstanten sind standardmäßig schreibgeschützt. Mit Constants kann die Steuerung eine Änderung bestätigen.
 
 | ID | SECS-II | MQTT / JSON |
 | --- | --- | --- |
@@ -266,7 +266,37 @@ Gerätekonstanten sind schreibgeschützt.
 {"data":{"301":"PASS","302":7}}
 ```
 
-S2F15 → S2F16 · EAC 2. [SECS-II](https://secsgem.net/secs_gem_specification.php)
+## Die Steuerung entscheidet über START
+
+Ergänzen Sie `secsgem.csv` in einem isolierten Testprojekt. Beginnen Sie mit den ersten drei Zeilen. Für Constants muss ECID 401 erhalten bleiben. Je Anfragetopic darf nur ein Modul antworten. Sobald ein Befehl eingetragen ist, werden nicht gelistete Befehle auch bei vorhandenem Handler abgewiesen.
+
+```csv
+GemInput,Equipment,Json,cell/equipment,,,
+GemOutput,State,Json,cell/gem,,,
+GemCommand,START,Json,cell/start,,,
+GemService,Constants,Json,cell/constants,,,
+GemService,Terminal,Json,cell/terminal,,,
+```
+
+Senden Sie nach S1F13 und S1F17 diesen Zustand ohne Retain an `cell/equipment`. Wählen Sie einen Abstand unter `MaxAge`. Prüfen Sie `online`, `remote` und `equipmentFresh` auf `cell/gem`. Mit `remote=false` erhält der Host HCACK 2, ohne dass START die Steuerung erreicht.
+
+```json
+{"remote":true,"ready":true,"alarm":false,"processing":"Ready"}
+```
+
+Geben Sie die Fernsteuerung frei und fordern Sie START mit S2F41 an. Die Steuerung prüft die Verriegelungen und antwortet auf die Anfrage mit `ReplyAsync` und derselben `commandId`. HCACK 4 bestätigt die Annahme. Melden Sie den Abschluss separat. Eine falsche ID oder keine Antwort innerhalb der halben T3-Zeit (höchstens 5 s) ergibt Code 2. Es gibt keine automatische Wiederholung. Prüfen Sie die Anlage vor einem erneuten Versuch.
+
+| HSMS | RealLink2 | `RequestAsync` | `ReplyAsync` |
+| --- | --- | --- | --- |
+| S2F41/42 | `cell/start` | `{"commandId":"abc","command":"START","parameters":{"X":42}}` | `{"commandId":"abc","hcack":4}` |
+| S2F15/16 | `cell/constants` | `{"commandId":"abc","values":{"401":65}}` | `{"commandId":"abc","eac":0}` |
+| S10F3/4, S10F5/6 | `cell/terminal` | `{"commandId":"abc","tid":3,"lines":["A","B"]}` | `{"commandId":"abc","ackc10":0}` |
+
+Constants erfordert Remote. Übernehmen Sie alle Werte gemeinsam und senden Sie die tatsächlichen ECVAL auf den ursprünglichen Topics. Terminal sendet im Zustand Online eine oder mehrere Zeilen ans HMI. Bestätigen Sie erst nach erfolgreicher Änderung oder Anzeige mit 0. Ersetzen Sie `abc` durch die empfangene ID.
+
+HSMS bleibt passiv. Mit `InitiateCommunication` sendet das Gerät S1F13 nach Select. `PersistReports` speichert S2F33/35/37 in `secsgem-reports.json`. Bei geänderter Geräte-ID oder Variablen- und Ereigniszuordnung sichern und verschieben Sie die Datei und definieren Sie die Berichte neu. S6F17/21 liefern ID und Wert. S9F1/3/5/7/9 melden Fehler bei Geräte-ID, Stream, Funktion, Daten oder Zeitüberschreitung. Prüfen Sie die Abläufe am Zielhost.
+
+[SECS-II](https://secsgem.net/secs_gem_specification.php) · [HCACK, EAC, ACKC10](https://secsgem.readthedocs.io/en/latest/reference/secs/data_items.html)
 
 ## Demo in Visual Studio anpassen
 

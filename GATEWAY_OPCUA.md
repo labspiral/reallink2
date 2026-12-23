@@ -151,6 +151,8 @@ OpcUa,X1A,Bool,equipment/eq01/state/Input1,,,,ns=2;s=X1A,1,Input1
 
 `MaxAge` rejects stale source timestamps with `BadOutOfDate`. Zero disables the check. · [OPC UA Server](GATEWAY_OPCUASERVER.md)
 
+[Send changes immediately · RepublishInterval](GATEWAY.md#republish)
+
 ## Customize the demo in Visual Studio
 
 F5 starts the gateway module using local JSON and CSV. Check the endpoints first. Use `--check` for offline validation only. Adapt the `EquipmentBehavior` class in [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/OpcUaGatewayApp/Program.cs) to your equipment.

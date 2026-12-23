@@ -241,7 +241,7 @@ Link it to 1001 and enable the event.
 
 A missing data value stays empty.
 
-Equipment constants are read-only.
+Equipment constants are read-only by default. The optional Constants route sends a change request to the controller.
 
 | ID | SECS-II | MQTT / JSON |
 | --- | --- | --- |
@@ -256,7 +256,37 @@ Equipment constants are read-only.
 {"data":{"301":"PASS","302":7}}
 ```
 
-S2F15 → S2F16 · EAC 2. [SECS-II](https://secsgem.net/secs_gem_specification.php)
+## Let the controller decide whether to start
+
+In an isolated test project, add these rows to `secsgem.csv`. Start with the first three. Keep ECID 401 in the file if you enable Constants. Use a single responder on each request topic. Mapping a command makes the command list exclusive. Other commands are rejected even if a custom handler exists.
+
+```csv
+GemInput,Equipment,Json,cell/equipment,,,
+GemOutput,State,Json,cell/gem,,,
+GemCommand,START,Json,cell/start,,,
+GemService,Constants,Json,cell/constants,,,
+GemService,Terminal,Json,cell/terminal,,,
+```
+
+After S1F13 and S1F17, send the following non-retained status to `cell/equipment` at intervals shorter than `MaxAge`. Check `online`, `remote` and `equipmentFresh` on `cell/gem`. Try `remote=false` first. START must return HCACK 2 without reaching the controller.
+
+```json
+{"remote":true,"ready":true,"alarm":false,"processing":"Ready"}
+```
+
+With permission enabled, request START using S2F41. The controller must check the interlocks and use `ReplyAsync` on the original request. Echo its `commandId`. HCACK 4 means accepted for later completion. Report completion separately. A mismatched ID or no reply within half of T3 (up to 5 s) returns code 2. No automatic resend occurs. Check equipment state before retrying.
+
+| HSMS | RealLink2 | `RequestAsync` | `ReplyAsync` |
+| --- | --- | --- | --- |
+| S2F41/42 | `cell/start` | `{"commandId":"abc","command":"START","parameters":{"X":42}}` | `{"commandId":"abc","hcack":4}` |
+| S2F15/16 | `cell/constants` | `{"commandId":"abc","values":{"401":65}}` | `{"commandId":"abc","eac":0}` |
+| S10F3/4, S10F5/6 | `cell/terminal` | `{"commandId":"abc","tid":3,"lines":["A","B"]}` | `{"commandId":"abc","ackc10":0}` |
+
+Constants requires Remote. Apply all values together, then publish the actual ECVAL on its original topic. Terminal needs Online and sends one or more lines to the HMI. Return 0 only after the change or display succeeds. The example ID `abc` stands for the received ID.
+
+Keep HSMS passive. Turn on `InitiateCommunication` to send S1F13 after Select. `PersistReports` saves S2F33/35/37 in `secsgem-reports.json`. If device ID or variable and event mappings change, back up and move the old file before defining reports again. S6F17/21 return IDs with values. S9F1/3/5/7/9 identify device, stream, function, data and timeout errors. Test against the target host before use.
+
+[SECS-II](https://secsgem.net/secs_gem_specification.php) · [HCACK, EAC, ACKC10](https://secsgem.readthedocs.io/en/latest/reference/secs/data_items.html)
 
 ## Customize the demo in Visual Studio
 

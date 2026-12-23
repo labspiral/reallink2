@@ -168,6 +168,8 @@ Modbus,C16:8,Bit,equipment/eq01/state/outputs,,,
 Modbus,IR100:4,UInt16,equipment/eq01/state/levels,0.1,0,mm
 ```
 
+[값이 바뀌면 바로 알리기 · RepublishInterval](GATEWAY.koKR.md#republish)
+
 ## Visual Studio에서 데모 수정하기
 
 F5로 실행하면 로컬 JSON과 CSV를 사용해 게이트웨이 모듈이 시작됩니다.

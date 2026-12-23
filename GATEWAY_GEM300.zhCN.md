@@ -6,7 +6,7 @@
 
 ## 检查三片晶圆并送回原槽位
 
-用 1.1.3 SDK 构建下列解决方案并启动独立的本地代理。在启动器中指定项目集合目录，选择 `gem300_equipment`，检测模块并按以下顺序注册。
+用 1.1.4 SDK 构建下列解决方案并启动独立的本地代理。在启动器中指定项目集合目录，选择 `gem300_equipment`，检测模块并按以下顺序注册。
 
 - [gem300](demos/example_gem300_equipment/gem300/Program.cs) → [motion](demos/example_gem300_equipment/motion/Program.cs) / [motion_cpp](demos/example_gem300_equipment/motion_cpp/motion.cpp) → [equipment](demos/example_gem300_equipment/equipment/Program.cs) → [host](demos/example_gem300_equipment/host/Program.cs) → [hmi](demos/example_gem300_equipment/hmi/OperatorWindow.xaml)
 - `bin/Debug/projects/` → `gem300_equipment/modules/`
@@ -41,6 +41,8 @@ Host             GEM300                   RealLink2
 
 在网关中添加 GEM300，设置被动 HSMS 地址、配方列表及响应超时。选择运行中的模块，打开 HSMS → 作业。
 
+搜索 `PJ01` 可同时查看槽位、腔室中的晶圆和已返回的晶圆。设备和端口状态始终可见。**暂停刷新显示**仅暂停监视器刷新。创建控制作业前，请确认最新端口报告与已验证的载具和槽位图一致。
+
 每个实例使用下列文件。远程作业默认关闭。仅在受信任的隔离网络和具有联锁检查的设备上启用。修改后重启网关。
 
 示例网关使用端口 5502。下方内置网关的配置使用端口 5002，运行示例时请保留示例自带的配置文件。
@@ -74,9 +76,11 @@ projects/RealLink1/gateways/Gem300/
 | GemInput · Material | → `gem300/material` | `{"commandId":"…","processJobId":"PJ01","slot":1,"location":"Chamber"}` |
 | GemInput · Result | → `gem300/result` | `{"commandId":"…","processJobId":"PJ01","state":"Processing"}` |
 | GemOutput · Command | ← `gem300/command` | `commandId`, `command`, `controlJobId`, `processJobId`, `recipeId`, `carrierId`, `port`, `slots` |
-| GemOutput · State | ← `gem300/state` | `online`, `remote`, `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
+| GemOutput · State | ← `gem300/state` | `online`, `remote`, `equipmentFresh`, `fresh` (端口), `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
 
 询问“哪些 GEM300 模块需要恢复？”使用 `launcher_gem300` 的 `ids` 和 `limit` 查询授权模块的状态及作业数量。载具 ID、配方及作业详情需要正文读取权限。该工具不能下发命令。
+
+用 S14F1 查询 ControlJob 的 `CurrentProcessJob`、`CompletedCount` 以及 ProcessJob 的 `ChamberSlot`、`ReturnedSlots`。停止或中止时，只有载具匹配且设备确认 `allReturned=true` 后才清除腔室位置记录。
 
 ## 测试范围
 

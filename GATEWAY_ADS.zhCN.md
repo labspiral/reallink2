@@ -84,6 +84,8 @@ dotnet run -f net9.0 --project gateway/AdsGatewayApp -- "$project"
 
 仅通过模拟设备验证。部署前请用测试 PLC 核对地址、类型和轮询负载。
 
+[值变化时立即发布 · RepublishInterval](GATEWAY.zhCN.md#republish)
+
 ## 在 Visual Studio 中修改示例
 
 按 F5 使用本地 JSON 和 CSV 启动网关模块。

@@ -43,6 +43,16 @@ Die Einstellungen und Zuordnungen sind pro ID getrennt. Starten Sie nach dem Spe
 | [SECS/GEM](GATEWAY_SECSGEM.deDE.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
 | [GEM300](GATEWAY_GEM300.deDE.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
+<a id="republish"></a>
+
+## Änderungen sofort senden
+
+Setzen Sie bei MELSEC, Modbus TCP, ADS, S7, FINS und dem OPC UA Client `Interval` auf `00:00:00.100` und `RepublishInterval` auf `00:00:05`. Der Adapter liest alle 100 ms und sendet Änderungen von Wert oder Qualität sofort. Gleiche Werte sendet er nach fünf Sekunden erneut. 0 sendet jeden Messwert. Wählen Sie mindestens das Leseintervall, höchstens einen Tag und weniger als die Gültigkeitsdauer beim Empfänger.
+
+```json
+{"Interval":"00:00:00.100","RepublishInterval":"00:00:05"}
+```
+
 ## Eigenes Gateway entwickeln
 
 Öffnen Sie das Gateway-Projekt separat. NuGet installiert auch das Clientpaket. Passen Sie im Beispiel `EquipmentBehavior.CreatePayload` an, veröffentlichen Sie die EXE und wählen Sie im Launcher **Eigene EXE**.

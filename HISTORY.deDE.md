@@ -4,6 +4,11 @@
 
 [README](README.deDE.md)
 
+## v1.1.4 (2026.12.23)
+
+- SECS/GEM unterstützt Steuerungsantworten und die Wiederherstellung von Berichten. PLC und OPC UA senden bei Änderungen. Der OPC UA Server unterstützt Arrays.
+- GEM300 prüft Träger und Slotbelegung vor dem Anlegen eines Steuerauftrags erneut. Bei der Auftragssuche im Launcher bleiben Waferpositionen und Wiederherstellungsstatus sichtbar.
+
 ## v1.1.3 (2026.12.22)
 
 - Das GEM300-Gateway erfasst Träger, Wafer und Aufträge. Launcher und MCP zeigen Fortschritt und Wiederherstellungsbedarf.

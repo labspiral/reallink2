@@ -52,6 +52,12 @@ OpcValue,Chamber.Temperature,Double,equipment/eq01/state/temperature,,,degC
 
 `EquipmentBehavior.NormalizeInput` · `equipment/eq01/state/ready` · `ON` → `true` · `OFF` → `false`
 
+Publish `[1,2,3]` without retain. Read `Line.Speed` as an array of three doubles. A different length gives `BadTypeMismatch`. The next valid array restores the value. `OpcCommand` accepts scalars only.
+
+```csv
+OpcValue,Line.Speed:3,Double,equipment/eq01/test/speed,,,mm/s
+```
+
 ## OpcCommand
 
 Commands are off by default. Enable `AllowCommands` with encryption and uncomment the CSV row. A write queues a non-retained QoS 0 command. Confirm completion on a separate equipment topic.

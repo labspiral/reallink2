@@ -80,6 +80,8 @@ dotnet run -f net9.0 --project gateway/FinsGatewayApp -- "$project"
 
 Bisher nur simuliert. Prüfen Sie vor der Inbetriebnahme Adressen, Datentypen und Abfragelast an einer Test-SPS.
 
+[Änderungen sofort senden · RepublishInterval](GATEWAY.deDE.md#republish)
+
 ## Demo in Visual Studio anpassen
 
 F5 startet das Gateway-Modul mit lokalen JSON- und CSV-Dateien. Prüfen Sie zuerst die Adressen. `--check` prüft nur offline. Passen Sie die Klasse `EquipmentBehavior` in [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/FinsGatewayApp/Program.cs) an Ihr Gerät an.

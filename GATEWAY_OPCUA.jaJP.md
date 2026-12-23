@@ -151,6 +151,8 @@ OpcUa,X1A,Bool,equipment/eq01/state/Input1,,,,ns=2;s=X1A,1,Input1
 
 元の時刻が `MaxAge` を超えると `BadOutOfDate` になります。0 は無効です。 · [OPC UA Server](GATEWAY_OPCUASERVER.jaJP.md)
 
+[値が変わったときに送信する · RepublishInterval](GATEWAY.jaJP.md#republish)
+
 ## Visual Studio でデモを変更する
 
 F5 でローカルの JSON と CSV を使用してゲートウェイモジュールを起動します。

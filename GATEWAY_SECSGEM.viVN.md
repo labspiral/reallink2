@@ -229,7 +229,7 @@ Mới kiểm tra một số tình huống, chưa xác nhận sự phù hợp E30
 
 ## SECS/GEM · CEID 1001
 
-Sự kiện 1001 chứa kết quả và số lượng trong cùng một bản tin. Tạo báo cáo 41 với VID 101, 301, 302 và 401, liên kết với 1001 rồi bật sự kiện. Giá trị thiếu được để trống. Hằng số thiết bị chỉ cho phép đọc.
+Sự kiện 1001 chứa kết quả và số lượng trong cùng một bản tin. Tạo báo cáo 41 với VID 101, 301, 302 và 401, liên kết với 1001 rồi bật sự kiện. Giá trị thiếu được để trống. Mặc định, hằng số thiết bị chỉ cho phép đọc. Dùng Constants để yêu cầu bộ điều khiển thay đổi giá trị.
 
 | ID | SECS-II | MQTT / JSON |
 | --- | --- | --- |
@@ -244,7 +244,37 @@ Sự kiện 1001 chứa kết quả và số lượng trong cùng một bản ti
 {"data":{"301":"PASS","302":7}}
 ```
 
-S2F15 → S2F16 · EAC 2. [SECS-II](https://secsgem.net/secs_gem_specification.php)
+## Bộ điều khiển quyết định có chấp nhận START hay không
+
+Thêm các dòng sau vào `secsgem.csv` trong dự án thử nghiệm cách ly. Bắt đầu với ba dòng đầu. Giữ ECID 401 nếu dùng Constants. Chỉ một mô-đun được trả lời trên mỗi chủ đề yêu cầu. Khi đã đăng ký lệnh, các lệnh ngoài danh sách bị từ chối kể cả khi có hàm xử lý riêng.
+
+```csv
+GemInput,Equipment,Json,cell/equipment,,,
+GemOutput,State,Json,cell/gem,,,
+GemCommand,START,Json,cell/start,,,
+GemService,Constants,Json,cell/constants,,,
+GemService,Terminal,Json,cell/terminal,,,
+```
+
+Sau S1F13 và S1F17, gửi trạng thái dưới đây đến `cell/equipment` mà không giữ lại tin nhắn. Chu kỳ phải ngắn hơn `MaxAge`. Kiểm tra `online`, `remote` và `equipmentFresh` trên `cell/gem`. Khi `remote=false`, START trả HCACK 2 và không đến bộ điều khiển.
+
+```json
+{"remote":true,"ready":true,"alarm":false,"processing":"Ready"}
+```
+
+Cho phép điều khiển từ xa rồi gửi START qua S2F41. Bộ điều khiển kiểm tra liên động và dùng `ReplyAsync` để trả lời yêu cầu gốc với cùng `commandId`. HCACK 4 cho biết đã nhận lệnh. Báo hoàn tất bằng sự kiện riêng. Nếu sai ID hoặc không có phản hồi trong nửa T3 (tối đa 5 giây), mã trả về là 2. Hệ thống không tự gửi lại. Hãy kiểm tra trạng thái trước khi thử lại.
+
+| HSMS | RealLink2 | `RequestAsync` | `ReplyAsync` |
+| --- | --- | --- | --- |
+| S2F41/42 | `cell/start` | `{"commandId":"abc","command":"START","parameters":{"X":42}}` | `{"commandId":"abc","hcack":4}` |
+| S2F15/16 | `cell/constants` | `{"commandId":"abc","values":{"401":65}}` | `{"commandId":"abc","eac":0}` |
+| S10F3/4, S10F5/6 | `cell/terminal` | `{"commandId":"abc","tid":3,"lines":["A","B"]}` | `{"commandId":"abc","ackc10":0}` |
+
+Constants cần Remote. Áp dụng toàn bộ thay đổi cùng lúc rồi gửi ECVAL thực về chủ đề gốc. Terminal gửi một hoặc nhiều dòng đến HMI ở trạng thái Online. Chỉ trả 0 khi đã áp dụng hoặc hiển thị thành công. Thay `abc` bằng ID nhận được.
+
+HSMS vẫn ở chế độ thụ động. Bật `InitiateCommunication` để thiết bị gửi S1F13 sau Select. `PersistReports` lưu S2F33/35/37 vào `secsgem-reports.json`. Khi đổi ID thiết bị hoặc ánh xạ biến hay sự kiện, hãy sao lưu và di chuyển tệp cũ rồi định nghĩa lại báo cáo. S6F17/21 trả về cả ID và giá trị. S9F1/3/5/7/9 lần lượt báo lỗi ID, luồng, hàm, dữ liệu và quá thời gian. Kiểm tra với host thực tế trước khi sử dụng.
+
+[SECS-II](https://secsgem.net/secs_gem_specification.php) · [HCACK, EAC, ACKC10](https://secsgem.readthedocs.io/en/latest/reference/secs/data_items.html)
 
 ## Tùy chỉnh ví dụ trong Visual Studio
 

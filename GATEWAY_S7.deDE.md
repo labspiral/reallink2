@@ -81,6 +81,14 @@ dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project"
 
 Bisher nur simuliert. Prüfen Sie vor der Inbetriebnahme Adressen, Datentypen und Abfragelast an einer Test-SPS.
 
+Nutzen Sie für die 64-Bit-Typen `Int64`, `UInt64` und `Double` Byteadressen. Diese Zeile liest acht Bytes ab Byte 8 im Big-Endian-Format.
+
+```csv
+S7,DB1.DBB8,Double,equipment/eq01/state/s7/power,,,W
+```
+
+[Änderungen sofort senden · RepublishInterval](GATEWAY.deDE.md#republish)
+
 ## Demo in Visual Studio anpassen
 
 F5 startet das Gateway-Modul mit lokalen JSON- und CSV-Dateien. Prüfen Sie zuerst die Adressen. `--check` prüft nur offline. Passen Sie die Klasse `EquipmentBehavior` in [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/S7GatewayApp/Program.cs) an Ihr Gerät an.

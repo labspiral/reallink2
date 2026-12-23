@@ -15,5 +15,9 @@
   "LinkTestEnabled": false,
   "LinkTestInterval": "00:01:00",
   "TraceMessages": false,
+  "InitiateCommunication": false,
+  "PersistReports": false,
+  "AllowClockSet": false,
+  "AllowProgramTransfer": false,
   "MaxAge": "00:00:10"
 }

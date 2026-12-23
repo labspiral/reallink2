@@ -43,6 +43,16 @@ Mỗi ID có cấu hình và ánh xạ riêng. Sau khi lưu, khởi động lạ
 | [SECS/GEM](GATEWAY_SECSGEM.viVN.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
 | [GEM300](GATEWAY_GEM300.viVN.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
+<a id="republish"></a>
+
+## Gửi ngay khi có thay đổi
+
+Với MELSEC, Modbus TCP, ADS, S7, FINS và máy khách OPC UA, đặt `Interval` là `00:00:00.100` và `RepublishInterval` là `00:00:05`. Thiết bị được đọc mỗi 100 ms. Khi giá trị hoặc chất lượng thay đổi, mẫu được gửi ngay trong lần đọc đó. Giá trị không đổi được gửi lại sau 5 giây. Đặt 0 để gửi mọi mẫu. Chọn khoảng từ một chu kỳ đọc đến một ngày và ngắn hơn thời hạn của bên nhận.
+
+```json
+{"Interval":"00:00:00.100","RepublishInterval":"00:00:05"}
+```
+
 ## Tùy chỉnh gateway
 
 Mở riêng dự án gateway. NuGet cài cả gói máy khách. Chỉnh `EquipmentBehavior.CreatePayload` trong ví dụ, xuất tệp EXE rồi chọn **EXE tùy chỉnh** trong Launcher.

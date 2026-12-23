@@ -55,7 +55,9 @@ Tìm chủ đề rồi kiểm tra nhật ký gần thời điểm nhận. Chỉ 
 
 “Vì sao F01 chậm?” Xem `launcher_modules`, `launcher_metrics` và `launcher_logs`. Bật chi tiết để đọc nội dung và ngăn xếp. `launcher_topics` và `launcher_gateway_check` đối chiếu quy tắc khi không kết nối thiết bị. Cho phép các ID, kiểm tra thứ tự trong `launcher_plan`, sau đó dùng mã một lần với `launcher_execute` trong 60 giây và duyệt tại máy.
 
-Hỏi “Mô-đun GEM300 nào cần khôi phục?”. Dùng `launcher_gem300` với `ids` và `limit` để xem trạng thái và số tác vụ của mô-đun được phép. ID hộp, công thức và chi tiết tác vụ cần quyền đọc nội dung. Công cụ không gửi lệnh. [GEM300](GATEWAY_GEM300.viVN.md)
+Trong `launcher_gateway_check`, `expectsReply` cho biết có cần bộ điều khiển trả lời hay không. `elementCount` cho biết số giá trị đã đặt. Phép kiểm tra chỉ đọc ánh xạ và không gửi lệnh đến thiết bị.
+
+Hỏi “Mô-đun GEM300 nào cần khôi phục?”. Dùng `launcher_gem300` với `ids` và `limit` để xem trạng thái và số tác vụ của mô-đun được phép. ID hộp, công thức và chi tiết tác vụ cần quyền đọc nội dung. Công cụ không gửi lệnh. `equipmentFresh` và `portFresh` cho biết báo cáo thiết bị và báo cáo cổng còn hiệu lực hay không. Nếu `equipmentFresh` không có giá trị thì cổng kết nối chưa cung cấp thông tin này. [GEM300](GATEWAY_GEM300.viVN.md)
 
 `launcher_modules` trả về các mô-đun được phép theo thứ tự danh sách. `Order` là số thứ tự hàng, `scheduled` cho biết mô-đun có khởi động cùng thiết bị hay không và `Health` cho biết trạng thái vòng điều khiển. `launcher_plan` chỉ khởi động các ID đã chọn theo thứ tự danh sách, dừng và đặt lại theo thứ tự ngược lại.
 

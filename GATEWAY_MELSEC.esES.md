@@ -139,6 +139,8 @@ Melsec,W20:4,Int16,equipment/eq01/state/positions,0.01,0,mm
 Melsec,TN1,UInt16,equipment/eq01/state/timer,,,
 ```
 
+[Enviar los cambios al detectarlos · RepublishInterval](GATEWAY.esES.md#republish)
+
 ## Personalizar el ejemplo en Visual Studio
 
 F5 inicia el módulo con los archivos JSON y CSV locales. Revisa las direcciones primero. Usa `--check` para validar sin conexión. Adapte la clase `EquipmentBehavior` de [Program.cs](https://github.com/labspiral/reallink2/blob/main/gateway/MelsecGatewayApp/Program.cs) a su equipo.

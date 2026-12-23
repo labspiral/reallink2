@@ -6,7 +6,7 @@
 
 ## 웨이퍼 세 장을 검사하고 제자리에 돌려놓기
 
-1.1.3 SDK로 아래 솔루션을 빌드하고 별도 로컬 브로커를 실행하세요. 런처에서 프로젝트 모음 폴더를 지정하고 `gem300_equipment`를 선택하세요. 모듈을 탐색해서 아래 순서로 등록합니다.
+1.1.4 SDK로 아래 솔루션을 빌드하고 별도 로컬 브로커를 실행하세요. 런처에서 프로젝트 모음 폴더를 지정하고 `gem300_equipment`를 선택하세요. 모듈을 탐색해서 아래 순서로 등록합니다.
 
 - [gem300](demos/example_gem300_equipment/gem300/Program.cs) → [motion](demos/example_gem300_equipment/motion/Program.cs) / [motion_cpp](demos/example_gem300_equipment/motion_cpp/motion.cpp) → [equipment](demos/example_gem300_equipment/equipment/Program.cs) → [host](demos/example_gem300_equipment/host/Program.cs) → [hmi](demos/example_gem300_equipment/hmi/OperatorWindow.xaml)
 - `bin/Debug/projects/` → `gem300_equipment/modules/`
@@ -41,6 +41,8 @@ Host             GEM300                   RealLink2
 
 게이트웨이에서 GEM300을 추가하고 Passive HSMS 주소, 레시피 목록, 응답 제한 시간을 지정하세요. 실행 중인 모듈을 선택한 뒤 **HSMS → 작업**을 여세요.
 
+`PJ01`을 검색하면 해당 작업의 슬롯, 챔버에 있는 웨이퍼와 복귀한 웨이퍼가 함께 표시됩니다. 장비와 포트 상태는 검색 중에도 보입니다. **화면 갱신 일시정지**는 모니터 표시만 멈춥니다. 제어 작업을 만들기 전에 최신 포트 보고의 캐리어 ID와 슬롯맵이 검증한 값과 일치하는지 확인하세요.
+
 인스턴스별로 아래 파일을 사용합니다. 원격 작업은 기본적으로 꺼져 있습니다. 장비 제어기가 인터록을 검사하고 통신망이 신뢰할 수 있는 격리 환경일 때만 허용하세요. 설정을 저장한 뒤 해당 모듈을 다시 시작하세요.
 
 예제에 포함된 게이트웨이는 포트 5502를 사용합니다. 아래 내장 게이트웨이 설정은 5002를 사용하므로 예제 설정과 구분하세요.
@@ -74,9 +76,11 @@ JSON 토픽 여섯 개는 서로 다르게 지정하고 Retain을 끕니다. 위
 | GemInput · Material | → `gem300/material` | `{"commandId":"…","processJobId":"PJ01","slot":1,"location":"Chamber"}` |
 | GemInput · Result | → `gem300/result` | `{"commandId":"…","processJobId":"PJ01","state":"Processing"}` |
 | GemOutput · Command | ← `gem300/command` | `commandId`, `command`, `controlJobId`, `processJobId`, `recipeId`, `carrierId`, `port`, `slots` |
-| GemOutput · State | ← `gem300/state` | `online`, `remote`, `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
+| GemOutput · State | ← `gem300/state` | `online`, `remote`, `equipmentFresh`, `fresh` (포트), `ready`, `alarm`, `verified`, `recovery`, `jobs`, `reason` |
 
 “복구가 필요한 GEM300 모듈이 있어?”라고 물어보세요. `launcher_gem300`의 `ids`, `limit`으로 허용된 모듈의 상태와 작업 수를 조회합니다. 캐리어 ID, 레시피, 개별 작업은 본문 조회 권한이 필요합니다. 명령은 보낼 수 없습니다.
+
+S14F1로 ControlJob의 `CurrentProcessJob`, `CompletedCount`를 읽으면 진행할 작업과 완료 건수를 알 수 있습니다. ProcessJob의 `ChamberSlot`, `ReturnedSlots`는 챔버에 있는 슬롯과 복귀한 슬롯입니다. Stop·Abort 시 캐리어가 일치하고 장비가 `allReturned=true`로 확인해야 챔버 기록이 비워집니다.
 
 ## 시험으로 확인한 범위
 

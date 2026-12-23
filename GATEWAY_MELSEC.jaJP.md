@@ -136,6 +136,8 @@ Melsec,W20:4,Int16,equipment/eq01/state/positions,0.01,0,mm
 Melsec,TN1,UInt16,equipment/eq01/state/timer,,,
 ```
 
+[値が変わったときに送信する · RepublishInterval](GATEWAY.jaJP.md#republish)
+
 ## Visual Studio でデモを変更する
 
 F5 でローカルの JSON と CSV を使用してゲートウェイモジュールを起動します。

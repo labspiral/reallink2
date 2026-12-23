@@ -4,6 +4,11 @@
 
 [README](README.md)
 
+## v1.1.4 (2026.12.23)
+
+- Added controller replies and report recovery to SECS/GEM, change-based publishing for PLC and OPC UA readings, and OPC UA server arrays.
+- GEM300 checks the carrier and slot map again before creating a control job. Launcher keeps wafer positions and recovery status visible during job searches.
+
 ## v1.1.3 (2026.12.22)
 
 - The new GEM300 gateway tracks a carrier, wafers and jobs. Launcher and MCP show progress and recovery.

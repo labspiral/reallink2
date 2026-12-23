@@ -133,6 +133,8 @@ Melsec,W20:4,Int16,equipment/eq01/state/positions,0.01,0,mm
 Melsec,TN1,UInt16,equipment/eq01/state/timer,,,
 ```
 
+[값이 바뀌면 바로 알리기 · RepublishInterval](GATEWAY.koKR.md#republish)
+
 ## Visual Studio에서 데모 수정하기
 
 F5로 실행하면 로컬 JSON과 CSV를 사용해 게이트웨이 모듈이 시작됩니다.

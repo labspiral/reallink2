@@ -171,6 +171,8 @@ Modbus,C16:8,Bit,equipment/eq01/state/outputs,,,
 Modbus,IR100:4,UInt16,equipment/eq01/state/levels,0.1,0,mm
 ```
 
+[値が変わったときに送信する · RepublishInterval](GATEWAY.jaJP.md#republish)
+
 ## Visual Studio でデモを変更する
 
 F5 でローカルの JSON と CSV を使用してゲートウェイモジュールを起動します。

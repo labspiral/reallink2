@@ -81,6 +81,14 @@ dotnet run -f net9.0 --project gateway/S7GatewayApp -- "$project"
 
 모의 장치로 검증했습니다. 배포 전 시험용 PLC에서 주소와 자료형, 수집 주기에 따른 부하를 확인하세요.
 
+64비트 `Int64`, `UInt64`, `Double`에는 바이트 주소를 사용합니다. 아래 예는 8번 바이트부터 8바이트를 큰 자리부터 읽습니다.
+
+```csv
+S7,DB1.DBB8,Double,equipment/eq01/state/s7/power,,,W
+```
+
+[값이 바뀌면 바로 알리기 · RepublishInterval](GATEWAY.koKR.md#republish)
+
 ## Visual Studio에서 데모 수정하기
 
 F5로 실행하면 로컬 JSON과 CSV를 사용해 게이트웨이 모듈이 시작됩니다.

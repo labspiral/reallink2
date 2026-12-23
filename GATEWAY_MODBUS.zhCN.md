@@ -175,6 +175,8 @@ Modbus,C16:8,Bit,equipment/eq01/state/outputs,,,
 Modbus,IR100:4,UInt16,equipment/eq01/state/levels,0.1,0,mm
 ```
 
+[值变化时立即发布 · RepublishInterval](GATEWAY.zhCN.md#republish)
+
 ## 在 Visual Studio 中修改示例
 
 按 F5 使用本地 JSON 和 CSV 启动网关模块。

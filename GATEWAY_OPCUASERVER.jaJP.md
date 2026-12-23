@@ -62,6 +62,12 @@ OpcValue,Chamber.Temperature,Double,equipment/eq01/state/temperature,,,degC
 
 `EquipmentBehavior.NormalizeInput` · `equipment/eq01/state/ready` · `ON` → `true` · `OFF` → `false`
 
+保持なしで `[1,2,3]` を送ると、`Line.Speed` は倍精度の 3 要素の配列になります。長さが違うと `BadTypeMismatch` になり、正しい配列で復旧します。`OpcCommand` は単一の値のみです。
+
+```csv
+OpcValue,Line.Speed:3,Double,equipment/eq01/test/speed,,,mm/s
+```
+
 ## OpcCommand
 
 コマンド書き込みは既定で無効です。

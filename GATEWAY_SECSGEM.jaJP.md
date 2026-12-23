@@ -252,7 +252,7 @@ VID 101、301、302、401 でレポート 41 を定義し、1001 に関連付け
 
 欠損値は空になります。
 
-装置定数は読み取り専用です。
+装置定数は既定で読み取り専用です。Constants を追加すると制御モジュールに変更を依頼できます。
 
 | ID | SECS-II | MQTT / JSON |
 | --- | --- | --- |
@@ -267,7 +267,37 @@ VID 101、301、302、401 でレポート 41 を定義し、1001 に関連付け
 {"data":{"301":"PASS","302":7}}
 ```
 
-S2F15 → S2F16 · EAC 2. [SECS-II](https://secsgem.net/secs_gem_specification.php)
+## START の許可を制御モジュールで判断する
+
+隔離した試験環境の `secsgem.csv` に次の行を追加します。最初は上の 3 行を使います。Constants を使うときは ECID 401 も残します。各トピックの応答元は 1 つにします。コマンドを登録すると、未登録のコマンドはカスタム処理にも渡されません。
+
+```csv
+GemInput,Equipment,Json,cell/equipment,,,
+GemOutput,State,Json,cell/gem,,,
+GemCommand,START,Json,cell/start,,,
+GemService,Constants,Json,cell/constants,,,
+GemService,Terminal,Json,cell/terminal,,,
+```
+
+S1F13 と S1F17 の後、`MaxAge` より短い間隔で次の状態を保持なしで `cell/equipment` に送ります。`cell/gem` で `online`、`remote`、`equipmentFresh` を確認します。最初に `remote=false` で試すと、START は転送されず HCACK 2 が返ります。
+
+```json
+{"remote":true,"ready":true,"alarm":false,"processing":"Ready"}
+```
+
+遠隔操作を許可して S2F41 で START を要求します。制御モジュールはインターロックを確認し、元の要求に `ReplyAsync` で同じ `commandId` を返します。HCACK 4 は受付を意味します。完了は別のイベントで報告します。ID 不一致や T3 の半分（最長 5 秒）以内に応答がない場合は 2 を返します。自動再送は行いません。再試行の前に装置を確認してください。
+
+| HSMS | RealLink2 | `RequestAsync` | `ReplyAsync` |
+| --- | --- | --- | --- |
+| S2F41/42 | `cell/start` | `{"commandId":"abc","command":"START","parameters":{"X":42}}` | `{"commandId":"abc","hcack":4}` |
+| S2F15/16 | `cell/constants` | `{"commandId":"abc","values":{"401":65}}` | `{"commandId":"abc","eac":0}` |
+| S10F3/4, S10F5/6 | `cell/terminal` | `{"commandId":"abc","tid":3,"lines":["A","B"]}` | `{"commandId":"abc","ackc10":0}` |
+
+Constants は Remote でのみ使えます。一括適用後に実際の ECVAL を元のトピックに送ります。Terminal は Online で HMI に 1 行以上を送ります。適用または表示に成功した場合のみ 0 を返します。`abc` は受信した ID に置き換えます。
+
+HSMS は Passive のままです。`InitiateCommunication` を有効にすると Select 後に装置が S1F13 を送ります。`PersistReports` は S2F33/35/37 を `secsgem-reports.json` に保存します。装置 ID、変数またはイベントの対応が変わったらファイルを退避し、再定義します。S6F17/21 は値と ID を返します。S9F1/3/5/7/9 は順に装置 ID、ストリーム、機能、データ、タイムアウトの異常です。導入前に実際のホストで確認してください。
+
+[SECS-II](https://secsgem.net/secs_gem_specification.php) · [HCACK, EAC, ACKC10](https://secsgem.readthedocs.io/en/latest/reference/secs/data_items.html)
 
 ## Visual Studio でデモを変更する
 

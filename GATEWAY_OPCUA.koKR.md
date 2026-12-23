@@ -145,6 +145,8 @@ OpcUa,X1A,Bool,equipment/eq01/state/Input1,,,,ns=2;s=X1A,1,Input1
 
 `MaxAge`보다 오래된 원본 시각은 `BadOutOfDate`로 처리합니다. 0이면 검사를 끕니다. · [OPC UA Server](GATEWAY_OPCUASERVER.koKR.md)
 
+[값이 바뀌면 바로 알리기 · RepublishInterval](GATEWAY.koKR.md#republish)
+
 ## Visual Studio에서 데모 수정하기
 
 F5로 실행하면 로컬 JSON과 CSV를 사용해 게이트웨이 모듈이 시작됩니다.

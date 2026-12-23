@@ -43,6 +43,16 @@ Melsec,D100,Int16,equipment/eq01/state/temperature,0.1,0,°C
 | [SECS/GEM](GATEWAY_SECSGEM.jaJP.md) | MQTT ↔ HSMS (Passive) | [SecsGemGatewayApp](https://github.com/labspiral/reallink2/blob/main/gateway/SecsGemGatewayApp/Program.cs) |
 | [GEM300](GATEWAY_GEM300.jaJP.md) | FOUP · PJ · CJ ↔ HSMS | [example_gem300_equipment](demos/example_gem300_equipment/example_gem300_equipment.sln) |
 
+<a id="republish"></a>
+
+## 値が変わったときに送信する
+
+MELSEC、Modbus TCP、ADS、S7、FINS、OPC UA クライアントで `Interval` を `00:00:00.100`、`RepublishInterval` を `00:00:05` にします。100 ms ごとに読み、値や品質が変わればその時点で送ります。同じ値は 5 秒経過後に再送します。0 は毎回送信します。読取間隔以上、1 日以内で受信側の有効期限より短く設定します。
+
+```json
+{"Interval":"00:00:00.100","RepublishInterval":"00:00:05"}
+```
+
 ## 機能を拡張する
 
 ゲートウェイのプロジェクトを個別に開きます。クライアント SDK も同時に復元されます。例の `EquipmentBehavior.CreatePayload` を変更して EXE を発行し、Launcher で **カスタム EXE** を選びます。
